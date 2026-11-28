@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1759,8 +1759,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2121,10 +2119,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2326,34 +2320,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2375,65 +2341,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3055,7 +2965,7 @@ those of the final runs. The SILO settings of the final runs are collected in <c
 <code>miles landuse …</code> sets the model switches for you.</p>
 <h2 id="land-use-silo">Land use (SILO)<a class="headerlink" href="#land-use-silo" title="Permanent link">¶</a></h2>
 <p>Written by <code>landuse/run/write_properties.py &lt;scenario&gt; &lt;start&gt; &lt;end&gt; [skim_years] [seed] [spec]</code>.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:5"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><input id="__tabbed_1_3" name="__tabbed_1" type="radio"><input id="__tabbed_1_4" name="__tabbed_1" type="radio"><input id="__tabbed_1_5" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">General</label><label for="__tabbed_1_2">Residential location</label><label for="__tabbed_1_3">Car ownership</label><label for="__tabbed_1_4">Jobs and schools</label><label for="__tabbed_1_5">Demography and calibration</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:6"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><input id="__tabbed_1_3" name="__tabbed_1" type="radio"><input id="__tabbed_1_4" name="__tabbed_1" type="radio"><input id="__tabbed_1_5" name="__tabbed_1" type="radio"><input id="__tabbed_1_6" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">General</label><label for="__tabbed_1_2">Residential location</label><label for="__tabbed_1_3">Car ownership and licences</label><label for="__tabbed_1_4">Jobs and schools</label><label for="__tabbed_1_5">Demography and housing</label><label for="__tabbed_1_6">Calibrated</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <table>
@@ -3072,7 +2982,7 @@ those of the final runs. The SILO settings of the final runs are collected in <c
 </tr>
 <tr>
 <td><code>random.seed</code></td>
-<td>1 to 5</td>
+<td>1 to 3</td>
 </tr>
 <tr>
 <td><code>number.of.threads</code></td>
@@ -3147,6 +3057,10 @@ those of the final runs. The SILO settings of the final runs are collected in <c
 <td><code>true</code></td>
 </tr>
 <tr>
+<td><code>resloc.income.floor</code></td>
+<td>10000 (income floor of the cost burden and of ln income; the coefficient files are estimated with it)</td>
+</tr>
+<tr>
 <td><code>resloc.move.duration</code></td>
 <td>−0.982</td>
 </tr>
@@ -3168,11 +3082,27 @@ those of the final runs. The SILO settings of the final runs are collected in <c
 <tbody>
 <tr>
 <td><code>car.ownership.coefficients.file</code></td>
-<td><code>input/car_ownership_estimated_coefficients.csv</code></td>
+<td><code>input/car_ownership_licence_coefficients.csv</code> (household terms from the ACS, licence terms from the survey)</td>
 </tr>
 <tr>
 <td><code>car.ownership.region.constants.file</code></td>
-<td><code>input/car_ownership_county_constants.csv</code> (the estimated Baltimore City term; 0 elsewhere)</td>
+<td><code>input/car_ownership_licence_region_constants.csv</code> (constants shifted to the ACS car shares of 2016)</td>
+</tr>
+<tr>
+<td><code>car.ownership.respec.location.file</code></td>
+<td><code>input/car_ownership_puma_attributes.csv</code> (every zone takes the attributes of its PUMA)</td>
+</tr>
+<tr>
+<td><code>drivers.license.targets.file</code></td>
+<td><code>input/drivers_license_targets_md.csv</code> (licence rate by age and area)</td>
+</tr>
+<tr>
+<td><code>drivers.license.allocation</code></td>
+<td><code>employed_first</code></td>
+</tr>
+<tr>
+<td><code>drivers.license.inmigrants</code></td>
+<td><code>keep</code> (in-migrants keep the licence of the household they are copied from)</td>
 </tr>
 </tbody>
 </table>
@@ -3195,8 +3125,8 @@ those of the final runs. The SILO settings of the final runs are collected in <c
 <td><code>jobs</code> (all job types weighted equally)</td>
 </tr>
 <tr>
-<td><code>job.change.rate</code></td>
-<td>0.252</td>
+<td><code>choice.income.group.bounds</code></td>
+<td><code>33856,72550,145099</code> (the income classes of the survey in 2016 dollars; workplace and school choice)</td>
 </tr>
 <tr>
 <td><code>job.control.total</code></td>
@@ -3211,8 +3141,16 @@ those of the final runs. The SILO settings of the final runs are collected in <c
 <td><code>input/school_location_coefficients_{k8,hs,college}.csv</code></td>
 </tr>
 <tr>
-<td><code>school.seat.release</code></td>
-<td><code>true</code> (seat released when a student leaves school or the population)</td>
+<td><code>school.seat.release</code>, <code>school.seat.release.yearstart</code></td>
+<td><code>true</code> (seats of leavers and band changers freed at the start of the year)</td>
+</tr>
+<tr>
+<td><code>school.college.capacity.hard</code></td>
+<td><code>false</code> (college capacity is not a limit; K–12 seats are)</td>
+</tr>
+<tr>
+<td><code>education.working.students</code></td>
+<td><code>true</code> (a student who takes a job keeps the seat)</td>
 </tr>
 </tbody>
 </table>
@@ -3222,45 +3160,82 @@ those of the final runs. The SILO settings of the final runs are collected in <c
 <thead>
 <tr>
 <th>Key</th>
-<th>Calibrated value</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>demographics.death.table.file</code></td>
+<td><code>input/death_rates_us2017.csv</code> (United States life table 2017)</td>
+</tr>
+<tr>
+<td><code>demographics.leave.parents.min.age</code></td>
+<td>18</td>
+</tr>
+<tr>
+<td><code>demographics.leave.parents.alone.file</code></td>
+<td><code>input/leave_parents_alone.csv</code> (own household by age band, employment and licence)</td>
+</tr>
+<tr>
+<td><code>demographics.education.transitions.file</code></td>
+<td><code>input/education_transitions.csv</code> (exit from school by age)</td>
+</tr>
+<tr>
+<td><code>pricing.observed.index.file</code></td>
+<td><code>input/housing_cost_index_observed.csv</code> (yearly change of the real housing cost by dwelling type)</td>
+</tr>
+<tr>
+<td><code>structural.vacancy.file</code></td>
+<td><code>input/structural_vacancy_2016.csv</code></td>
+</tr>
+<tr>
+<td><code>population.control.total</code></td>
+<td><code>region</code> (county controls), end of year</td>
+</tr>
+<tr>
+<td><code>population.control.age.by.region.file</code></td>
+<td><code>input/population_age_control.csv</code> (age structure of the Maryland counties)</td>
+</tr>
+<tr>
+<td><code>population.control.inmigration.rate.file</code></td>
+<td><code>input/inmigration_rate_2014_18.csv</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="tabbed-block">
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Adjuster</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>demographics.local.birth.rate.adjuster</code></td>
-<td>2.1724</td>
+<td>births</td>
 </tr>
 <tr>
 <td><code>demographics.local.marriage.rate.adjuster</code></td>
-<td>1.3436</td>
+<td>marriages</td>
 </tr>
 <tr>
 <td><code>demographics.local.divorce.rate.adjuster</code></td>
-<td>0.6867</td>
+<td>divorces</td>
 </tr>
 <tr>
 <td><code>demographics.local.leave.parents.adjuster</code></td>
-<td>2.7775</td>
+<td>leaving the parental home</td>
 </tr>
 <tr>
 <td><code>move.or.not.binomial.log.shift.parameter</code></td>
-<td>1.1114</td>
-</tr>
-<tr>
-<td><code>construct.dwelling.demand.scaler</code></td>
-<td>0.2871</td>
-</tr>
-<tr>
-<td><code>marriage.partner.distance.decay</code></td>
-<td>0.0462</td>
-</tr>
-<tr>
-<td><code>population.control.total</code></td>
-<td><code>region</code> (county controls)</td>
+<td>shift of the moving decision</td>
 </tr>
 </tbody>
 </table>
-<p>The levers are kept in <code>landuse/calibration/calibrated_parameters.json</code>.</p>
+<p>The adjusters are kept in <code>landuse/calibration/calibrated_parameters.json</code>; their values of the final runs are
+posted with those runs (<a href="../../calibration-validation/calibration/">Calibration</a>).</p>
 </div>
 </div>
 </div>
@@ -3327,6 +3302,21 @@ coefficient set (<code>activity/parameters/run_params.csv</code>) are appended.<
 <td>paid-parking share by area</td>
 </tr>
 <tr>
+<td><code>mc.transit.prior</code></td>
+<td><code>false</code></td>
+<td>bus and train only with a routed transit path</td>
+</tr>
+<tr>
+<td><code>tasha.location.start.shared</code></td>
+<td><code>true</code></td>
+<td>one start draw for the location model and the schedule</td>
+</tr>
+<tr>
+<td><code>pop.cars.3plus.expand</code></td>
+<td><code>true</code></td>
+<td>households with 3 or more cars draw 3, 4, 5 or 6 by persons aged 16+</td>
+</tr>
+<tr>
 <td><code>workplace.silo</code></td>
 <td><code>true</code></td>
 <td>workplaces from the land-use model</td>
@@ -3338,7 +3328,7 @@ coefficient set (<code>activity/parameters/run_params.csv</code>) are appended.<
 </tr>
 <tr>
 <td><code>number.of.threads</code></td>
-<td>6</td>
+<td>12</td>
 <td></td>
 </tr>
 <tr>
@@ -3348,7 +3338,8 @@ coefficient set (<code>activity/parameters/run_params.csv</code>) are appended.<
 </tr>
 </tbody>
 </table>
-<p>The seed is set with <code>-Dabit.seed=N</code>.</p>
+<p>The seed is set with <code>-Dabit.seed=N</code>; the work-at-home shares of the simulated year with the environment variable
+<code>ABIT_ATTENDANCE_FILE</code> (columns <code>countyfips,p</code>).</p>
 <h2 id="assignment-matsim">Assignment (MATSim)<a class="headerlink" href="#assignment-matsim" title="Permanent link">¶</a></h2>
 <p>The runner builds its configuration in code; each run writes the resolved <code>output_config.xml</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>java<span class="w"> </span>-Xmx32g<span class="w"> </span>-Dseed<span class="o">=</span><span class="m">1</span><span class="w"> </span>-Dthreads<span class="o">=</span><span class="m">12</span><span class="w"> </span>-Dincome.vot.form<span class="o">=</span>usdot<span class="w"> </span>-cp<span class="w"> </span>baltimore-matsim-1.0.jar<span class="w"> </span><span class="se">\</span>
@@ -3405,8 +3396,49 @@ coefficient set (<code>activity/parameters/run_params.csv</code>) are appended.<
 </tr>
 </tbody>
 </table>
-<p>Transit settings of the final runs: transfer penalty <code>-Dpt.lineswitch=-0.13</code> (about 10 in-vehicle minutes) and
-transfer walks up to <code>-Dpt.beeline=300</code> m, set by <code>pipeline/run_chain.py</code> with <code>MATSIM_PT=berlin MATSIM_PT_LIT=1</code>.</p>
+<p>Transit settings of the final runs, set by <code>pipeline/run_chain.py</code> from environment switches
+(<a href="../../get-started/running/#7-traffic-assignment-matsim-2024">Run the chain</a>):</p>
+<table>
+<thead>
+<tr>
+<th>System property</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pt.lineswitch</code>, <code>pt.beeline</code></td>
+<td>−0.13, 300</td>
+<td>transfer penalty (about 10 in-vehicle minutes); transfer walks up to 300 m</td>
+</tr>
+<tr>
+<td><code>pt.submodes</code></td>
+<td>true</td>
+<td>bus or train as chosen in DAYMAP</td>
+</tr>
+<tr>
+<td><code>pt.search.radius</code>, <code>pt.extension.radius</code></td>
+<td>1600, 200</td>
+<td>walk search for transit stops, metres</td>
+</tr>
+<tr>
+<td><code>pt.capacity.routing</code></td>
+<td>true</td>
+<td>the router skips departures that were full in the last iteration</td>
+</tr>
+<tr>
+<td><code>pt.waiting</code>, <code>pt.walk</code></td>
+<td>−0.78, −0.78</td>
+<td>waiting and walking at two in-vehicle minutes (utils/h on top of performing)</td>
+</tr>
+<tr>
+<td><code>scoring</code></td>
+<td><code>milesday</code></td>
+<td>travel scored with the generalised cost of the work tour-mode model</td>
+</tr>
+</tbody>
+</table>
 <p>Chain settings: flow capacity = sample (0.1), storage capacity = sample^0.75 (0.178), 100 iterations.</p>
 
 

@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1671,8 +1671,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2033,10 +2031,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2238,34 +2232,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2287,65 +2253,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3093,7 +3003,7 @@ their package paths).</p>
 <td><code>ReslocTwoLevel</code></td>
 <td>useCases/maryland</td>
 <td>new</td>
-<td>two-level model: PUMA (market size, own-race share, vacancy rule), then dwelling among 30 vacant dwellings</td>
+<td>two-level model: PUMA (market size, own-race share, vacancy rule), then dwelling among 30 vacant dwellings; income floor <code>resloc.income.floor</code></td>
 </tr>
 <tr>
 <td><code>ReslocProperties</code></td>
@@ -3108,22 +3018,58 @@ their package paths).</p>
 <td>utilities of the estimated residential and car-ownership models, shared by engine and verifier</td>
 </tr>
 <tr>
-<td><code>CarOwnershipModelMd</code></td>
+<td><code>CarOwnershipModelMd</code>, <code>CarOwnershipRespec</code></td>
 <td>useCases/maryland</td>
-<td>changed</td>
-<td>0/1/2/3+ car logit with coefficients from file</td>
+<td>changed, new</td>
+<td>0/1/2/3+ car logit with coefficients from file, licence terms; cars chosen again when size, workers or licence holders change</td>
 </tr>
 <tr>
-<td><code>SchoolDataMd</code></td>
+<td><code>DriversLicenseModelMd</code></td>
+<td>useCases/maryland</td>
+<td>new</td>
+<td>licences by age and area, employed persons first; in-migrants keep their licence</td>
+</tr>
+<tr>
+<td><code>DeathStrategyMd</code></td>
+<td>useCases/maryland</td>
+<td>new</td>
+<td>life table from a file</td>
+</tr>
+<tr>
+<td><code>SchoolChoiceMd</code></td>
+<td>useCases/maryland</td>
+<td>new</td>
+<td>K–8, high-school and college location logits</td>
+</tr>
+<tr>
+<td><code>SchoolDataMd</code>, <code>EducationModelMd</code></td>
 <td>useCases/maryland</td>
 <td>changed</td>
-<td>school location with the estimated K–8, high-school and college models; seat release</td>
+<td>school seats: release at the start of the year, hard K–12 limit, college not a limit; exit from school by age</td>
+</tr>
+<tr>
+<td><code>LeaveParentHhModelImpl</code></td>
+<td>siloCore</td>
+<td>changed</td>
+<td>leaving home from 18; own household by age band, employment and licence</td>
+</tr>
+<tr>
+<td><code>PricingModelImpl</code></td>
+<td>siloCore</td>
+<td>changed</td>
+<td>observed yearly change of housing costs</td>
+</tr>
+<tr>
+<td><code>InOutMigrationImpl</code></td>
+<td>siloCore</td>
+<td>changed</td>
+<td>gross in-migration; age structure of the county control</td>
 </tr>
 <tr>
 <td><code>JobDataManagerImpl</code></td>
 <td>siloCore</td>
 <td>changed</td>
-<td>vacant-job workplace choice with the estimated model</td>
+<td>vacant-job workplace choice with the estimated model; income groups from <code>choice.income.group.bounds</code></td>
 </tr>
 <tr>
 <td><code>JobDataProperties</code></td>
@@ -3133,10 +3079,11 @@ their package paths).</p>
 </tr>
 </tbody>
 </table>
-<p>Main class: <code>de.tum.bgu.msm.run.SiloMstm</code>.</p>
+<p>Main class: <code>de.tum.bgu.msm.run.SiloMstm</code>. The switches of the final runs are collected in <code>landuse/run/adopted_settings.sh</code>
+(<a href="../../inputs-outputs/configuration/">Configuration</a>).</p>
 <h2 id="build-and-run">Build and run<a class="headerlink" href="#build-and-run" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mvn<span class="w"> </span>compile<span class="w"> </span>-pl<span class="w"> </span>siloCore,extensions/schools,useCases/maryland
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>bash<span class="w"> </span>landuse/run/run_silo.sh<span class="w"> </span>landuse/run/&lt;scenario&gt;.properties<span class="w"> </span>28g
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>bash<span class="w"> </span>landuse/run/run_silo.sh<span class="w"> </span>landuse/run/&lt;scenario&gt;.properties<span class="w"> </span>24g
 </code></pre></div>
 <p><code>run_silo.sh</code> uses JDK 21, puts the compiled modules and <code>landuse/run/classpath.txt</code> on the class path and logs to
 <code>run/logs/&lt;scenario&gt;.log</code>.</p>
@@ -3150,12 +3097,12 @@ their package paths).</p>
 </thead>
 <tbody>
 <tr>
-<td><code>estimation/development/residential_location/</code> (final step)</td>
-<td><code>residential_puma_coefficients.csv</code>, <code>residential_dwelling_coefficients.csv</code> and the PUMA and zone files</td>
+<td><code>estimation/package/SILO/01_residential_puma</code>, <code>02_residential_dwelling</code></td>
+<td><code>residential_puma_coefficients.csv</code>, <code>residential_dwelling_coefficients.csv</code> (income floor 10,000) and the PUMA and zone files</td>
 </tr>
 <tr>
-<td><code>coefficients/export_car_ownership.py</code></td>
-<td><code>car_ownership_estimated_coefficients.csv</code>, <code>car_ownership_county_constants.csv</code></td>
+<td><code>estimation/package/SILO/04_car_ownership_rts</code> and the shift of the constants to the ACS shares</td>
+<td><code>car_ownership_licence_coefficients.csv</code>, <code>car_ownership_licence_region_constants.csv</code></td>
 </tr>
 <tr>
 <td><code>estimation/development/workplace_choice/w13_*.py</code></td>

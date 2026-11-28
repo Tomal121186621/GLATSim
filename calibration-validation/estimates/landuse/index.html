@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../">full result tables of all 28 estimated models</a> and the
-<a href="../../validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1673,8 +1673,6 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
       
         
       
-        
-      
     
     
     
@@ -2134,10 +2132,6 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2342,34 +2336,6 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
   
   
     <li class="md-nav__item">
-      <a href="../../validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../validation/county/" class="md-nav__link">
         
   
@@ -2391,65 +2357,9 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3095,14 +3005,16 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 
 
 <h1 id="land-use-and-workplaces">Land use and workplaces<a class="headerlink" href="#land-use-and-workplaces" title="Permanent link">¶</a></h1>
-<p>Residential location (two levels: PUMA, then dwelling), car ownership and workplace choice. The residential and car-ownership models are estimated on ACS PUMS households, the workplace model on the estimation half of the 2017/18 Regional Travel Survey.</p>
+<p>Residential location (two levels: PUMA, then dwelling), car ownership and workplace choice. Residential location is estimated on ACS PUMS movers; car ownership on ACS PUMS households, with its licence terms on the 2017/18 Regional Travel Survey; workplace choice on the estimation half of the survey.</p>
 <div class="admonition note">
 <p class="admonition-title">Reading the tables</p>
 <p>Coefficient: maximum-likelihood estimate, with significance stars *** p &lt; 0.01, ** p &lt; 0.05, * p &lt; 0.10; robust (sandwich) standard error; two-sided p-value. N: observations; K: estimated parameters; LL(β̂): log-likelihood at the estimates; ρ̄²: adjusted rho-square. Hold-out: fit on the held-out half of the data, which was also used in the specification search. "Reference": the omitted category; "—": removed from the model.</p>
 </div>
 <h3 id="residential-location-puma">Residential location: PUMA<a class="headerlink" href="#residential-location-puma" title="Permanent link">¶</a></h3>
-<p>Upper level: the PUMA a moving household chooses among the 97 PUMAs of the zone-system area, with the inclusive value of the dwelling level (coefficient held at 1), the market size, distance from the previous home, the commute, PUMA attributes and the share of the PUMA's households whose householder is of the mover's race category. ACS PUMS movers 2014–2018.</p>
-<div class="estfit"><span>N = 15,163</span><span>K = 14</span><span>LL(β̂) = −34,670.3 (weighted)</span><span>ρ̄² = 0.500</span><span>Hold-out: LL per mover −2.297</span></div>
+<p>Upper level: the PUMA a moving household chooses among the 97 PUMAs of the zone-system area. The utility holds the inclusive value of the dwelling level (coefficient fixed at 1), the size of the PUMA's housing market, the distance from the previous home, the commute of the workers, PUMA attributes and the share of the PUMA's households whose householder is of the mover's race category. ACS PUMS movers 2014–2018.</p>
+<!-- est:SILO/01_residential_puma -->
+
+<div class="estfit"><span>N = 15,163</span><span>K = 14</span><span>LL(β̂) = −34,656.7</span><span>ρ̄² = 0.500</span><span>Hold-out: LL per mover −2.296</span></div>
 
 <table>
 <thead>
@@ -3115,27 +3027,15 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </thead>
 <tbody>
 <tr>
-<td><strong><em>Inclusive value of the dwelling level</em></strong></td>
+<td><strong><em>Size of the PUMA's market</em></strong></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Inclusive value IV<sub>p</sub></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">fixed</td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td><strong><em>Size of the market</em></strong></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln market size M<sub>p</sub></td>
-<td style="text-align: right;">0.8397***</td>
-<td style="text-align: right;">0.0323</td>
+<td>Ln market size (dwelling stock × fixed PUMA turnover rate)</td>
+<td style="text-align: right;">0.8447***</td>
+<td style="text-align: right;">0.0324</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -3145,20 +3045,14 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Under 20 min</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">fixed</td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>20–60 min</td>
-<td style="text-align: right;">−0.0339***</td>
+<td>Car time 20–60 min from the previous home (min)</td>
+<td style="text-align: right;">−0.0338***</td>
 <td style="text-align: right;">0.0015</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Over 60 min</td>
-<td style="text-align: right;">−0.0087***</td>
+<td>Car time over 60 min (min)</td>
+<td style="text-align: right;">−0.0086***</td>
 <td style="text-align: right;">0.0006</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
@@ -3169,20 +3063,20 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Inside the previous migration area</td>
-<td style="text-align: right;">2.5267***</td>
-<td style="text-align: right;">0.0851</td>
+<td>Destination inside the previous migration area (PUMA group)</td>
+<td style="text-align: right;">2.5332***</td>
+<td style="text-align: right;">0.0852</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Bordering the previous migration area</td>
-<td style="text-align: right;">1.3297***</td>
+<td>Destination bordering the previous migration area</td>
+<td style="text-align: right;">1.3352***</td>
 <td style="text-align: right;">0.0540</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Same state as the origin</td>
-<td style="text-align: right;">1.0820***</td>
+<td>Same state</td>
+<td style="text-align: right;">1.0805***</td>
 <td style="text-align: right;">0.0347</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
@@ -3193,8 +3087,8 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Commute: Σ<sub>workers</sub> ln(1+t)</td>
-<td style="text-align: right;">−1.7408***</td>
+<td>Commute, sum over workers of ln(1 + min)</td>
+<td style="text-align: right;">−1.7415***</td>
 <td style="text-align: right;">0.0283</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
@@ -3206,56 +3100,59 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Crime index × children</td>
-<td style="text-align: right;">−1.1607***</td>
-<td style="text-align: right;">0.1142</td>
+<td style="text-align: right;">−1.1726***</td>
+<td style="text-align: right;">0.1143</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Ln dwelling density</td>
-<td style="text-align: right;">−0.5466***</td>
-<td style="text-align: right;">0.0196</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td> × single-person household</td>
-<td style="text-align: right;">0.1698***</td>
-<td style="text-align: right;">0.0229</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td> × oldest member under 35</td>
-<td style="text-align: right;">0.2446***</td>
-<td style="text-align: right;">0.0217</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td> × ln income</td>
-<td style="text-align: right;">−0.1153***</td>
-<td style="text-align: right;">0.0105</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Core-city share (DC, Baltimore City)</td>
-<td style="text-align: right;">0.5055***</td>
-<td style="text-align: right;">0.0401</td>
+<td style="text-align: right;">−0.5807***</td>
+<td style="text-align: right;">0.0195</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Own-race share of the PUMA's households</td>
-<td style="text-align: right;">2.0759***</td>
-<td style="text-align: right;">0.0518</td>
+<td style="text-align: right;">2.0750***</td>
+<td style="text-align: right;">0.0516</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Ln dwelling density × single-person household</td>
+<td style="text-align: right;">0.1709***</td>
+<td style="text-align: right;">0.0230</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Ln dwelling density × oldest member under 35</td>
+<td style="text-align: right;">0.2485***</td>
+<td style="text-align: right;">0.0217</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Ln dwelling density × ln income</td>
+<td style="text-align: right;">−0.1217***</td>
+<td style="text-align: right;">0.0114</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Core-city share of the PUMA (DC, Baltimore City)</td>
+<td style="text-align: right;">0.5129***</td>
+<td style="text-align: right;">0.0401</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 15,163 ACS PUMS movers 2014–2018 (estimation sample), weighted by the expected in-area share of origin and destination (mean 1); alternatives: the 97 PUMAs of the zone-system area, all available (no sampling); parameters: 14. Inclusive value: ln of the mean of exp V of the dwelling level over 200 dwellings drawn at random from the PUMA's movers' dwellings; ln M<sub>p</sub> enters as its own term. Market size: M<sub>p</sub> = r<sub>p</sub> × dwellings of the PUMA, with the fixed turnover rate r<sub>p</sub> = PUMS dwellings of recent movers (moved in within 12 months) × the PUMA's share of housing units in the zone system / 2016 dwellings of the PUMA; in the simulation M<sub>p</sub> changes only with construction and demolition. LL(0) = −69,366.3; LL(β̂) = −34,670.3 (weighted); ρ² = 0.500; AIC = 69,368.6; BIC = 69,475.4. Hold-out movers (3,820; this half was also used in the specification search; unweighted): LL = −8,773.2, −2.297 per mover. Car time applies to the part of the move outside the previous migration area; no effect below 20 min. Previous migration area: share of the dwellings of the household's migration PUMA (ACS) that lie in the PUMA. Commute t: peak car time (min) from the PUMA to the jobs of the worker's place-of-work PUMA, transit door-to-door time for households without a car. Own-race share: share of the PUMA's households whose householder is of the mover's race category (white, Black, Hispanic, other); 2016 in estimation, recomputed every year in the simulation. Density interactions: the main density coefficient is that of a household of $50k with two or more persons and an oldest member of 35 or older; ln income = ln(income / $50k). Core-city share: share of the PUMA's dwellings in DC or Baltimore City (zones weighted as for the other attributes). Dependent variable: destination PUMA of ACS PUMS movers 2014–2018 (estimation sample).</p>
+<p class="estnote">Observations: 15,163; alternatives: 97; parameters: 14. LL(0) = −69,366.3; LL(β̂) = −34,656.7. Hold-out sample: 3,820 movers, LL per mover −2.296 (estimation sample −2.286).</p>
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_resloc_holdout_map.png" data-desc-position="bottom"><img alt="Residential location: destination PUMAs of the hold-out movers, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_resloc_holdout_map.png"></a></p>
-<p class="estnote">Residential location: destination PUMAs of the hold-out movers, observed and model, and model minus observed.</p>
+<!-- /est -->
+
+<p class="estnote">Sample: ACS PUMS movers 2014–2018, weighted by the expected in-area share of origin and destination (mean 1), so LL(β̂) is a weighted log-likelihood; alternatives: all 97 PUMAs, no sampling; the hold-out movers are unweighted. Inclusive value: ln of the mean of exp V of the dwelling level over 200 dwellings drawn at random from the dwellings of the PUMA's recent movers; coefficient fixed at 1. Market size: M<sub>p</sub> = r<sub>p</sub> × dwellings of the PUMA, with the fixed turnover rate r<sub>p</sub> = PUMS dwellings of recent movers × the PUMA's share of housing units in the zone system / 2016 dwellings of the PUMA; in the simulation M<sub>p</sub> changes only with construction and demolition. Car time applies to the part of the move outside the previous migration area and has no effect below 20 min. Previous migration area: share of the dwellings of the household's migration PUMA (ACS) that lie in the PUMA. Commute: peak car time (min) from the PUMA to the jobs of the worker's place-of-work PUMA; transit door-to-door time for households without a car. Own-race share: households whose householder is of the mover's race category (white, Black, Hispanic, other); 2016 in estimation, recomputed every year in the simulation. Income: 2016 dollars, at least \$10,000, ln(income / \$68,500), the median income of the estimation movers; the main density coefficient is that of a household at this income with two or more persons and an oldest member of 35 or older. Core-city share: share of the PUMA's dwellings in the District of Columbia or Baltimore City.</p>
 
 <h3 id="residential-location-dwelling">Residential location: dwelling<a class="headerlink" href="#residential-location-dwelling" title="Permanent link">¶</a></h3>
 <p>Lower level: the dwelling within the chosen PUMA, among the chosen dwelling and 29 drawn at random from the PUMA's dwellings of recent movers. Each term also enters times ln income. ACS PUMS movers 2014–2018.</p>
-<div class="estfit"><span>N = 15,163</span><span>K = 18</span><span>LL(β̂) = −47,478.6</span><span>ρ̄² = 0.079</span><span>Hold-out: LL per mover −3.115</span></div>
+<!-- est:SILO/02_residential_dwelling -->
+
+<div class="estfit"><span>N = 15,163</span><span>K = 18</span><span>LL(β̂) = −47,407.3</span><span>ρ̄² = 0.080</span><span>Hold-out: LL per mover −3.107</span></div>
 
 <table>
 <thead>
@@ -3274,15 +3171,15 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Cost above 30 % of income (share)</td>
-<td style="text-align: right;">−4.5411***</td>
-<td style="text-align: right;">0.1518</td>
+<td>Affordability: cost above 30 % of income (share)</td>
+<td style="text-align: right;">−6.1428***</td>
+<td style="text-align: right;">0.2078</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td> × ln income</td>
-<td style="text-align: right;">−1.9322***</td>
-<td style="text-align: right;">0.0686</td>
+<td>X ln income</td>
+<td style="text-align: right;">−2.9235***</td>
+<td style="text-align: right;">0.1096</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -3292,15 +3189,15 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Ln monthly housing cost</td>
-<td style="text-align: right;">0.4398***</td>
-<td style="text-align: right;">0.0256</td>
+<td>Quality: ln monthly housing cost</td>
+<td style="text-align: right;">0.5244***</td>
+<td style="text-align: right;">0.0260</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td> × ln income</td>
-<td style="text-align: right;">0.2652***</td>
-<td style="text-align: right;">0.0262</td>
+<td>X ln income</td>
+<td style="text-align: right;">0.3363***</td>
+<td style="text-align: right;">0.0270</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -3310,512 +3207,308 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Bedroom shortfall (per bedroom)</td>
-<td style="text-align: right;">−0.6566***</td>
-<td style="text-align: right;">0.0166</td>
+<td>Bedroom shortfall</td>
+<td style="text-align: right;">−0.7034***</td>
+<td style="text-align: right;">0.0165</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td> × ln income</td>
-<td style="text-align: right;">−0.1424***</td>
-<td style="text-align: right;">0.0169</td>
+<td>X ln income</td>
+<td style="text-align: right;">−0.1527***</td>
+<td style="text-align: right;">0.0182</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Bedroom excess (per bedroom)</td>
-<td style="text-align: right;">−0.5353***</td>
-<td style="text-align: right;">0.0176</td>
+<td>Bedroom excess</td>
+<td style="text-align: right;">−0.4849***</td>
+<td style="text-align: right;">0.0163</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td> × ln income</td>
-<td style="text-align: right;">0.1621***</td>
-<td style="text-align: right;">0.0179</td>
+<td>X ln income</td>
+<td style="text-align: right;">0.1757***</td>
+<td style="text-align: right;">0.0184</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Built in the last five years</td>
-<td style="text-align: right;">−0.0414</td>
-<td style="text-align: right;">0.0363</td>
-<td style="text-align: right;">0.253</td>
+<td>Built in the last 5 years</td>
+<td style="text-align: right;">0.0015</td>
+<td style="text-align: right;">0.0335</td>
+<td style="text-align: right;">0.964</td>
 </tr>
 <tr>
-<td> × ln income</td>
-<td style="text-align: right;">0.1306***</td>
-<td style="text-align: right;">0.0351</td>
+<td>X ln income</td>
+<td style="text-align: right;">0.1343***</td>
+<td style="text-align: right;">0.0366</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td><strong><em>Structure type (reference: single-family detached)</em></strong></td>
+<td><strong><em>Structure type: single-family attached (reference: single-family detached)</em></strong></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Single-family attached</td>
-<td style="text-align: right;">0.0314</td>
-<td style="text-align: right;">0.0292</td>
-<td style="text-align: right;">0.282</td>
+<td>Constant</td>
+<td style="text-align: right;">−0.0205</td>
+<td style="text-align: right;">0.0267</td>
+<td style="text-align: right;">0.443</td>
 </tr>
 <tr>
-<td> × ln income</td>
-<td style="text-align: right;">−0.1641***</td>
-<td style="text-align: right;">0.0309</td>
+<td>X ln income</td>
+<td style="text-align: right;">−0.1653***</td>
+<td style="text-align: right;">0.0319</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Multifamily 2–4 units</td>
-<td style="text-align: right;">−0.1255***</td>
-<td style="text-align: right;">0.0404</td>
-<td style="text-align: right;">0.002</td>
+<td><strong><em>Structure type: multi-family 2–4 units (reference: single-family detached)</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
 </tr>
 <tr>
-<td> × ln income</td>
-<td style="text-align: right;">−0.3343***</td>
-<td style="text-align: right;">0.0414</td>
+<td>Constant</td>
+<td style="text-align: right;">−0.2426***</td>
+<td style="text-align: right;">0.0431</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Multifamily 5+ units</td>
-<td style="text-align: right;">−0.0781**</td>
-<td style="text-align: right;">0.0316</td>
-<td style="text-align: right;">0.014</td>
-</tr>
-<tr>
-<td> × ln income</td>
-<td style="text-align: right;">−0.3099***</td>
-<td style="text-align: right;">0.0344</td>
+<td>X ln income</td>
+<td style="text-align: right;">−0.3671***</td>
+<td style="text-align: right;">0.0452</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Mobile home or other</td>
-<td style="text-align: right;">−0.2092***</td>
-<td style="text-align: right;">0.0707</td>
-<td style="text-align: right;">0.003</td>
+<td><strong><em>Structure type: multi-family 5+ units (reference: single-family detached)</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
 </tr>
 <tr>
-<td> × ln income</td>
-<td style="text-align: right;">−0.4727***</td>
-<td style="text-align: right;">0.0654</td>
+<td>Constant</td>
+<td style="text-align: right;">−0.1776***</td>
+<td style="text-align: right;">0.0307</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>X ln income</td>
+<td style="text-align: right;">−0.3208***</td>
+<td style="text-align: right;">0.0360</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Structure type: mobile home (reference: single-family detached)</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Constant</td>
+<td style="text-align: right;">−0.3796***</td>
+<td style="text-align: right;">0.0836</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>X ln income</td>
+<td style="text-align: right;">−0.5313***</td>
+<td style="text-align: right;">0.0748</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 15,163 ACS PUMS movers 2014–2018 (estimation sample, unweighted); alternatives: 30 (chosen + 29 drawn uniformly from the PUMA's dwellings occupied by recent movers); parameters: 18. Choice set: the mover's dwelling and 29 dwellings drawn uniformly at random from the PUMA's market of movers' dwellings. A uniform draw gives consistent estimates and costs only precision (McFadden, 1978); with a second draw, or with 60 or 100 alternatives, no coefficient moves by more than 0.67 robust s.e. In SILO the household sees 30 vacant dwellings drawn at random in the chosen PUMA (all if fewer). LL(0) = −51,572.4; LL(β̂) = −47,478.6; ρ² = 0.079; AIC = 94,993.2; BIC = 95,130.5. Hold-out movers (3,820; this half was also used in the specification search): LL = −11,900.3, −3.115 per mover. Cost above 30 % of income: \max(0, 12 × cost / income - 0.30), income at least $5k, share at most 3; 30 % is the standard housing-cost-burden threshold (fixed). Cost: gross rent (renters) or selected monthly owner costs (owners), 2016 $; ln cost of at least $100. Income: ln(household income / $50k), 2016 $. Bedroom need: household size (at most 5).</p>
+<p class="estnote">Observations: 15,163; alternatives: 30 sampled; parameters: 18. LL(0) = −51,572.4; LL(β̂) = −47,407.3. Hold-out sample: 3,820 movers, LL per mover −3.107 (estimation sample −3.127).</p>
+
+<!-- /est -->
+
+<p class="estnote">Affordability: the share of income spent on housing above 30 %, max(min(12 × monthly cost / income, 3) − 0.3, 0); 30 % is the cost-burden threshold of the U.S. Department of Housing and Urban Development. Quality: ln monthly housing cost; with the cost burden in the model, the remaining effect of cost is positive and stands for the quality of the dwelling. Income: 2016 dollars, at least \$10,000 in the cost burden and in ln income; ln income = ln(income / \$68,500). Bedroom shortfall and excess: bedrooms needed = household size, at most 5. Structure type: reference single-family detached. Tenure is not modelled.</p>
 
 <h3 id="car-ownership">Car ownership<a class="headerlink" href="#car-ownership" title="Permanent link">¶</a></h3>
-<p>Multinomial logit over 0, 1, 2 and 3 or more cars; every variable has its own coefficient for each alternative (no car = reference). The Baltimore City term is estimated with the other coefficients; no constant is calibrated. Maryland ACS PUMS households 2014–2018.</p>
-<div class="estfit"><span>N = 91,348</span><span>K = 56</span><span>LL(β̂) = −78,613.6</span><span>ρ̄² = 0.379</span><span>Hold-out: ρ² 0.375</span></div>
+<p>Multinomial logit over 0, 1, 2 and 3 or more cars, estimated in two stages. Stage 1 gives the household and location terms from Maryland ACS PUMS households 2014–2018; the ACS does not record driving licences. Stage 2 keeps the stage 1 utility with one scale and adds constants and the licence terms, estimated on the Maryland households of the 2017/18 Regional Travel Survey, which records cars and licences.</p>
+<!-- est:SILO/04_car_ownership_rts -->
 
+<p><strong>Stage 1: household and location terms (ACS PUMS).</strong></p>
+<div class="estfit"><span>N = 91,348</span><span>K = 57</span><span>LL(β̂) = −79,000.6</span></div>
+
+<div class="modetab">
 <table>
 <thead>
 <tr>
 <th>Variable</th>
-<th style="text-align: right;">Coefficient</th>
-<th style="text-align: right;">Robust s.e.</th>
-<th style="text-align: right;">p</th>
+<th style="text-align: right;">One car</th>
+<th style="text-align: right;">Two cars</th>
+<th style="text-align: right;">Three or more cars</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><em>One car versus none</em></strong></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
 <td>Constant</td>
-<td style="text-align: right;">1.2652***</td>
-<td style="text-align: right;">0.1440</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">2.0133***<br><span class="se">(0.2004)</span></td>
+<td style="text-align: right;">−0.2603<br><span class="se">(0.2358)</span></td>
+<td style="text-align: right;">−2.2926***<br><span class="se">(0.2943)</span></td>
 </tr>
 <tr>
 <td>Workers</td>
-<td style="text-align: right;">0.1062***</td>
-<td style="text-align: right;">0.0300</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">0.1003***<br><span class="se">(0.0306)</span></td>
+<td style="text-align: right;">0.3195***<br><span class="se">(0.0320)</span></td>
+<td style="text-align: right;">0.6133***<br><span class="se">(0.0340)</span></td>
 </tr>
 <tr>
 <td>Persons aged 16+: 2</td>
-<td style="text-align: right;">−0.6235***</td>
-<td style="text-align: right;">0.0566</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−0.5959***<br><span class="se">(0.0719)</span></td>
+<td style="text-align: right;">2.1008***<br><span class="se">(0.0916)</span></td>
+<td style="text-align: right;">1.9841***<br><span class="se">(0.1363)</span></td>
 </tr>
 <tr>
 <td>Persons aged 16+: 3</td>
-<td style="text-align: right;">−1.3456***</td>
-<td style="text-align: right;">0.0764</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−1.2292***<br><span class="se">(0.0876)</span></td>
+<td style="text-align: right;">1.2304***<br><span class="se">(0.1045)</span></td>
+<td style="text-align: right;">2.6242***<br><span class="se">(0.1457)</span></td>
 </tr>
 <tr>
 <td>Persons aged 16+: 4 or more</td>
-<td style="text-align: right;">−1.6925***</td>
-<td style="text-align: right;">0.1020</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−1.5172***<br><span class="se">(0.1101)</span></td>
+<td style="text-align: right;">0.6132***<br><span class="se">(0.1257)</span></td>
+<td style="text-align: right;">2.5132***<br><span class="se">(0.1615)</span></td>
 </tr>
 <tr>
 <td>Children under 16</td>
-<td style="text-align: right;">−0.2038***</td>
-<td style="text-align: right;">0.0230</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−0.1496***<br><span class="se">(0.0246)</span></td>
+<td style="text-align: right;">−0.0994***<br><span class="se">(0.0246)</span></td>
+<td style="text-align: right;">−0.2450***<br><span class="se">(0.0264)</span></td>
 </tr>
 <tr>
 <td>Single-person household</td>
-<td style="text-align: right;">−0.2501***</td>
-<td style="text-align: right;">0.0508</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−0.3051***<br><span class="se">(0.0721)</span></td>
+<td style="text-align: right;">−0.0112<br><span class="se">(0.0936)</span></td>
+<td style="text-align: right;">−0.2507*<br><span class="se">(0.1415)</span></td>
 </tr>
 <tr>
 <td>Age of the oldest member ((age − 45) / 10)</td>
-<td style="text-align: right;">−0.0656***</td>
-<td style="text-align: right;">0.0104</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−0.0517***<br><span class="se">(0.0132)</span></td>
+<td style="text-align: right;">−0.1133***<br><span class="se">(0.0153)</span></td>
+<td style="text-align: right;">0.0270<br><span class="se">(0.0190)</span></td>
 </tr>
 <tr>
 <td>Age of the oldest member, squared</td>
-<td style="text-align: right;">−0.0347***</td>
-<td style="text-align: right;">0.0036</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−0.0361***<br><span class="se">(0.0039)</span></td>
+<td style="text-align: right;">−0.0486***<br><span class="se">(0.0046)</span></td>
+<td style="text-align: right;">−0.0989***<br><span class="se">(0.0056)</span></td>
 </tr>
 <tr>
 <td>Ln income, slope under $25k</td>
-<td style="text-align: right;">0.5127***</td>
-<td style="text-align: right;">0.0367</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">0.5187***<br><span class="se">(0.0364)</span></td>
+<td style="text-align: right;">0.3750***<br><span class="se">(0.0532)</span></td>
+<td style="text-align: right;">0.1436*<br><span class="se">(0.0829)</span></td>
 </tr>
 <tr>
 <td>Ln income, slope $25–50k</td>
-<td style="text-align: right;">1.4038***</td>
-<td style="text-align: right;">0.0872</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">1.4976***<br><span class="se">(0.0872)</span></td>
+<td style="text-align: right;">2.0586***<br><span class="se">(0.1050)</span></td>
+<td style="text-align: right;">2.2350***<br><span class="se">(0.1394)</span></td>
 </tr>
 <tr>
 <td>Ln income, slope $50–100k</td>
-<td style="text-align: right;">0.3798***</td>
-<td style="text-align: right;">0.0999</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">0.4294***<br><span class="se">(0.0997)</span></td>
+<td style="text-align: right;">1.3736***<br><span class="se">(0.1038)</span></td>
+<td style="text-align: right;">1.6051***<br><span class="se">(0.1138)</span></td>
 </tr>
 <tr>
 <td>Ln income, slope above $100k</td>
-<td style="text-align: right;">−0.2813***</td>
-<td style="text-align: right;">0.1000</td>
-<td style="text-align: right;">0.005</td>
-</tr>
-<tr>
-<td>Single-family attached and other dwelling</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.2124**<br><span class="se">(0.1010)</span></td>
+<td style="text-align: right;">0.2707***<br><span class="se">(0.1009)</span></td>
+<td style="text-align: right;">0.4484***<br><span class="se">(0.1031)</span></td>
 </tr>
 <tr>
 <td>Single-family detached dwelling</td>
-<td style="text-align: right;">0.2074***</td>
-<td style="text-align: right;">0.0444</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">0.3260***<br><span class="se">(0.0441)</span></td>
+<td style="text-align: right;">0.9475***<br><span class="se">(0.0471)</span></td>
+<td style="text-align: right;">1.7522***<br><span class="se">(0.0524)</span></td>
 </tr>
 <tr>
-<td>Multifamily dwelling</td>
-<td style="text-align: right;">−0.3958***</td>
-<td style="text-align: right;">0.0424</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td>Multi-family dwelling</td>
+<td style="text-align: right;">−0.7812***<br><span class="se">(0.0361)</span></td>
+<td style="text-align: right;">−1.4651***<br><span class="se">(0.0424)</span></td>
+<td style="text-align: right;">−1.9741***<br><span class="se">(0.0627)</span></td>
 </tr>
 <tr>
-<td>Bedrooms</td>
-<td style="text-align: right;">0.3471***</td>
-<td style="text-align: right;">0.0206</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td>Ln dwelling density of the PUMA (centred)</td>
+<td style="text-align: right;">0.0006<br><span class="se">(0.0186)</span></td>
+<td style="text-align: right;">−0.1276***<br><span class="se">(0.0199)</span></td>
+<td style="text-align: right;">−0.2820***<br><span class="se">(0.0220)</span></td>
 </tr>
 <tr>
-<td>Ln dwelling density of the PUMA (per km²)</td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td>Accessibility gained from a car</td>
+<td style="text-align: right;">0.6256***<br><span class="se">(0.1297)</span></td>
+<td style="text-align: right;">0.9293***<br><span class="se">(0.1531)</span></td>
+<td style="text-align: right;">1.5388***<br><span class="se">(0.1825)</span></td>
 </tr>
 <tr>
-<td>Non-work accessibility gain from a car (logsum)</td>
-<td style="text-align: right;">0.4632***</td>
-<td style="text-align: right;">0.1210</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln income × ln dwelling density (centred)</td>
-<td style="text-align: right;">0.0616***</td>
-<td style="text-align: right;">0.0105</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td>Ln income × ln density</td>
+<td style="text-align: right;">0.0548***<br><span class="se">(0.0125)</span></td>
+<td style="text-align: right;">0.0157<br><span class="se">(0.0144)</span></td>
+<td style="text-align: right;">−0.0447***<br><span class="se">(0.0165)</span></td>
 </tr>
 <tr>
 <td>Baltimore City</td>
-<td style="text-align: right;">−0.9227***</td>
-<td style="text-align: right;">0.0430</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td><strong><em>Two cars versus none</em></strong></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Constant</td>
-<td style="text-align: right;">−1.2532***</td>
-<td style="text-align: right;">0.1889</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Workers</td>
-<td style="text-align: right;">0.3319***</td>
-<td style="text-align: right;">0.0311</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Persons aged 16+: 2</td>
-<td style="text-align: right;">2.0214***</td>
-<td style="text-align: right;">0.0404</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Persons aged 16+: 3</td>
-<td style="text-align: right;">1.0266***</td>
-<td style="text-align: right;">0.0662</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Persons aged 16+: 4 or more</td>
-<td style="text-align: right;">0.3075***</td>
-<td style="text-align: right;">0.0970</td>
-<td style="text-align: right;">0.002</td>
-</tr>
-<tr>
-<td>Children under 16</td>
-<td style="text-align: right;">−0.1821***</td>
-<td style="text-align: right;">0.0227</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Single-person household</td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Age of the oldest member ((age − 45) / 10)</td>
-<td style="text-align: right;">−0.1364***</td>
-<td style="text-align: right;">0.0102</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Age of the oldest member, squared</td>
-<td style="text-align: right;">−0.0459***</td>
-<td style="text-align: right;">0.0040</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln income, slope under $25k</td>
-<td style="text-align: right;">0.3837***</td>
-<td style="text-align: right;">0.0537</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln income, slope $25–50k</td>
-<td style="text-align: right;">1.9106***</td>
-<td style="text-align: right;">0.1052</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln income, slope $50–100k</td>
-<td style="text-align: right;">1.2820***</td>
-<td style="text-align: right;">0.1040</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln income, slope above $100k</td>
-<td style="text-align: right;">0.1458</td>
-<td style="text-align: right;">0.1004</td>
-<td style="text-align: right;">0.146</td>
-</tr>
-<tr>
-<td>Single-family attached and other dwelling</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Single-family detached dwelling</td>
-<td style="text-align: right;">0.7446***</td>
-<td style="text-align: right;">0.0475</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Multifamily dwelling</td>
-<td style="text-align: right;">−0.9090***</td>
-<td style="text-align: right;">0.0485</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Bedrooms</td>
-<td style="text-align: right;">0.5272***</td>
-<td style="text-align: right;">0.0230</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln dwelling density of the PUMA (per km²)</td>
-<td style="text-align: right;">−0.1391***</td>
-<td style="text-align: right;">0.0105</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Non-work accessibility gain from a car (logsum)</td>
-<td style="text-align: right;">0.6501***</td>
-<td style="text-align: right;">0.1480</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln income × ln dwelling density (centred)</td>
-<td style="text-align: right;">0.0285**</td>
-<td style="text-align: right;">0.0128</td>
-<td style="text-align: right;">0.026</td>
-</tr>
-<tr>
-<td>Baltimore City</td>
-<td style="text-align: right;">−1.1812***</td>
-<td style="text-align: right;">0.0523</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td><strong><em>Three or more cars versus none</em></strong></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Constant</td>
-<td style="text-align: right;">−3.6183***</td>
-<td style="text-align: right;">0.2405</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Workers</td>
-<td style="text-align: right;">0.6294***</td>
-<td style="text-align: right;">0.0327</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Persons aged 16+: 2</td>
-<td style="text-align: right;">2.1165***</td>
-<td style="text-align: right;">0.0545</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Persons aged 16+: 3</td>
-<td style="text-align: right;">2.6169***</td>
-<td style="text-align: right;">0.0755</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Persons aged 16+: 4 or more</td>
-<td style="text-align: right;">2.3784***</td>
-<td style="text-align: right;">0.1026</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Children under 16</td>
-<td style="text-align: right;">−0.3410***</td>
-<td style="text-align: right;">0.0243</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Single-person household</td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Age of the oldest member ((age − 45) / 10)</td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Age of the oldest member, squared</td>
-<td style="text-align: right;">−0.0958***</td>
-<td style="text-align: right;">0.0040</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln income, slope under $25k</td>
-<td style="text-align: right;">0.1625*</td>
-<td style="text-align: right;">0.0834</td>
-<td style="text-align: right;">0.051</td>
-</tr>
-<tr>
-<td>Ln income, slope $25–50k</td>
-<td style="text-align: right;">2.0388***</td>
-<td style="text-align: right;">0.1393</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln income, slope $50–100k</td>
-<td style="text-align: right;">1.4880***</td>
-<td style="text-align: right;">0.1141</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln income, slope above $100k</td>
-<td style="text-align: right;">0.2811***</td>
-<td style="text-align: right;">0.1027</td>
-<td style="text-align: right;">0.006</td>
-</tr>
-<tr>
-<td>Single-family attached and other dwelling</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Single-family detached dwelling</td>
-<td style="text-align: right;">1.4866***</td>
-<td style="text-align: right;">0.0530</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Multifamily dwelling</td>
-<td style="text-align: right;">−1.3346***</td>
-<td style="text-align: right;">0.0676</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Bedrooms</td>
-<td style="text-align: right;">0.6396***</td>
-<td style="text-align: right;">0.0252</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln dwelling density of the PUMA (per km²)</td>
-<td style="text-align: right;">−0.3054***</td>
-<td style="text-align: right;">0.0139</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Non-work accessibility gain from a car (logsum)</td>
-<td style="text-align: right;">1.1430***</td>
-<td style="text-align: right;">0.1783</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln income × ln dwelling density (centred)</td>
-<td style="text-align: right;">−0.0299**</td>
-<td style="text-align: right;">0.0150</td>
-<td style="text-align: right;">0.047</td>
-</tr>
-<tr>
-<td>Baltimore City</td>
-<td style="text-align: right;">−1.0775***</td>
-<td style="text-align: right;">0.0671</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−0.9056***<br><span class="se">(0.0454)</span></td>
+<td style="text-align: right;">−1.1589***<br><span class="se">(0.0541)</span></td>
+<td style="text-align: right;">−1.0500***<br><span class="se">(0.0684)</span></td>
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 91,348 Maryland households (ACS PUMS 2014–2018, estimation sample: 80%); alternatives: 4 (0, 1, 2, 3 or more cars); parameters: 56. LL(0) = −126,635.2; LL(constants) = −116,008.5; LL(β̂) = −78,613.6; ρ² = 0.379; ρ² against constants = 0.322; AIC = 157,339.2; BIC = 157,866.9. Hold-out sample (20%, 22,730 households): LL(0) = −31,510.5; LL(β̂) = −19,704.5; ρ² = 0.375. The hold-out sample was also used in the specification search. Estimation: unweighted multinomial logit (maximum likelihood, Newton); robust (sandwich) standard errors. Income in 2016 $, ln(income / $50k), at least $5k, piecewise linear with bends at $25k, $50k and $100k. Density centred at its mean (5.49). Persons aged 16+: reference 0 or 1. Baltimore City: estimated with the other coefficients; it captures what makes the City different (transit, parking, history) and is not a behavioural effect. The accessibility gain is that of the household's income group (under $40k, $40–75k, $75–125k, $125k or more). —: fixed at 0 (p &gt; 0.3 when estimated).</p>
+</div>
+<p><strong>Stage 2: licence terms (travel survey), stage 1 utility with one scale.</strong></p>
+<div class="estfit"><span>N = 6,550</span><span>K = 15</span><span>LL(β̂) = −5,161.2</span><span>ρ² = 0.356</span><span>Hold-out: LL per household −0.759</span></div>
+
+<div class="modetab">
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th style="text-align: right;">One car</th>
+<th style="text-align: right;">Two cars</th>
+<th style="text-align: right;">Three or more cars</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Constant</td>
+<td style="text-align: right;">0.9364***<br><span class="se">(0.0953)</span></td>
+<td style="text-align: right;">0.5766***<br><span class="se">(0.1017)</span></td>
+<td style="text-align: right;">0.8532***<br><span class="se">(0.1273)</span></td>
+</tr>
+<tr>
+<td>No licensed person aged 16+</td>
+<td style="text-align: right;">−3.9789***<br><span class="se">(0.2941)</span></td>
+<td style="text-align: right;">−3.7364***<br><span class="se">(0.5430)</span></td>
+<td style="text-align: right;">−3.7364***<br><span class="se">(0.5430)</span></td>
+</tr>
+<tr>
+<td>Two licensed persons aged 16+</td>
+<td style="text-align: right;">0.7614***<br><span class="se">(0.2499)</span></td>
+<td style="text-align: right;">1.6291***<br><span class="se">(0.2602)</span></td>
+<td style="text-align: right;">1.2648***<br><span class="se">(0.2759)</span></td>
+</tr>
+<tr>
+<td>Three or more licensed persons aged 16+</td>
+<td style="text-align: right;">0.3868<br><span class="se">(0.7595)</span></td>
+<td style="text-align: right;">2.2179***<br><span class="se">(0.7268)</span></td>
+<td style="text-align: right;">2.7989***<br><span class="se">(0.7297)</span></td>
+</tr>
+<tr>
+<td>Persons aged 16+ without a licence</td>
+<td style="text-align: right;">0.0507<br><span class="se">(0.1116)</span></td>
+<td style="text-align: right;">−0.4550***<br><span class="se">(0.1303)</span></td>
+<td style="text-align: right;">−1.1609***<br><span class="se">(0.1530)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="estnote">Cells: coefficient (robust standard error); no car is the reference alternative. Stage 2: scale of the stage 1 utility μ = 0.833 (0.028); households without a licensed person have one coefficient for two and for three or more cars. LL with constants only = −8,010.7; LL with the stage 1 model alone = −5,623.8; hold-out half (6,552 households): LL = −4,972.5.</p>
+
+<!-- /est -->
+
+<p class="estnote">Stage 1: unweighted multinomial logit on the ACS estimation sample (80 %); income in 2016 dollars, ln(income / \$50k), at least \$5k, piecewise linear with bends at \$25k, \$50k and \$100k; density centred at its mean; persons aged 16+: reference 0 or 1; dwelling type: reference single-family attached and other; the accessibility gain is that of the household's income group. Bedrooms are not in the model because the survey does not record them. Stage 2: unweighted, estimation half of the survey with the other half as hold-out; licensed persons aged 16+: reference one. The survey has fewer households without a car than the ACS, so in the simulation the three constants are shifted to the ACS car shares of the 2016 base population, with one shift for Maryland, one for the District of Columbia and one for the other states ([Calibration](../calibration.md)).</p>
 
 <h3 id="workplace-choice">Workplace choice<a class="headerlink" href="#workplace-choice" title="Permanent link">¶</a></h3>
 <p>Choice of the workplace zone, with the chosen zone and 99 zones drawn at random from the 1,587 zones with jobs; 24 parameters. Survey estimation half.</p>
@@ -3892,25 +3585,25 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;">0.004</td>
 </tr>
 <tr>
-<td>Time × income $40–75k</td>
+<td>Time × income $35–75k</td>
 <td style="text-align: right;">reference</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Time × income &lt;$40k</td>
+<td>Time × income &lt;$35k</td>
 <td style="text-align: right;">−0.0179***</td>
 <td style="text-align: right;">0.0055</td>
 <td style="text-align: right;">0.001</td>
 </tr>
 <tr>
-<td>Time × income $75–125k</td>
+<td>Time × income $75–150k</td>
 <td style="text-align: right;">0.0068***</td>
 <td style="text-align: right;">0.0024</td>
 <td style="text-align: right;">0.005</td>
 </tr>
 <tr>
-<td>Time × income $125k+</td>
+<td>Time × income $150k+</td>
 <td style="text-align: right;">0.0107***</td>
 <td style="text-align: right;">0.0026</td>
 <td style="text-align: right;">&lt;0.001</td>
@@ -3976,13 +3669,13 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Office share × income $40k or more</td>
+<td>Office share × income $35k or more</td>
 <td style="text-align: right;">reference</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Office share × income &lt;$40k</td>
+<td>Office share × income &lt;$35k</td>
 <td style="text-align: right;">−0.7702***</td>
 <td style="text-align: right;">0.2432</td>
 <td style="text-align: right;">0.002</td>
@@ -4012,32 +3705,32 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>High-wage share × income $40–75k</td>
+<td>High-wage share × income $35–75k</td>
 <td style="text-align: right;">reference</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>High-wage share × income &lt;$40k</td>
+<td>High-wage share × income &lt;$35k</td>
 <td style="text-align: right;">−0.8870**</td>
 <td style="text-align: right;">0.3839</td>
 <td style="text-align: right;">0.021</td>
 </tr>
 <tr>
-<td>High-wage share × income $75–125k</td>
+<td>High-wage share × income $75–150k</td>
 <td style="text-align: right;">1.1052***</td>
 <td style="text-align: right;">0.2005</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>High-wage share × income $125k+</td>
+<td>High-wage share × income $150k+</td>
 <td style="text-align: right;">1.7629***</td>
 <td style="text-align: right;">0.2076</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 9,707 workers; alternatives: chosen zone + 99 zones sampled uniformly from the 1,587 zones with jobs (no correction needed); parameters: 24. LL(0) = −44,702.4; LL(β̂) = −21,376.5; ρ² = 0.522; AIC = 42,801.1; BIC = 42,973.4. Hold-out half (9,749 workers, all 1,587 zones; also used in the specification search): LL = −46,905.5 (−4.811 per worker). Estimation: maximum likelihood with analytic gradient; robust (sandwich) standard errors. Dependent variable: zone of the usual workplace of workers with a fixed workplace outside their home (estimation half of the Regional Travel Survey 2017/18). Size term μln S<sub>j</sub>, S<sub>j</sub> = total jobs of the zone (the four job types weighted equally). Income groups: reference $40–75k. Car time: peak car time home–workplace (min). Shares: job shares of the workplace zone; high-wage share: share of high-earning jobs. Person variables in the time interactions are centred at their estimation-half means, so the time coefficient is the effect for the mean worker.</p>
+<p class="estnote">Observations: 9,707 workers; alternatives: chosen zone + 99 zones sampled uniformly from the 1,587 zones with jobs (no correction needed); parameters: 24. LL(0) = −44,702.4; LL(β̂) = −21,376.5; ρ² = 0.522; AIC = 42,801.1; BIC = 42,973.4. Hold-out half (9,749 workers, all 1,587 zones; also used in the specification search): LL = −46,905.5 (−4.811 per worker). Estimation: maximum likelihood with analytic gradient; robust (sandwich) standard errors. Dependent variable: zone of the usual workplace of workers with a fixed workplace outside their home (estimation half of the Regional Travel Survey 2017/18). Size term μln S<sub>j</sub>, S<sub>j</sub> = total jobs of the zone (the four job types weighted equally). Income groups: the classes of the survey (under \$35k, \$35–75k, \$75–150k, \$150k or more, in survey dollars); reference \$35–75k. Car time: peak car time home–workplace (min). Shares: job shares of the workplace zone; high-wage share: share of high-earning jobs. Person variables in the time interactions are centred at their estimation-half means, so the time coefficient is the effect for the mean worker.</p>
 
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_workplace_coef.png" data-desc-position="bottom"><img alt="Workplace choice: estimates with 95 % robust intervals." src="../../../assets/img/estimates/fig_workplace_coef.png"></a></p>
 <p class="estnote">Workplace choice: estimates with 95 % robust intervals.</p>

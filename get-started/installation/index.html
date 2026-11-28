@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1789,8 +1789,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2151,10 +2149,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2356,34 +2350,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2405,65 +2371,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3140,8 +3050,8 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 </tr>
 <tr>
 <td>Memory</td>
-<td>32 GB or more</td>
-<td>SILO (24–28 GB heap), DAYMAP (13 GB), MATSim (32 GB)</td>
+<td>48 GB or more</td>
+<td>SILO (24 GB heap), DAYMAP (32 GB), MATSim (32 GB)</td>
 </tr>
 </tbody>
 </table>
@@ -3157,7 +3067,7 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cp<span class="w"> </span>miles.example.toml<span class="w"> </span>miles.toml
 </code></pre></div>
 <p>Set <code>paths.workspace</code> to the folder that holds the data and receives the runs, and the locations of the external
-checkouts (ABIT resources, MATSim inputs). Then check:</p>
+checkouts (the zone resources of the ABIT code base, MATSim inputs). Then check:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>miles<span class="w"> </span>config
 </code></pre></div>
 <h2 id="3-estimation-environment">3. Estimation environment<a class="headerlink" href="#3-estimation-environment" title="Permanent link">¶</a></h2>
@@ -3178,10 +3088,10 @@ checkouts (ABIT resources, MATSim inputs). Then check:</p>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">cd</span><span class="w"> </span>activity/engine/ABIT
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">cd</span><span class="w"> </span>activity/engine/DAYMAP
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>mvn<span class="w"> </span>compile<span class="w">                     </span><span class="c1"># main class abm.RunAbitMarylandLos</span>
 </code></pre></div>
-<p>The engine reads its zone resources from the ABIT checkout set as <code>paths.abit_home</code>.</p>
+<p>The engine is built on the ABIT code base and reads its zone resources from the checkout set as <code>paths.abit_home</code>.</p>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>assignment/engine/matsim-run

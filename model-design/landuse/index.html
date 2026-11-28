@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -923,10 +923,10 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 </li>
       
         <li class="md-nav__item">
-  <a href="#other-components" class="md-nav__link">
+  <a href="#demographic-events-and-other-components" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Other components
+        Demographic events and other components
       
     </span>
   </a>
@@ -1789,8 +1789,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2151,10 +2149,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2356,34 +2350,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2405,65 +2371,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3034,10 +2944,10 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 </li>
       
         <li class="md-nav__item">
-  <a href="#other-components" class="md-nav__link">
+  <a href="#demographic-events-and-other-components" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Other components
+        Demographic events and other components
       
     </span>
   </a>
@@ -3160,8 +3070,9 @@ SILO engine and replaces its behavioural models with models estimated for this r
    the ACS rates by state, age and sex. Persons who look for a job choose among vacant jobs with the workplace model.</li>
 <li><strong>Moving:</strong> each household decides whether to search for a new dwelling; searching households choose a PUMA,
    then a dwelling in it.</li>
-<li><strong>Construction:</strong> new dwellings in Maryland follow the county building permits.</li>
-<li><strong>Car ownership:</strong> households update their cars.</li>
+<li><strong>Construction and prices:</strong> new dwellings follow the building permits of each county; housing costs follow the
+   observed change of the real monthly cost by dwelling type.</li>
+<li><strong>Car ownership:</strong> new households and households whose size, workers or licence holders changed choose their cars.</li>
 <li><strong>Control totals:</strong> the population of every county is held to its synthetic 2016 population times its growth in
    the Census Bureau's annual county estimates.</li>
 </ol>
@@ -3197,11 +3108,19 @@ rate, so it changes only with construction and demolition.</p>
 </tr>
 </tbody>
 </table>
-<p>The own-race share is the share of the PUMA's households whose householder is of the race category of the mover's
-householder (white, Black, Hispanic, other). It is recomputed every simulated year. It describes where households of
-each group move; preference, discrimination, steering and history cannot be separated with these data. Of the other
-models, only school location uses race.</p>
-<p>Hold-out log-likelihood per mover: −2.297 (PUMA) and −3.115 (dwelling).</p>
+<p><strong>Income and housing cost.</strong> The dwelling utility has two cost terms. <em>Affordability</em> is the share of income spent on
+housing above 30 %, the cost-burden threshold of the U.S. Department of Housing and Urban Development:</p>
+<div class="arithmatex">\[
+\text{burden}_d = \max\!\Big(\min\!\big(12\, c_d / \max(y, \$10{,}000),\ 3\big) - 0.3,\ 0\Big),
+\]</div>
+<p>with <span class="arithmatex">\(c_d\)</span> the monthly cost and <span class="arithmatex">\(y\)</span> the annual household income. <em>Quality</em> is ln monthly cost: once the burden is
+in the model, a higher cost stands for a better dwelling. Income enters every interaction as
+<span class="arithmatex">\(\ln(\max(y, \$10{,}000) / \$68{,}500)\)</span>; $68,500 is the median income of the estimation movers. The income floor
+of $10,000 is the same in estimation and in the simulation.</p>
+<p><strong>Race.</strong> The own-race share is the share of the PUMA's households whose householder is of the race category of the
+mover's householder (white, Black, Hispanic, other). It is recomputed every simulated year. It describes where
+households of each group move; preference, discrimination, steering and history cannot be separated with these data.
+Of the other models, only school location uses race.</p>
 <p><strong>In the simulation.</strong> The vacant dwellings of every PUMA are counted exactly. A PUMA is available while it has a
 vacant dwelling, and its weight is multiplied by <span class="arithmatex">\(\min(1, v_p / v_p^{2016})\)</span>, its vacancy rate relative to 2016. The
 household draws a PUMA, chooses among 30 of its vacant dwellings, and moves only if that dwelling beats its current
@@ -3214,11 +3133,24 @@ P(\text{search}) = 1 - \frac{1}{1 + a_m \exp\big[g - g_0 - 0.982\,\ln(1 + \text{
 <p>with <span class="arithmatex">\(g\)</span> the expected gain in utility from a search (the PUMA log-sum minus the utility of the current dwelling),
 <span class="arithmatex">\(g_0\)</span> the gain in the first year of tenure and <em>years</em> the time in the dwelling. The shift <span class="arithmatex">\(a_m\)</span> is calibrated.</p>
 <h2 id="car-ownership">Car ownership<a class="headerlink" href="#car-ownership" title="Permanent link">¶</a></h2>
-<p>A multinomial logit over 0, 1, 2 and 3+ cars, estimated on 91,348 Maryland PUMS households (80 % of 2014–2018; 56
-parameters). Each alternative has its own coefficients for workers, persons aged 16+ (2, 3, 4 or more), children,
-the age of the oldest member and its square, piecewise log income, dwelling type and bedrooms, dwelling density, the
-non-work accessibility gained from a car and a Baltimore City term (<span class="arithmatex">\(\rho^2\)</span> 0.379; hold-out 0.375). The Baltimore
-City term is estimated with the other coefficients; no constant is calibrated.</p>
+<p>A multinomial logit over 0, 1, 2 and 3 or more cars, in two stages:</p>
+<ol>
+<li><strong>Household and location terms</strong> come from 91,348 Maryland households of the ACS PUMS 2014–2018: workers, persons
+   aged 16+, children, single-person household, the age of the oldest member and its square, piecewise ln income,
+   dwelling type, the dwelling density of the PUMA, the non-work accessibility gained from a car and a Baltimore City
+   term. The ACS does not record driving licences.</li>
+<li><strong>Licence terms</strong> come from the Maryland households of the 2017/18 Regional Travel Survey, which records cars and
+   licences. The ACS utility is kept with one scale, and the model adds constants and terms for the number of
+   licensed persons aged 16+ in the household (none, two, three or more; one is the reference) and for the persons
+   aged 16+ without a licence.</li>
+</ol>
+<div class="arithmatex">\[
+U_a = \mu V_a^{\text{ACS}} + c_a + \boldsymbol\lambda_a^{\top}\,\mathbf{l}_n , \qquad a = 1, 2, 3{+}\ \text{cars}
+\]</div>
+<p>The survey has fewer households without a car than the ACS. The three constants are therefore shifted until the model
+reproduces the ACS car shares of the 2016 base population, with one shift for Maryland, one for the District of
+Columbia and one for the other states. A household chooses its cars again when its size, its workers or its number
+of licence holders changes.</p>
 <h2 id="workplace-choice">Workplace choice<a class="headerlink" href="#workplace-choice" title="Permanent link">¶</a></h2>
 <p>A worker <span class="arithmatex">\(n\)</span> living in zone <span class="arithmatex">\(h\)</span> chooses workplace zone <span class="arithmatex">\(j\)</span>:</p>
 <div class="arithmatex">\[
@@ -3232,28 +3164,91 @@ Columbia workplace term for homes outside the District, and <span class="arithma
 with person variables. Estimated on 9,707 workers with the chosen zone and 99 sampled zones (24 parameters):</p>
 <ul>
 <li>the time slope is −0.070 per minute for the mean worker; women are 23 % more time-sensitive;</li>
-<li>the preference for high-wage zones rises with income, from 0.64 below $40,000 to 3.29 at $125,000 or more;</li>
+<li>the preference for high-wage zones rises with income, from 0.64 in the lowest income group to 3.29 in the highest;</li>
 <li>the District term (0.83) is used as estimated, without a shift;</li>
 <li>hold-out log-likelihood: −4.811 per worker over all 1,587 zones with jobs.</li>
 </ul>
-<p>From 2017 on, every job search uses this model among the vacant jobs.</p>
-<h2 id="other-components">Other components<a class="headerlink" href="#other-components" title="Permanent link">¶</a></h2>
-<ul>
-<li><strong>Partner matching</strong> uses an assumed distance decay.</li>
-<li><strong>Births, marriages, divorces, leaving home</strong> use the SILO rates, scaled by calibrated factors.</li>
-<li><strong>Deaths, incomes and job changes</strong> follow the SILO engine and its inputs.</li>
-<li><strong>Driver's licences</strong> follow the Maryland licence rate by age and area (Baltimore City, the other five study counties, the rest
-  of Maryland) from the RTS 2017-18 estimation half. Each year, the number of new licences in an area and single year of age is the
-  number needed to move the cohort to the next age's rate. These licences go first to unlicensed persons who are employed, in random
-  order, and then to the others. In-migrants get a licence with min(1, P/e) if employed and max(0, (P − e)/(1 − e)) if not, where P is
-  the target rate and e is the employed share of their age and area. This is the same rule as an expected value. Nobody loses a licence.
-  This rule replaced an earlier draw that ignored employment. That draw lowered the licence rate of employed persons year by year,
-  while the survey shows 95 % of employed and 76 % of non-employed persons licensed.</li>
-<li><strong>School enrolment</strong> means holding a school seat. A student who takes a job keeps the seat. Each year, every seat holder can leave
-  school at the exit rate of their age. These rates come from ACS 2014-18 enrolment by age, extended to age 63; everyone leaves after
-  age 64, which is an assumption. Seats of students who change band (for example, middle to high school) or leave school are freed at
-  the start of the year, so that students who choose a school that year see the seats that will become free.</li>
-</ul>
+<p>The income groups are the classes of the survey: under $35,000, $35,000–75,000, $75,000–150,000 and $150,000 or
+more (survey dollars); the simulation uses the same bounds in 2016 dollars. From 2017 on, every job search uses this
+model. In the simulation the choice set of a job seeker is the zones with a vacant job; in estimation it is all zones
+with jobs (<a href="../../calibration-validation/limitations/">limitations</a>).</p>
+<h2 id="demographic-events-and-other-components">Demographic events and other components<a class="headerlink" href="#demographic-events-and-other-components" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Rule</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Births, marriages, divorces</td>
+<td>SILO rates by age, scaled by calibrated factors</td>
+<td>Census components of change; ACS</td>
+</tr>
+<tr>
+<td>Deaths</td>
+<td>Life table by age and sex</td>
+<td>United States life table 2017 (NCHS)</td>
+</tr>
+<tr>
+<td>Leaving the parental home</td>
+<td>From age 18; rate scaled by a calibrated factor. A leaver forms an own household in proportion to the share living alone among base-year singles of the same age band, employment and licence</td>
+<td>ACS PUMS; 2016 base population</td>
+</tr>
+<tr>
+<td>Partner matching</td>
+<td>Assumed distance decay</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Employment</td>
+<td>Aligned each year to rates by state, age and sex</td>
+<td>ACS</td>
+</tr>
+<tr>
+<td>Jobs</td>
+<td>By zone and type</td>
+<td>LODES; QCEW for 2024</td>
+</tr>
+<tr>
+<td>Incomes and job changes</td>
+<td>SILO engine and its inputs</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Construction</td>
+<td>Dwellings added by county</td>
+<td>Building permits, Maryland counties and the regions outside Maryland</td>
+</tr>
+<tr>
+<td>Housing costs</td>
+<td>Yearly change of the real monthly cost by dwelling type</td>
+<td>ACS</td>
+</tr>
+<tr>
+<td>Population control</td>
+<td>County totals; households that arrive or leave are drawn so that the Maryland counties follow the age structure of the estimates</td>
+<td>Census Bureau county estimates</td>
+</tr>
+<tr>
+<td>In-migrants</td>
+<td>Copies of resident households of the region, with their licences</td>
+<td>ACS in-migration rates 2014–18</td>
+</tr>
+<tr>
+<td>Driving licences</td>
+<td>Licence rate by age and area (Baltimore City, the other five study counties, the rest of Maryland). Each year the new licences of an area and single year of age move the cohort to the next age's rate; they go first to employed persons. Nobody loses a licence</td>
+<td>Travel survey, estimation half</td>
+</tr>
+<tr>
+<td>School enrolment</td>
+<td>Holding a school seat; a student who takes a job keeps the seat. Exit rates by age up to 63; everyone leaves after 64 (assumption). Seats of students who change band or leave are freed at the start of the year</td>
+<td>ACS 2014–18 enrolment by age</td>
+</tr>
+</tbody>
+</table>
 <p>Full estimates of all land-use models are in <a href="../../calibration-validation/estimates/landuse/">Estimated models</a>; the
 estimation code is in the <a href="../../developers/estimation-package/">estimation package</a>.</p>
 

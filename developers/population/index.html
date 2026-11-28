@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1671,8 +1671,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2033,10 +2031,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2238,34 +2232,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2287,65 +2253,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2559,10 +2469,10 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-processing-populationpost" class="md-nav__link">
+  <a href="#base-year-populationbase_year" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-processing: population/post
+        Base year: population/base_year
       
     </span>
   </a>
@@ -2968,10 +2878,10 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-processing-populationpost" class="md-nav__link">
+  <a href="#base-year-populationbase_year" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-processing: population/post
+        Base year: population/base_year
       
     </span>
   </a>
@@ -3047,8 +2957,8 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
 
 <h1 id="population-code">Population code<a class="headerlink" href="#population-code" title="Permanent link">¶</a></h1>
-<p><code>population/cvae</code> is a small PyTorch package with numbered steps; <code>population/post</code> adapts its output to the land-use
-model.</p>
+<p><code>population/cvae</code> is a small PyTorch package with numbered steps; <code>population/base_year</code> adapts its output to the
+land-use model.</p>
 <h2 id="library-populationcvaevaelib">Library: <code>population/cvae/vaelib</code><a class="headerlink" href="#library-populationcvaevaelib" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -3158,7 +3068,7 @@ model.</p>
 </tbody>
 </table>
 <p>Training options: <code>--epochs --latent --hidden --enc-depth --dec-depth --free-bits --beta --w-marginal --tag --smoke</code>.</p>
-<h2 id="post-processing-populationpost">Post-processing: <code>population/post</code><a class="headerlink" href="#post-processing-populationpost" title="Permanent link">¶</a></h2>
+<h2 id="base-year-populationbase_year">Base year: <code>population/base_year</code><a class="headerlink" href="#base-year-populationbase_year" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -3168,7 +3078,7 @@ model.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>rebalance_population.py</code></td>
+<td><code>fit_controls.py</code></td>
 <td>redraw households per PUMA to ACS household and age controls; place them in zones</td>
 </tr>
 <tr>
@@ -3176,7 +3086,7 @@ model.</p>
 <td>occupied housing units per zone from Census blocks</td>
 </tr>
 <tr>
-<td><code>employment_2016_lodes.py</code></td>
+<td><code>jobs_2016.py</code></td>
 <td>jobs by zone and type from LODES</td>
 </tr>
 <tr>
@@ -3184,19 +3094,16 @@ model.</p>
 <td>vacant dwellings on the market</td>
 </tr>
 <tr>
-<td><code>workplace_balanced.py</code></td>
+<td><code>external_workplaces.py</code></td>
 <td>gravity workplaces for residents outside the workplace-model area</td>
 </tr>
 <tr>
-<td><code>export_silo_base.py</code></td>
+<td><code>export_base_year.py</code></td>
 <td>final 2016 base files</td>
-</tr>
-<tr>
-<td><code>validate_stage1*.py</code>, <code>figures_stage1.py</code></td>
-<td>validation tables and figures</td>
 </tr>
 </tbody>
 </table>
+<p>Validation: <code>population/validation/validate_population.py</code>, <code>validate_by_puma.py</code>, <code>figures.py</code>.</p>
 
 
 

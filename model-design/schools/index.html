@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -845,6 +845,24 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    School location
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -861,6 +879,47 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#in-the-simulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In the simulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1686,8 +1745,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2048,10 +2105,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2253,34 +2306,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2302,65 +2327,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2869,6 +2838,36 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#in-the-simulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In the simulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -3000,8 +2999,9 @@ the student's band:</p>
 <p>Each model has a size term in which public enrolment inside the home's attendance boundary is a separate component,
 car time, boundary terms and the own-race share of the zone's enrolment of the band. The K–8 and high-school models add
 the share of enrolment in charter or magnet schools, and the K–8 model the test-score quality of the zone's public
-schools (with a weaker effect for incomes under $40k). The attendance boundary dominates public K–12 choice: an
-in-boundary seat weighs about 470 times an out-of-boundary public seat in K–8 and 72 times in high school.</p>
+schools (with a weaker effect in the lowest income group, under $35,000). The attendance boundary dominates public
+K–12 choice: an in-boundary seat weighs about 470 times an out-of-boundary public seat in K–8 and 72 times in high
+school.</p>
 <table>
 <thead>
 <tr>
@@ -3028,9 +3028,25 @@ in-boundary seat weighs about 470 times an out-of-boundary public seat in K–8 
 </tr>
 </tbody>
 </table>
-<p>The own-race share is recomputed every year from the current students; quality and the charter-or-magnet share are
-fixed inputs. Enrolment is an upper limit, enforced by shadow prices, and student status is aligned to the ACS
-enrolment rates. Full estimates: <a href="../../calibration-validation/estimates/schools/">School location</a>.</p>
+<h2 id="in-the-simulation">In the simulation<a class="headerlink" href="#in-the-simulation" title="Permanent link">¶</a></h2>
+<ul>
+<li>The own-race share is recomputed every year from the current students; quality and the charter-or-magnet share are
+  fixed inputs.</li>
+<li><strong>Seats.</strong> In kindergarten to grade 12 the enrolment of a school is a hard limit: a full school leaves the choice
+  set. College capacity is not a limit. Seats of students who change band or leave school are freed at the start of
+  the year.</li>
+<li>Student status is aligned to the ACS enrolment rates by age.</li>
+<li>The income groups are the classes of the survey, as in workplace choice.</li>
+</ul>
+<h2 id="data-notes">Data notes<a class="headerlink" href="#data-notes" title="Permanent link">¶</a></h2>
+<ul>
+<li>The school inventory (location, enrolment by band, charter or magnet status) is of school years 2023–25: public
+  schools from the Common Core of Data 2024–25, private schools from the Private School Universe Survey 2023–24 and
+  colleges from IPEDS 2023. It is used for every simulated year from 2016.</li>
+<li>The college model is estimated on the travel survey, which samples households and so has no students living in
+  dormitories.</li>
+</ul>
+<p>Full estimates: <a href="../../calibration-validation/estimates/schools/">School location</a>.</p>
 
 
 

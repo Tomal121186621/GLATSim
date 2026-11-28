@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../">full result tables of all 28 estimated models</a> and the
-<a href="../../validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1673,8 +1673,6 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
       
         
       
-        
-      
     
     
     
@@ -2200,10 +2198,6 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2408,34 +2402,6 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
   
   
     <li class="md-nav__item">
-      <a href="../../validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../validation/county/" class="md-nav__link">
         
   
@@ -2457,65 +2423,9 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3227,355 +3137,556 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 
 
 <h1 id="destinations-and-stops">Destinations and stops<a class="headerlink" href="#destinations-and-stops" title="Permanent link">¶</a></h1>
-<p>Location models of DAYMAP (Daily Activity Model for Agent Plans) over the full choice set of 1,588 zones, estimated on the survey estimation half. Each model has one attraction variable, entered as its own log term, β ln(1 + x), and ln zone area where a density term would otherwise be needed.</p>
+<p>Location models of DAYMAP (Daily Activity Model for Agent Plans) over the full choice set of 1,588 zones, estimated on the survey estimation half. Each model has one attraction variable, entered as its own log term, β ln(1 + x), and ln zone area where a density term would otherwise be needed. The four stop models read the logsum of the tour mode models and are estimated again whenever those models change.</p>
 <div class="admonition note">
 <p class="admonition-title">Reading the tables</p>
 <p>Coefficient: maximum-likelihood estimate, with significance stars *** p &lt; 0.01, ** p &lt; 0.05, * p &lt; 0.10; robust (sandwich) standard error; two-sided p-value. N: observations; K: estimated parameters; LL(β̂): log-likelihood at the estimates; ρ̄²: adjusted rho-square. Hold-out: fit on the held-out half of the data, which was also used in the specification search. "Reference": the omitted category; "—": removed from the model.</p>
 </div>
 <h3 id="main-destination-of-discretionary-tours">Main destination of discretionary tours<a class="headerlink" href="#main-destination-of-discretionary-tours" title="Permanent link">¶</a></h3>
 <p>One logit for shopping, recreation, accompanying and other errands, from home, with a scale for each purpose. Level of service: piecewise car distance and car generalised time.</p>
-<div class="estfit"><span>N = 14,341</span><span>K = 62</span><span>LL(β̂) = −49,427.4</span><span>ρ̄² = 0.532</span><span>Hold-out: LL per record −3.370</span></div>
+<!-- est:DAYMAP/01_primary_destination_pooled -->
 
-<div class="modetab">
+<div class="estfit"><span>N = 14,341</span><span>K = 61</span><span>LL(β̂) = −49,427.5</span><span>ρ̄² = 0.532</span><span>Hold-out: LL per record −3.370</span></div>
+
 <table>
 <thead>
 <tr>
 <th>Variable</th>
-<th style="text-align: right;">Shopping</th>
-<th style="text-align: right;">Recreation</th>
-<th style="text-align: right;">Accompanying</th>
-<th style="text-align: right;">Other</th>
+<th style="text-align: right;">Coefficient</th>
+<th style="text-align: right;">Robust s.e.</th>
+<th style="text-align: right;">p</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><em>Distance and impedance</em></strong></td>
-<td style="text-align: right;"></td>
+<td><strong><em>All purposes: distance and impedance</em></strong></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>Distance 0–1 km (per km)</td>
-<td style="text-align: right;">−3.8632*** (shared)<br><span class="se">(0.2474) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−3.8633***</td>
+<td style="text-align: right;">0.2474</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Distance 1–2 km</td>
-<td style="text-align: right;">−1.0004*** (shared)<br><span class="se">(0.0763) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−1.0004***</td>
+<td style="text-align: right;">0.0763</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Distance 2–5 km</td>
-<td style="text-align: right;">−0.5475*** (shared)<br><span class="se">(0.0215) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.5475***</td>
+<td style="text-align: right;">0.0215</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Distance 5–10 km</td>
-<td style="text-align: right;">−0.2281*** (shared)<br><span class="se">(0.0106) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.2281***</td>
+<td style="text-align: right;">0.0106</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Distance 10–20 km</td>
-<td style="text-align: right;">−0.1539*** (shared)<br><span class="se">(0.0057) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.1539***</td>
+<td style="text-align: right;">0.0057</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Distance 20–50 km</td>
-<td style="text-align: right;">−0.0828*** (shared)<br><span class="se">(0.0043) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.0828***</td>
+<td style="text-align: right;">0.0043</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Distance &gt; 50 km</td>
-<td style="text-align: right;">0 (fixed)</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Car generalised time (min)</td>
-<td style="text-align: right;">−0.0390***<sup>a</sup><br><span class="se">(0.0023) &lt;0.001</span></td>
-<td style="text-align: right;">−0.0275***<br><span class="se">(0.0025) &lt;0.001</span></td>
-<td style="text-align: right;">−0.0537***<br><span class="se">(0.0091) &lt;0.001</span></td>
-<td style="text-align: right;">−0.0390***<sup>a</sup><br><span class="se">(0.0023) &lt;0.001</span></td>
-</tr>
-<tr>
-<td><strong><em>Same zone</em></strong></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Intrazonal (destination = home zone)</td>
-<td style="text-align: right;">−1.0335***<br><span class="se">(0.0604) &lt;0.001</span></td>
-<td style="text-align: right;">−0.5869***<br><span class="se">(0.0714) &lt;0.001</span></td>
-<td style="text-align: right;">−0.2913***<br><span class="se">(0.1125) 0.010</span></td>
-<td style="text-align: right;">−0.6037***<br><span class="se">(0.0835) &lt;0.001</span></td>
-</tr>
-<tr>
-<td><strong><em>Area</em></strong></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Rest of Maryland</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Baltimore City</td>
-<td style="text-align: right;">−1.0854***<br><span class="se">(0.1177) &lt;0.001</span></td>
-<td style="text-align: right;">−0.1145<br><span class="se">(0.1446) 0.428</span></td>
-<td style="text-align: right;">−0.3444<br><span class="se">(0.2655) 0.194</span></td>
-<td style="text-align: right;">0.1178<br><span class="se">(0.1564) 0.451</span></td>
-</tr>
-<tr>
-<td>Washington DC</td>
-<td style="text-align: right;">0.0738<br><span class="se">(0.1472) 0.616</span></td>
-<td style="text-align: right;">0.9144***<br><span class="se">(0.1412) &lt;0.001</span></td>
-<td style="text-align: right;">0.8009***<br><span class="se">(0.2191) &lt;0.001</span></td>
-<td style="text-align: right;">0.5635***<br><span class="se">(0.1465) &lt;0.001</span></td>
-</tr>
-<tr>
-<td>High job-density zone</td>
-<td style="text-align: right;">−0.6292***<br><span class="se">(0.0911) &lt;0.001</span></td>
-<td style="text-align: right;">0.6412***<br><span class="se">(0.0983) &lt;0.001</span></td>
-<td style="text-align: right;">1.1656***<br><span class="se">(0.1964) &lt;0.001</span></td>
-<td style="text-align: right;">0.5052***<br><span class="se">(0.1203) &lt;0.001</span></td>
-</tr>
-<tr>
-<td>Virginia</td>
-<td style="text-align: right;">0.2944***<br><span class="se">(0.1028) 0.004</span></td>
-<td style="text-align: right;">0.5959***<br><span class="se">(0.1085) &lt;0.001</span></td>
-<td style="text-align: right;">0.8229***<br><span class="se">(0.2493) &lt;0.001</span></td>
-<td style="text-align: right;">0.9775***<br><span class="se">(0.1137) &lt;0.001</span></td>
-</tr>
-<tr>
-<td>Delaware, Pennsylvania, West Virginia</td>
-<td style="text-align: right;">1.2452***<br><span class="se">(0.1729) &lt;0.001</span></td>
-<td style="text-align: right;">0.2491<br><span class="se">(0.2322) 0.283</span></td>
-<td style="text-align: right;">0.3116<br><span class="se">(0.7931) 0.694</span></td>
-<td style="text-align: right;">0.4927*<br><span class="se">(0.2585) 0.057</span></td>
-</tr>
-<tr>
-<td><strong><em>Land use</em></strong></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln(zone area, km²)</td>
-<td style="text-align: right;">0.2463***<br><span class="se">(0.0260) &lt;0.001</span></td>
-<td style="text-align: right;">0.4519***<br><span class="se">(0.0288) &lt;0.001</span></td>
-<td style="text-align: right;">0.3969***<br><span class="se">(0.0563) &lt;0.001</span></td>
-<td style="text-align: right;">0.3013***<br><span class="se">(0.0325) &lt;0.001</span></td>
-</tr>
-<tr>
-<td>Land-use mix (entropy)</td>
-<td style="text-align: right;">−0.0247<br><span class="se">(0.1154) 0.831</span></td>
-<td style="text-align: right;">0.7290***<br><span class="se">(0.1350) &lt;0.001</span></td>
-<td style="text-align: right;">1.2163***<br><span class="se">(0.1991) &lt;0.001</span></td>
-<td style="text-align: right;">0.3604**<br><span class="se">(0.1571) 0.022</span></td>
-</tr>
-<tr>
-<td><strong><em>Boundaries</em></strong></td>
-<td style="text-align: right;"></td>
+<td><strong><em>All purposes: boundaries</em></strong></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>Outside the origin county</td>
-<td style="text-align: right;">−0.5356*** (shared)<br><span class="se">(0.0363) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.5355***</td>
+<td style="text-align: right;">0.0363</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Outside the origin state</td>
-<td style="text-align: right;">−0.6326*** (shared)<br><span class="se">(0.0611) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.6317***</td>
+<td style="text-align: right;">0.0611</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td><strong><em>Interactions with ln(distance)</em></strong></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln(distance) × cars ≥ drivers</td>
-<td style="text-align: right;">reference</td>
+<td><strong><em>All purposes: interactions with ln(distance)</em></strong></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>Ln(distance) × no car</td>
-<td style="text-align: right;">−0.3730*** (shared)<br><span class="se">(0.0533) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.3730***</td>
+<td style="text-align: right;">0.0533</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Ln(distance) × cars &lt; drivers</td>
-<td style="text-align: right;">−0.1526*** (shared)<br><span class="se">(0.0321) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln(distance) × person 18–64</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln(distance) × person &lt; 18</td>
-<td style="text-align: right;">−0.0027 (shared)<br><span class="se">(0.0404) 0.947</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln(distance) × person 65+</td>
-<td style="text-align: right;">−0.0748** (shared)<br><span class="se">(0.0298) 0.012</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln(distance) × household with children</td>
-<td style="text-align: right;">−0.2069*** (shared)<br><span class="se">(0.0295) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.1526***</td>
+<td style="text-align: right;">0.0321</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Ln(distance) × worker</td>
-<td style="text-align: right;">−0.0525* (shared)<br><span class="se">(0.0277) 0.058</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.0525*</td>
+<td style="text-align: right;">0.0277</td>
+<td style="text-align: right;">0.058</td>
+</tr>
+<tr>
+<td>Ln(distance) × person &lt; 18</td>
+<td style="text-align: right;">−0.0026</td>
+<td style="text-align: right;">0.0404</td>
+<td style="text-align: right;">0.948</td>
+</tr>
+<tr>
+<td>Ln(distance) × person 65+</td>
+<td style="text-align: right;">−0.0748**</td>
+<td style="text-align: right;">0.0298</td>
+<td style="text-align: right;">0.012</td>
+</tr>
+<tr>
+<td>Ln(distance) × household with children</td>
+<td style="text-align: right;">−0.2069***</td>
+<td style="text-align: right;">0.0295</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Ln(distance) × male</td>
-<td style="text-align: right;">−0.0071 (shared)<br><span class="se">(0.0219) 0.746</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.0071</td>
+<td style="text-align: right;">0.0219</td>
+<td style="text-align: right;">0.746</td>
 </tr>
 <tr>
 <td>Ln(distance) × one-person household</td>
-<td style="text-align: right;">−0.0822** (shared)<br><span class="se">(0.0320) 0.010</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln(distance) × midday 9–15</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.0822**</td>
+<td style="text-align: right;">0.0320</td>
+<td style="text-align: right;">0.010</td>
 </tr>
 <tr>
 <td>Ln(distance) × AM 6–9</td>
-<td style="text-align: right;">−0.2476*** (shared)<br><span class="se">(0.0392) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.2476***</td>
+<td style="text-align: right;">0.0392</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Ln(distance) × PM 15–19</td>
-<td style="text-align: right;">−0.1183*** (shared)<br><span class="se">(0.0263) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.1182***</td>
+<td style="text-align: right;">0.0263</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Ln(distance) × evening 19–6</td>
-<td style="text-align: right;">−0.0011 (shared)<br><span class="se">(0.0348) 0.975</span></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.0011</td>
+<td style="text-align: right;">0.0348</td>
+<td style="text-align: right;">0.975</td>
 </tr>
 <tr>
 <td>Ln(distance) × tour with at least one stop</td>
-<td style="text-align: right;">0.4577*** (shared)<br><span class="se">(0.0257) &lt;0.001</span></td>
+<td style="text-align: right;">0.4577***</td>
+<td style="text-align: right;">0.0257</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Shopping: same zone</em></strong></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td><strong><em>Attraction</em></strong></td>
+<td>Intrazonal (destination = home zone)</td>
+<td style="text-align: right;">−1.0336***</td>
+<td style="text-align: right;">0.0604</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Shopping: area</em></strong></td>
 <td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Baltimore City</td>
+<td style="text-align: right;">−1.0854***</td>
+<td style="text-align: right;">0.1177</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Washington DC</td>
+<td style="text-align: right;">0.0738</td>
+<td style="text-align: right;">0.1471</td>
+<td style="text-align: right;">0.616</td>
+</tr>
+<tr>
+<td>High job-density zone</td>
+<td style="text-align: right;">−0.6292***</td>
+<td style="text-align: right;">0.0911</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Virginia</td>
+<td style="text-align: right;">0.2942***</td>
+<td style="text-align: right;">0.1027</td>
+<td style="text-align: right;">0.004</td>
+</tr>
+<tr>
+<td>Delaware, Pennsylvania, West Virginia</td>
+<td style="text-align: right;">1.2439***</td>
+<td style="text-align: right;">0.1729</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Shopping: land use</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Ln(zone area, km²)</td>
+<td style="text-align: right;">0.2463***</td>
+<td style="text-align: right;">0.0260</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Land-use mix (entropy)</td>
+<td style="text-align: right;">−0.0247</td>
+<td style="text-align: right;">0.1154</td>
+<td style="text-align: right;">0.831</td>
+</tr>
+<tr>
+<td><strong><em>Shopping: attraction</em></strong></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>Ln(1 + retail jobs)</td>
-<td style="text-align: right;">1.0496***<br><span class="se">(0.0216) &lt;0.001</span></td>
-<td style="text-align: right;">0.4880***<br><span class="se">(0.0253) &lt;0.001</span></td>
-<td style="text-align: right;">–</td>
-<td style="text-align: right;">0.5222***<br><span class="se">(0.0265) &lt;0.001</span></td>
+<td style="text-align: right;">1.0497***</td>
+<td style="text-align: right;">0.0216</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Recreation: same zone</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Intrazonal (destination = home zone)</td>
+<td style="text-align: right;">−0.5870***</td>
+<td style="text-align: right;">0.0714</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Recreation: area</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Baltimore City</td>
+<td style="text-align: right;">−0.1146</td>
+<td style="text-align: right;">0.1446</td>
+<td style="text-align: right;">0.428</td>
+</tr>
+<tr>
+<td>Washington DC</td>
+<td style="text-align: right;">0.9139***</td>
+<td style="text-align: right;">0.1412</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>High job-density zone</td>
+<td style="text-align: right;">0.6411***</td>
+<td style="text-align: right;">0.0983</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Virginia</td>
+<td style="text-align: right;">0.5959***</td>
+<td style="text-align: right;">0.1084</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Delaware, Pennsylvania, West Virginia</td>
+<td style="text-align: right;">0.2485</td>
+<td style="text-align: right;">0.2322</td>
+<td style="text-align: right;">0.284</td>
+</tr>
+<tr>
+<td><strong><em>Recreation: land use</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Ln(zone area, km²)</td>
+<td style="text-align: right;">0.4519***</td>
+<td style="text-align: right;">0.0288</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Land-use mix (entropy)</td>
+<td style="text-align: right;">0.7290***</td>
+<td style="text-align: right;">0.1350</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Recreation: distance and impedance</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Car generalised time (min)</td>
+<td style="text-align: right;">−0.0275***</td>
+<td style="text-align: right;">0.0025</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Recreation: attraction</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Ln(1 + retail jobs)</td>
+<td style="text-align: right;">0.4880***</td>
+<td style="text-align: right;">0.0253</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Recreation: scale</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Scale μ (p against 1)</td>
+<td style="text-align: right;">0.8253***</td>
+<td style="text-align: right;">0.0204</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Accompanying: same zone</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Intrazonal (destination = home zone)</td>
+<td style="text-align: right;">−0.2922***</td>
+<td style="text-align: right;">0.1123</td>
+<td style="text-align: right;">0.009</td>
+</tr>
+<tr>
+<td><strong><em>Accompanying: area</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Baltimore City</td>
+<td style="text-align: right;">−0.3442</td>
+<td style="text-align: right;">0.2652</td>
+<td style="text-align: right;">0.194</td>
+</tr>
+<tr>
+<td>Washington DC</td>
+<td style="text-align: right;">0.7994***</td>
+<td style="text-align: right;">0.2186</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>High job-density zone</td>
+<td style="text-align: right;">1.1662***</td>
+<td style="text-align: right;">0.1963</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Virginia</td>
+<td style="text-align: right;">0.8176***</td>
+<td style="text-align: right;">0.2476</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Accompanying: land use</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Ln(zone area, km²)</td>
+<td style="text-align: right;">0.3982***</td>
+<td style="text-align: right;">0.0563</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Land-use mix (entropy)</td>
+<td style="text-align: right;">1.2160***</td>
+<td style="text-align: right;">0.1990</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Accompanying: distance and impedance</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Car generalised time (min)</td>
+<td style="text-align: right;">−0.0534***</td>
+<td style="text-align: right;">0.0090</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Accompanying: attraction</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>Ln(1 + school enrolment)</td>
-<td style="text-align: right;">–</td>
-<td style="text-align: right;">–</td>
-<td style="text-align: right;">0.1858***<br><span class="se">(0.0208) &lt;0.001</span></td>
-<td style="text-align: right;">–</td>
+<td style="text-align: right;">0.1858***</td>
+<td style="text-align: right;">0.0208</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td><strong><em>Scale</em></strong></td>
-<td style="text-align: right;"></td>
+<td><strong><em>Accompanying: scale</em></strong></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Scale μ_p (p against 1)</td>
-<td style="text-align: right;">1 (normalised)</td>
-<td style="text-align: right;">0.8252***<br><span class="se">(0.0204) &lt;0.001</span></td>
-<td style="text-align: right;">0.8197***<br><span class="se">(0.0367) &lt;0.001</span></td>
-<td style="text-align: right;">0.7449***<br><span class="se">(0.0114) &lt;0.001</span></td>
+<td>Scale μ (p against 1)</td>
+<td style="text-align: right;">0.8202***</td>
+<td style="text-align: right;">0.0366</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Other: same zone</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Intrazonal (destination = home zone)</td>
+<td style="text-align: right;">−0.6038***</td>
+<td style="text-align: right;">0.0835</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Other: area</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Baltimore City</td>
+<td style="text-align: right;">0.1180</td>
+<td style="text-align: right;">0.1564</td>
+<td style="text-align: right;">0.450</td>
+</tr>
+<tr>
+<td>Washington DC</td>
+<td style="text-align: right;">0.5633***</td>
+<td style="text-align: right;">0.1465</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>High job-density zone</td>
+<td style="text-align: right;">0.5054***</td>
+<td style="text-align: right;">0.1203</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Virginia</td>
+<td style="text-align: right;">0.9774***</td>
+<td style="text-align: right;">0.1136</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Delaware, Pennsylvania, West Virginia</td>
+<td style="text-align: right;">0.4921*</td>
+<td style="text-align: right;">0.2584</td>
+<td style="text-align: right;">0.057</td>
+</tr>
+<tr>
+<td><strong><em>Other: land use</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Ln(zone area, km²)</td>
+<td style="text-align: right;">0.3014***</td>
+<td style="text-align: right;">0.0325</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td>Land-use mix (entropy)</td>
+<td style="text-align: right;">0.3603**</td>
+<td style="text-align: right;">0.1571</td>
+<td style="text-align: right;">0.022</td>
+</tr>
+<tr>
+<td><strong><em>Other: attraction</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Ln(1 + retail jobs)</td>
+<td style="text-align: right;">0.5221***</td>
+<td style="text-align: right;">0.0265</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Other: scale</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Scale μ (p against 1)</td>
+<td style="text-align: right;">0.7449***</td>
+<td style="text-align: right;">0.0114</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Shopping and other: distance and impedance</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Car generalised time (min)</td>
+<td style="text-align: right;">−0.0390***</td>
+<td style="text-align: right;">0.0023</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p class="estnote">Observations (estimation half): shopping 5,058; recreation 4,159; accompanying 1,593; other 3,531 tours; alternatives: 1,588 zones (full choice set); parameters: 62. LL(β̂) = −49,427.4; BIC = 99,448.2. Hold-out half (14,177 records, used before in the specification search): LL = −47,778.8. Utility of zone j for purpose p: U<sub>pj</sub> = μ_p V<sub>pj</sub>, μ = 1 for shopping; a coefficient marked shared takes the same value in V<sub>p</sub> of every purpose that has the variable, so its effect on utility differs across purposes only through the scale; <sup>a</sup> shared by shopping and other. –: not in the model of this purpose. Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted; estimation half of the Regional Travel Survey. Locations: the survey's traffic zones, spread over the model zones by housing units (home ends) or jobs (activity ends); the likelihood is averaged over the possible zones of the destination and of home (location mixture). Attraction: β_pln(1+x<sub>pj</sub>), x<sub>pj</sub> the retail jobs of zone j (school enrolment for accompanying). Zone area in km², at least 0.05 km². Distance: car distance from home (km), piecewise linear with the slope per km in each band; ln(distance) interactions with person, household, arrival-time and tour flags; high job-density zone: at least 10,000 jobs per km²; land-use mix: entropy of the job and population shares (0–1); car generalised time: car time plus cost over the household's value of time (min).</p>
+<p class="estnote">Observations: 14,341; alternatives: 1,588 zones; parameters: 61. LL(0) = −105,696.5; LL(β̂) = −49,427.5. Hold-out sample: 14,177 records, LL per record −3.370 (estimation sample −3.447).</p>
 
-<p class="estnote">Each cell: coefficient with stars; below it, the robust standard error in brackets and the p-value.</p>
+<!-- /est -->
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_mast_dest_pooled_holdout_map.png" data-desc-position="bottom"><img alt="Main destination: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_mast_dest_pooled_holdout_map.png"></a></p>
-<p class="estnote">Main destination: hold-out records by PUMA, observed and model, and model minus observed.</p>
+<p class="estnote">Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted; estimation half of the Regional Travel Survey. Locations: the survey's traffic zones, spread over the model zones by housing units (home ends) or jobs (activity ends); the likelihood is averaged over the possible zones of the destination and of home (location mixture). Attraction: β_pln(1+x<sub>pj</sub>), x<sub>pj</sub> the retail jobs of zone j (school enrolment for accompanying). Zone area in km², at least 0.05 km². Distance: car distance from home (km), piecewise linear with the slope per km in each band; ln(distance) interactions with person, household, arrival-time and tour flags; high job-density zone: at least 10,000 jobs per km²; land-use mix: entropy of the job and population shares (0–1); car generalised time: car time plus cost over the household's value of time (min).</p>
 
 <h3 id="stop-location-shopping">Stop location: shopping<a class="headerlink" href="#stop-location-shopping" title="Permanent link">¶</a></h3>
 <p>Location of an intermediate shopping stop by its detour between the previous location and the next anchor, with the logsum of the tour mode models over the detour.</p>
-<div class="estfit"><span>N = 3,979</span><span>K = 23</span><span>LL(β̂) = −9,982.6</span><span>ρ̄² = 0.659</span><span>Hold-out: LL per record −2.527</span></div>
+<!-- est:DAYMAP/02_stop_shopping -->
+
+<div class="estfit"><span>N = 3,979</span><span>K = 22</span><span>LL(β̂) = −9,967.0</span><span>ρ̄² = 0.659</span><span>Hold-out: LL per record −2.526</span></div>
 
 <table>
 <thead>
@@ -3595,45 +3706,39 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Detour 1–2 km</td>
-<td style="text-align: right;">−0.5052***</td>
-<td style="text-align: right;">0.0781</td>
+<td style="text-align: right;">−0.4961***</td>
+<td style="text-align: right;">0.0778</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 2–5 km</td>
-<td style="text-align: right;">−0.2115***</td>
-<td style="text-align: right;">0.0341</td>
+<td style="text-align: right;">−0.2110***</td>
+<td style="text-align: right;">0.0330</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 5–10 km</td>
-<td style="text-align: right;">−0.1436***</td>
-<td style="text-align: right;">0.0218</td>
+<td style="text-align: right;">−0.1440***</td>
+<td style="text-align: right;">0.0208</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 10–20 km</td>
-<td style="text-align: right;">−0.1566***</td>
-<td style="text-align: right;">0.0163</td>
+<td style="text-align: right;">−0.1591***</td>
+<td style="text-align: right;">0.0143</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour &gt; 20 km</td>
-<td style="text-align: right;">−0.0386***</td>
-<td style="text-align: right;">0.0084</td>
+<td style="text-align: right;">−0.0412***</td>
+<td style="text-align: right;">0.0069</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Mode-choice logsum, detour</td>
-<td style="text-align: right;">0.4845***</td>
-<td style="text-align: right;">0.0686</td>
+<td style="text-align: right;">0.6405***</td>
+<td style="text-align: right;">0.0712</td>
 <td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Car generalised time, detour (min)</td>
-<td style="text-align: right;">−0.0179***</td>
-<td style="text-align: right;">0.0069</td>
-<td style="text-align: right;">0.009</td>
 </tr>
 <tr>
 <td><strong><em>Anchor zones</em></strong></td>
@@ -3643,14 +3748,14 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Stop in the zone of the previous location</td>
-<td style="text-align: right;">0.3417***</td>
-<td style="text-align: right;">0.0584</td>
+<td style="text-align: right;">0.3139***</td>
+<td style="text-align: right;">0.0575</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Stop in the zone of the next anchor</td>
-<td style="text-align: right;">0.2971***</td>
-<td style="text-align: right;">0.0614</td>
+<td style="text-align: right;">0.2684***</td>
+<td style="text-align: right;">0.0607</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -3660,40 +3765,34 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Rest of Maryland</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
 <td>Baltimore City</td>
-<td style="text-align: right;">−0.8146***</td>
-<td style="text-align: right;">0.1662</td>
+<td style="text-align: right;">−0.8258***</td>
+<td style="text-align: right;">0.1661</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Washington DC</td>
-<td style="text-align: right;">−0.3281**</td>
-<td style="text-align: right;">0.1462</td>
-<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">−0.3634**</td>
+<td style="text-align: right;">0.1449</td>
+<td style="text-align: right;">0.012</td>
 </tr>
 <tr>
 <td>High job-density zone</td>
-<td style="text-align: right;">−0.2294**</td>
-<td style="text-align: right;">0.1037</td>
-<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">−0.3114***</td>
+<td style="text-align: right;">0.1007</td>
+<td style="text-align: right;">0.002</td>
 </tr>
 <tr>
 <td>Virginia</td>
-<td style="text-align: right;">0.1816</td>
-<td style="text-align: right;">0.1522</td>
-<td style="text-align: right;">0.233</td>
+<td style="text-align: right;">0.1724</td>
+<td style="text-align: right;">0.1510</td>
+<td style="text-align: right;">0.254</td>
 </tr>
 <tr>
 <td>Delaware, Pennsylvania, West Virginia</td>
-<td style="text-align: right;">0.7625</td>
-<td style="text-align: right;">0.5170</td>
-<td style="text-align: right;">0.140</td>
+<td style="text-align: right;">0.7364</td>
+<td style="text-align: right;">0.5004</td>
+<td style="text-align: right;">0.141</td>
 </tr>
 <tr>
 <td><strong><em>Land use</em></strong></td>
@@ -3703,14 +3802,14 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(zone area, km²)</td>
-<td style="text-align: right;">0.3688***</td>
-<td style="text-align: right;">0.0364</td>
+<td style="text-align: right;">0.3889***</td>
+<td style="text-align: right;">0.0336</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Land-use mix (entropy)</td>
-<td style="text-align: right;">−0.4951***</td>
-<td style="text-align: right;">0.1372</td>
+<td style="text-align: right;">−0.5161***</td>
+<td style="text-align: right;">0.1375</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -3721,50 +3820,44 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Outside the counties of both anchors</td>
-<td style="text-align: right;">−0.7378***</td>
-<td style="text-align: right;">0.0899</td>
+<td style="text-align: right;">−0.7368***</td>
+<td style="text-align: right;">0.0895</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Outside the states of both anchors</td>
-<td style="text-align: right;">−0.5983***</td>
-<td style="text-align: right;">0.1896</td>
-<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">−0.5730***</td>
+<td style="text-align: right;">0.1912</td>
+<td style="text-align: right;">0.003</td>
 </tr>
 <tr>
 <td><strong><em>Interactions with ln(1 + detour)</em></strong></td>
 <td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln(1 + detour) × cars ≥ drivers</td>
-<td style="text-align: right;">reference</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>Ln(1 + detour) × no car</td>
-<td style="text-align: right;">−0.0797</td>
-<td style="text-align: right;">0.1326</td>
-<td style="text-align: right;">0.548</td>
+<td style="text-align: right;">0.0299</td>
+<td style="text-align: right;">0.1453</td>
+<td style="text-align: right;">0.837</td>
 </tr>
 <tr>
 <td>Ln(1 + detour) × cars &lt; drivers</td>
-<td style="text-align: right;">−0.2765***</td>
-<td style="text-align: right;">0.0674</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Ln(1 + detour) × household size (persons)</td>
-<td style="text-align: right;">0.0537***</td>
-<td style="text-align: right;">0.0168</td>
+<td style="text-align: right;">−0.2300***</td>
+<td style="text-align: right;">0.0677</td>
 <td style="text-align: right;">0.001</td>
 </tr>
 <tr>
+<td>Ln(1 + detour) × household size (persons)</td>
+<td style="text-align: right;">0.0483***</td>
+<td style="text-align: right;">0.0167</td>
+<td style="text-align: right;">0.004</td>
+</tr>
+<tr>
 <td>Ln(1 + detour) × tour mode not car</td>
-<td style="text-align: right;">−0.5520***</td>
-<td style="text-align: right;">0.0900</td>
+<td style="text-align: right;">−0.5322***</td>
+<td style="text-align: right;">0.0918</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -3775,20 +3868,23 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(1 + retail jobs)</td>
-<td style="text-align: right;">0.9202***</td>
-<td style="text-align: right;">0.0268</td>
+<td style="text-align: right;">0.9156***</td>
+<td style="text-align: right;">0.0260</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 3,979; alternatives: 1,588 zones (full choice set); parameters: 23. LL(β̂) = −9,982.6; BIC = 20,155.9. Hold-out half (3,846 records, used before in the specification search): LL = −9,719.2. Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted; estimation half of the Regional Travel Survey. Locations: the survey's traffic zones, spread over the model zones by housing units (home ends) or jobs (activity ends); the likelihood is averaged over the possible zones of the destination and of the anchors (location mixture). Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the retail jobs of zone j. Zone area in km², at least 0.05 km². Dependent variable: chosen zone of the stop. Detour: d(a,j) + d(j,b) - d(a,b) by car (km) between the origin a of the trip to the stop and the next anchor b of the tour (the primary destination for an outbound stop, home for an inbound stop), piecewise linear with the slope per km in each band; interactions with person, household, tour and arrival-time flags; land-use mix: entropy of the job and population shares (0–1); logsum: mode-choice logsum of the detour; transit available: bus door-to-door time below 120 min.</p>
+<p class="estnote">Observations: 3,979; alternatives: 1,588 zones; parameters: 22. LL(0) = −29,326.1; LL(β̂) = −9,967.0. Hold-out sample: 3,846 records, LL per record −2.526 (estimation sample −2.505).</p>
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_mast_stop_shopping_holdout_map.png" data-desc-position="bottom"><img alt="Shopping stops: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_mast_stop_shopping_holdout_map.png"></a></p>
-<p class="estnote">Shopping stops: hold-out records by PUMA, observed and model, and model minus observed.</p>
+<!-- /est -->
+
+<p class="estnote">Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted; estimation half of the Regional Travel Survey. Locations: the survey's traffic zones, spread over the model zones by housing units (home ends) or jobs (activity ends); the likelihood is averaged over the possible zones of the destination and of the anchors (location mixture). Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the retail jobs of zone j. Zone area in km², at least 0.05 km². Dependent variable: chosen zone of the stop. Detour: d(a,j) + d(j,b) - d(a,b) by car (km) between the origin a of the trip to the stop and the next anchor b of the tour (the primary destination for an outbound stop, home for an inbound stop), piecewise linear with the slope per km in each band; interactions with person, household, tour and arrival-time flags; land-use mix: entropy of the job and population shares (0–1); logsum: mode-choice logsum of the detour; transit available: bus door-to-door time below 120 min.</p>
 
 <h3 id="stop-location-recreation">Stop location: recreation<a class="headerlink" href="#stop-location-recreation" title="Permanent link">¶</a></h3>
 <p>Location of an intermediate recreation stop.</p>
-<div class="estfit"><span>N = 5,064</span><span>K = 20</span><span>LL(β̂) = −15,874.9</span><span>ρ̄² = 0.574</span><span>Hold-out: LL per record −3.205</span></div>
+<!-- est:DAYMAP/03_stop_recreation -->
+
+<div class="estfit"><span>N = 5,064</span><span>K = 20</span><span>LL(β̂) = −15,846.5</span><span>ρ̄² = 0.575</span><span>Hold-out: LL per record −3.201</span></div>
 
 <table>
 <thead>
@@ -3808,38 +3904,38 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Detour 1–2 km</td>
-<td style="text-align: right;">−0.4963***</td>
-<td style="text-align: right;">0.0672</td>
+<td style="text-align: right;">−0.4944***</td>
+<td style="text-align: right;">0.0673</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 2–5 km</td>
-<td style="text-align: right;">−0.1625***</td>
-<td style="text-align: right;">0.0277</td>
+<td style="text-align: right;">−0.1343***</td>
+<td style="text-align: right;">0.0280</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 5–10 km</td>
-<td style="text-align: right;">−0.0884***</td>
-<td style="text-align: right;">0.0175</td>
+<td style="text-align: right;">−0.0709***</td>
+<td style="text-align: right;">0.0176</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 10–20 km</td>
-<td style="text-align: right;">−0.1560***</td>
-<td style="text-align: right;">0.0097</td>
+<td style="text-align: right;">−0.1399***</td>
+<td style="text-align: right;">0.0098</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour &gt; 20 km</td>
-<td style="text-align: right;">−0.0349***</td>
-<td style="text-align: right;">0.0029</td>
+<td style="text-align: right;">−0.0214***</td>
+<td style="text-align: right;">0.0031</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Mode-choice logsum, detour</td>
-<td style="text-align: right;">1.2926***</td>
-<td style="text-align: right;">0.0813</td>
+<td style="text-align: right;">1.2335***</td>
+<td style="text-align: right;">0.0726</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -3850,14 +3946,14 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Stop in the zone of the previous location</td>
-<td style="text-align: right;">0.4821***</td>
+<td style="text-align: right;">0.4396***</td>
 <td style="text-align: right;">0.0541</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Stop in the zone of the next anchor</td>
-<td style="text-align: right;">0.3177***</td>
-<td style="text-align: right;">0.0559</td>
+<td style="text-align: right;">0.2715***</td>
+<td style="text-align: right;">0.0560</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -3867,39 +3963,33 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Rest of Maryland</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
 <td>Baltimore City</td>
-<td style="text-align: right;">−0.1632</td>
-<td style="text-align: right;">0.1098</td>
-<td style="text-align: right;">0.137</td>
+<td style="text-align: right;">−0.2471**</td>
+<td style="text-align: right;">0.1104</td>
+<td style="text-align: right;">0.025</td>
 </tr>
 <tr>
 <td>Washington DC</td>
-<td style="text-align: right;">0.5772***</td>
-<td style="text-align: right;">0.1036</td>
+<td style="text-align: right;">0.4804***</td>
+<td style="text-align: right;">0.1022</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>High job-density zone</td>
-<td style="text-align: right;">0.8835***</td>
-<td style="text-align: right;">0.0688</td>
+<td style="text-align: right;">0.6760***</td>
+<td style="text-align: right;">0.0657</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Virginia</td>
-<td style="text-align: right;">0.1881*</td>
-<td style="text-align: right;">0.1074</td>
-<td style="text-align: right;">0.080</td>
+<td style="text-align: right;">0.2045*</td>
+<td style="text-align: right;">0.1082</td>
+<td style="text-align: right;">0.059</td>
 </tr>
 <tr>
 <td>Delaware, Pennsylvania, West Virginia</td>
-<td style="text-align: right;">0.8807***</td>
-<td style="text-align: right;">0.2259</td>
+<td style="text-align: right;">0.9043***</td>
+<td style="text-align: right;">0.2275</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -3910,15 +4000,15 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(zone area, km²)</td>
-<td style="text-align: right;">0.4465***</td>
+<td style="text-align: right;">0.4587***</td>
 <td style="text-align: right;">0.0253</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Land-use mix (entropy)</td>
-<td style="text-align: right;">0.0155</td>
-<td style="text-align: right;">0.1075</td>
-<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">0.0012</td>
+<td style="text-align: right;">0.1077</td>
+<td style="text-align: right;">0.991</td>
 </tr>
 <tr>
 <td><strong><em>Boundaries</em></strong></td>
@@ -3928,15 +4018,15 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Outside the counties of both anchors</td>
-<td style="text-align: right;">−0.8589***</td>
-<td style="text-align: right;">0.0698</td>
+<td style="text-align: right;">−0.8315***</td>
+<td style="text-align: right;">0.0697</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Outside the states of both anchors</td>
-<td style="text-align: right;">−0.4712***</td>
-<td style="text-align: right;">0.1235</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−0.4174***</td>
+<td style="text-align: right;">0.1236</td>
+<td style="text-align: right;">0.001</td>
 </tr>
 <tr>
 <td><strong><em>Interactions with ln(1 + detour)</em></strong></td>
@@ -3946,13 +4036,13 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(1 + detour) × tour mode not car</td>
-<td style="text-align: right;">−0.3436***</td>
-<td style="text-align: right;">0.0491</td>
+<td style="text-align: right;">−0.3212***</td>
+<td style="text-align: right;">0.0502</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Ln(1 + detour) × inbound stop</td>
-<td style="text-align: right;">0.1343***</td>
+<td style="text-align: right;">0.1302***</td>
 <td style="text-align: right;">0.0300</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
@@ -3964,20 +4054,23 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(1 + retail jobs)</td>
-<td style="text-align: right;">0.4456***</td>
+<td style="text-align: right;">0.4536***</td>
 <td style="text-align: right;">0.0190</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 5,064; alternatives: 1,588 zones (full choice set); parameters: 20. LL(β̂) = −15,874.9; BIC = 31,920.5. Hold-out half (5,184 records, used before in the specification search): LL = −16,616.0. Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted; estimation half of the Regional Travel Survey. Locations: the survey's traffic zones, spread over the model zones by housing units (home ends) or jobs (activity ends); the likelihood is averaged over the possible zones of the destination and of the anchors (location mixture). Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the retail jobs of zone j. Zone area in km², at least 0.05 km². Dependent variable: chosen zone of the stop. Detour: d(a,j) + d(j,b) - d(a,b) by car (km) between the origin a of the trip to the stop and the next anchor b of the tour (the primary destination for an outbound stop, home for an inbound stop), piecewise linear with the slope per km in each band; interactions with person, household, tour and arrival-time flags; land-use mix: entropy of the job and population shares (0–1); logsum: mode-choice logsum of the detour; transit available: bus door-to-door time below 120 min.</p>
+<p class="estnote">Observations: 5,064; alternatives: 1,588 zones; parameters: 20. LL(0) = −37,322.8; LL(β̂) = −15,846.5. Hold-out sample: 5,184 records, LL per record −3.201 (estimation sample −3.129).</p>
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_mast_stop_recreation_holdout_map.png" data-desc-position="bottom"><img alt="Recreation stops: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_mast_stop_recreation_holdout_map.png"></a></p>
-<p class="estnote">Recreation stops: hold-out records by PUMA, observed and model, and model minus observed.</p>
+<!-- /est -->
+
+<p class="estnote">Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted; estimation half of the Regional Travel Survey. Locations: the survey's traffic zones, spread over the model zones by housing units (home ends) or jobs (activity ends); the likelihood is averaged over the possible zones of the destination and of the anchors (location mixture). Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the retail jobs of zone j. Zone area in km², at least 0.05 km². Dependent variable: chosen zone of the stop. Detour: d(a,j) + d(j,b) - d(a,b) by car (km) between the origin a of the trip to the stop and the next anchor b of the tour (the primary destination for an outbound stop, home for an inbound stop), piecewise linear with the slope per km in each band; interactions with person, household, tour and arrival-time flags; land-use mix: entropy of the job and population shares (0–1); logsum: mode-choice logsum of the detour; transit available: bus door-to-door time below 120 min.</p>
 
 <h3 id="stop-location-accompanying">Stop location: accompanying<a class="headerlink" href="#stop-location-accompanying" title="Permanent link">¶</a></h3>
 <p>Location of an intermediate drop-off or pick-up stop.</p>
-<div class="estfit"><span>N = 3,515</span><span>K = 22</span><span>LL(β̂) = −12,488.1</span><span>ρ̄² = 0.517</span><span>Hold-out: LL per record −3.396</span></div>
+<!-- est:DAYMAP/04_stop_accompanying -->
+
+<div class="estfit"><span>N = 3,515</span><span>K = 21</span><span>LL(β̂) = −12,483.1</span><span>ρ̄² = 0.517</span><span>Hold-out: LL per record −3.386</span></div>
 
 <table>
 <thead>
@@ -3996,45 +4089,39 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Detour 0–1 km (per km)</td>
-<td style="text-align: right;">0.4902***</td>
-<td style="text-align: right;">0.1173</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
 <td>Detour 1–2 km</td>
-<td style="text-align: right;">−0.3241***</td>
-<td style="text-align: right;">0.0940</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−0.0868</td>
+<td style="text-align: right;">0.0784</td>
+<td style="text-align: right;">0.268</td>
 </tr>
 <tr>
 <td>Detour 2–5 km</td>
-<td style="text-align: right;">−0.1870***</td>
-<td style="text-align: right;">0.0307</td>
+<td style="text-align: right;">−0.1738***</td>
+<td style="text-align: right;">0.0312</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 5–10 km</td>
-<td style="text-align: right;">−0.0920***</td>
-<td style="text-align: right;">0.0180</td>
+<td style="text-align: right;">−0.0722***</td>
+<td style="text-align: right;">0.0182</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 10–20 km</td>
-<td style="text-align: right;">−0.1316***</td>
-<td style="text-align: right;">0.0098</td>
+<td style="text-align: right;">−0.1172***</td>
+<td style="text-align: right;">0.0102</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour &gt; 20 km</td>
-<td style="text-align: right;">−0.0537***</td>
-<td style="text-align: right;">0.0039</td>
+<td style="text-align: right;">−0.0404***</td>
+<td style="text-align: right;">0.0043</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Mode-choice logsum, detour</td>
-<td style="text-align: right;">1.0272***</td>
-<td style="text-align: right;">0.1208</td>
+<td style="text-align: right;">1.1150***</td>
+<td style="text-align: right;">0.1287</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -4045,14 +4132,14 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Stop in the zone of the previous location</td>
-<td style="text-align: right;">0.5685***</td>
-<td style="text-align: right;">0.0662</td>
+<td style="text-align: right;">0.5651***</td>
+<td style="text-align: right;">0.0687</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Stop in the zone of the next anchor</td>
-<td style="text-align: right;">0.3115***</td>
-<td style="text-align: right;">0.0690</td>
+<td style="text-align: right;">0.3033***</td>
+<td style="text-align: right;">0.0718</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -4062,40 +4149,34 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Rest of Maryland</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
 <td>Baltimore City</td>
-<td style="text-align: right;">−0.2207*</td>
-<td style="text-align: right;">0.1330</td>
-<td style="text-align: right;">0.097</td>
+<td style="text-align: right;">−0.2666**</td>
+<td style="text-align: right;">0.1322</td>
+<td style="text-align: right;">0.044</td>
 </tr>
 <tr>
 <td>Washington DC</td>
-<td style="text-align: right;">−0.1387</td>
-<td style="text-align: right;">0.1139</td>
-<td style="text-align: right;">0.223</td>
+<td style="text-align: right;">−0.2055*</td>
+<td style="text-align: right;">0.1128</td>
+<td style="text-align: right;">0.068</td>
 </tr>
 <tr>
 <td>High job-density zone</td>
-<td style="text-align: right;">1.1162***</td>
-<td style="text-align: right;">0.0972</td>
+<td style="text-align: right;">0.9102***</td>
+<td style="text-align: right;">0.0921</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Virginia</td>
-<td style="text-align: right;">0.2596**</td>
-<td style="text-align: right;">0.1140</td>
-<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.3044***</td>
+<td style="text-align: right;">0.1137</td>
+<td style="text-align: right;">0.007</td>
 </tr>
 <tr>
 <td>Delaware, Pennsylvania, West Virginia</td>
-<td style="text-align: right;">−0.1532</td>
-<td style="text-align: right;">0.4161</td>
-<td style="text-align: right;">0.713</td>
+<td style="text-align: right;">−0.1403</td>
+<td style="text-align: right;">0.4334</td>
+<td style="text-align: right;">0.746</td>
 </tr>
 <tr>
 <td><strong><em>Land use</em></strong></td>
@@ -4105,14 +4186,14 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(zone area, km²)</td>
-<td style="text-align: right;">0.5396***</td>
-<td style="text-align: right;">0.0290</td>
+<td style="text-align: right;">0.5371***</td>
+<td style="text-align: right;">0.0289</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Land-use mix (entropy)</td>
-<td style="text-align: right;">0.5783***</td>
-<td style="text-align: right;">0.1014</td>
+<td style="text-align: right;">0.6100***</td>
+<td style="text-align: right;">0.1016</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -4123,15 +4204,15 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Outside the counties of both anchors</td>
-<td style="text-align: right;">−1.0163***</td>
-<td style="text-align: right;">0.0791</td>
+<td style="text-align: right;">−1.0014***</td>
+<td style="text-align: right;">0.0793</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Outside the states of both anchors</td>
-<td style="text-align: right;">−0.1847</td>
-<td style="text-align: right;">0.1359</td>
-<td style="text-align: right;">0.174</td>
+<td style="text-align: right;">−0.1241</td>
+<td style="text-align: right;">0.1353</td>
+<td style="text-align: right;">0.359</td>
 </tr>
 <tr>
 <td><strong><em>Interactions with ln(1 + detour)</em></strong></td>
@@ -4140,27 +4221,21 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Ln(1 + detour) × cars ≥ drivers</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
 <td>Ln(1 + detour) × no car</td>
-<td style="text-align: right;">−0.0656</td>
-<td style="text-align: right;">0.2623</td>
-<td style="text-align: right;">0.802</td>
+<td style="text-align: right;">0.1821</td>
+<td style="text-align: right;">0.2707</td>
+<td style="text-align: right;">0.501</td>
 </tr>
 <tr>
 <td>Ln(1 + detour) × cars &lt; drivers</td>
-<td style="text-align: right;">−0.1051**</td>
-<td style="text-align: right;">0.0488</td>
-<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">−0.0777</td>
+<td style="text-align: right;">0.0483</td>
+<td style="text-align: right;">0.108</td>
 </tr>
 <tr>
 <td>Ln(1 + detour) × tour mode not car</td>
-<td style="text-align: right;">−0.3201***</td>
-<td style="text-align: right;">0.0723</td>
+<td style="text-align: right;">−0.2838***</td>
+<td style="text-align: right;">0.0677</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -4171,20 +4246,23 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(1 + school enrolment)</td>
-<td style="text-align: right;">0.1108***</td>
+<td style="text-align: right;">0.1117***</td>
 <td style="text-align: right;">0.0088</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 3,515; alternatives: 1,588 zones (full choice set); parameters: 22. LL(β̂) = −12,488.1; BIC = 25,155.7. Hold-out half (3,554 records, used before in the specification search): LL = −12,070.0. Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted; estimation half of the Regional Travel Survey. Locations: the survey's traffic zones, spread over the model zones by housing units (home ends) or jobs (activity ends); the likelihood is averaged over the possible zones of the destination and of the anchors (location mixture). Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the school enrolment of zone j. Zone area in km², at least 0.05 km². Dependent variable: chosen zone of the stop. Detour: d(a,j) + d(j,b) - d(a,b) by car (km) between the origin a of the trip to the stop and the next anchor b of the tour (the primary destination for an outbound stop, home for an inbound stop), piecewise linear with the slope per km in each band; interactions with person, household, tour and arrival-time flags; land-use mix: entropy of the job and population shares (0–1); logsum: mode-choice logsum of the detour; transit available: bus door-to-door time below 120 min.</p>
+<p class="estnote">Observations: 3,515; alternatives: 1,588 zones; parameters: 21. LL(0) = −25,906.4; LL(β̂) = −12,483.1. Hold-out sample: 3,554 records, LL per record −3.386 (estimation sample −3.551).</p>
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_mast_stop_accompanying_holdout_map.png" data-desc-position="bottom"><img alt="Accompanying stops: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_mast_stop_accompanying_holdout_map.png"></a></p>
-<p class="estnote">Accompanying stops: hold-out records by PUMA, observed and model, and model minus observed.</p>
+<!-- /est -->
+
+<p class="estnote">Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted; estimation half of the Regional Travel Survey. Locations: the survey's traffic zones, spread over the model zones by housing units (home ends) or jobs (activity ends); the likelihood is averaged over the possible zones of the destination and of the anchors (location mixture). Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the school enrolment of zone j. Zone area in km², at least 0.05 km². Dependent variable: chosen zone of the stop. Detour: d(a,j) + d(j,b) - d(a,b) by car (km) between the origin a of the trip to the stop and the next anchor b of the tour (the primary destination for an outbound stop, home for an inbound stop), piecewise linear with the slope per km in each band; interactions with person, household, tour and arrival-time flags; land-use mix: entropy of the job and population shares (0–1); logsum: mode-choice logsum of the detour; transit available: bus door-to-door time below 120 min.</p>
 
 <h3 id="stop-location-other-errands">Stop location: other errands<a class="headerlink" href="#stop-location-other-errands" title="Permanent link">¶</a></h3>
 <p>Location of an intermediate stop for other errands.</p>
-<div class="estfit"><span>N = 8,055</span><span>K = 20</span><span>LL(β̂) = −24,653.3</span><span>ρ̄² = 0.584</span><span>Hold-out: LL per record −3.028</span></div>
+<!-- est:DAYMAP/05_stop_other -->
+
+<div class="estfit"><span>N = 8,055</span><span>K = 19</span><span>LL(β̂) = −24,638.9</span><span>ρ̄² = 0.585</span><span>Hold-out: LL per record −3.028</span></div>
 
 <table>
 <thead>
@@ -4204,45 +4282,39 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Detour 1–2 km</td>
-<td style="text-align: right;">−0.3645***</td>
-<td style="text-align: right;">0.0515</td>
+<td style="text-align: right;">−0.3875***</td>
+<td style="text-align: right;">0.0514</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 2–5 km</td>
-<td style="text-align: right;">−0.2202***</td>
+<td style="text-align: right;">−0.2036***</td>
 <td style="text-align: right;">0.0221</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 5–10 km</td>
-<td style="text-align: right;">−0.0761***</td>
-<td style="text-align: right;">0.0140</td>
+<td style="text-align: right;">−0.0644***</td>
+<td style="text-align: right;">0.0135</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour 10–20 km</td>
-<td style="text-align: right;">−0.1517***</td>
-<td style="text-align: right;">0.0083</td>
+<td style="text-align: right;">−0.1414***</td>
+<td style="text-align: right;">0.0077</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour &gt; 20 km</td>
-<td style="text-align: right;">−0.0257***</td>
-<td style="text-align: right;">0.0043</td>
+<td style="text-align: right;">−0.0170***</td>
+<td style="text-align: right;">0.0029</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Mode-choice logsum, detour</td>
-<td style="text-align: right;">1.5476***</td>
-<td style="text-align: right;">0.1019</td>
+<td style="text-align: right;">1.4307***</td>
+<td style="text-align: right;">0.0843</td>
 <td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
-<td>Car generalised time, detour (min)</td>
-<td style="text-align: right;">−0.0063*</td>
-<td style="text-align: right;">0.0034</td>
-<td style="text-align: right;">0.065</td>
 </tr>
 <tr>
 <td><strong><em>Anchor zones</em></strong></td>
@@ -4252,14 +4324,14 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Stop in the zone of the previous location</td>
-<td style="text-align: right;">0.5396***</td>
-<td style="text-align: right;">0.0411</td>
+<td style="text-align: right;">0.5420***</td>
+<td style="text-align: right;">0.0404</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Stop in the zone of the next anchor</td>
-<td style="text-align: right;">0.1943***</td>
-<td style="text-align: right;">0.0430</td>
+<td style="text-align: right;">0.1970***</td>
+<td style="text-align: right;">0.0423</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -4269,40 +4341,34 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Rest of Maryland</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
 <td>Baltimore City</td>
-<td style="text-align: right;">−0.0798</td>
-<td style="text-align: right;">0.0867</td>
-<td style="text-align: right;">0.358</td>
+<td style="text-align: right;">−0.1990**</td>
+<td style="text-align: right;">0.0860</td>
+<td style="text-align: right;">0.021</td>
 </tr>
 <tr>
 <td>Washington DC</td>
-<td style="text-align: right;">0.0757</td>
-<td style="text-align: right;">0.0887</td>
-<td style="text-align: right;">0.394</td>
+<td style="text-align: right;">−0.0783</td>
+<td style="text-align: right;">0.0861</td>
+<td style="text-align: right;">0.363</td>
 </tr>
 <tr>
 <td>High job-density zone</td>
-<td style="text-align: right;">0.6557***</td>
-<td style="text-align: right;">0.0612</td>
+<td style="text-align: right;">0.3640***</td>
+<td style="text-align: right;">0.0554</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Virginia</td>
-<td style="text-align: right;">0.1931**</td>
-<td style="text-align: right;">0.0909</td>
-<td style="text-align: right;">0.034</td>
+<td style="text-align: right;">0.2111**</td>
+<td style="text-align: right;">0.0917</td>
+<td style="text-align: right;">0.021</td>
 </tr>
 <tr>
 <td>Delaware, Pennsylvania, West Virginia</td>
-<td style="text-align: right;">−0.2740</td>
-<td style="text-align: right;">0.2351</td>
-<td style="text-align: right;">0.244</td>
+<td style="text-align: right;">−0.2807</td>
+<td style="text-align: right;">0.2364</td>
+<td style="text-align: right;">0.235</td>
 </tr>
 <tr>
 <td><strong><em>Land use</em></strong></td>
@@ -4312,14 +4378,14 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(zone area, km²)</td>
-<td style="text-align: right;">0.3882***</td>
-<td style="text-align: right;">0.0210</td>
+<td style="text-align: right;">0.3939***</td>
+<td style="text-align: right;">0.0203</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Land-use mix (entropy)</td>
-<td style="text-align: right;">0.2763***</td>
-<td style="text-align: right;">0.0874</td>
+<td style="text-align: right;">0.2662***</td>
+<td style="text-align: right;">0.0875</td>
 <td style="text-align: right;">0.002</td>
 </tr>
 <tr>
@@ -4330,15 +4396,15 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Outside the counties of both anchors</td>
-<td style="text-align: right;">−1.0293***</td>
-<td style="text-align: right;">0.0586</td>
+<td style="text-align: right;">−1.0161***</td>
+<td style="text-align: right;">0.0589</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Outside the states of both anchors</td>
-<td style="text-align: right;">−0.2536**</td>
-<td style="text-align: right;">0.1010</td>
-<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">−0.1929*</td>
+<td style="text-align: right;">0.1014</td>
+<td style="text-align: right;">0.057</td>
 </tr>
 <tr>
 <td><strong><em>Interactions with ln(1 + detour)</em></strong></td>
@@ -4348,8 +4414,8 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(1 + detour) × tour mode not car</td>
-<td style="text-align: right;">−0.3264***</td>
-<td style="text-align: right;">0.0458</td>
+<td style="text-align: right;">−0.3152***</td>
+<td style="text-align: right;">0.0473</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
@@ -4360,19 +4426,22 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(1 + retail jobs)</td>
-<td style="text-align: right;">0.4635***</td>
-<td style="text-align: right;">0.0147</td>
+<td style="text-align: right;">0.4707***</td>
+<td style="text-align: right;">0.0145</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 8,055; alternatives: 1,588 zones (full choice set); parameters: 20. LL(β̂) = −24,653.3; BIC = 49,486.5. Hold-out half (8,010 records, used before in the specification search): LL = −24,256.6. Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted; estimation half of the Regional Travel Survey. Locations: the survey's traffic zones, spread over the model zones by housing units (home ends) or jobs (activity ends); the likelihood is averaged over the possible zones of the destination and of the anchors (location mixture). Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the retail jobs of zone j. Zone area in km², at least 0.05 km². Dependent variable: chosen zone of the stop. Detour: d(a,j) + d(j,b) - d(a,b) by car (km) between the origin a of the trip to the stop and the next anchor b of the tour (the primary destination for an outbound stop, home for an inbound stop), piecewise linear with the slope per km in each band; interactions with person, household, tour and arrival-time flags; land-use mix: entropy of the job and population shares (0–1); logsum: mode-choice logsum of the detour; transit available: bus door-to-door time below 120 min.</p>
+<p class="estnote">Observations: 8,055; alternatives: 1,588 zones; parameters: 19. LL(0) = −59,367.2; LL(β̂) = −24,638.9. Hold-out sample: 8,010 records, LL per record −3.028 (estimation sample −3.059).</p>
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_mast_stop_other_holdout_map.png" data-desc-position="bottom"><img alt="Other-errand stops: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_mast_stop_other_holdout_map.png"></a></p>
-<p class="estnote">Other-errand stops: hold-out records by PUMA, observed and model, and model minus observed.</p>
+<!-- /est -->
+
+<p class="estnote">Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted; estimation half of the Regional Travel Survey. Locations: the survey's traffic zones, spread over the model zones by housing units (home ends) or jobs (activity ends); the likelihood is averaged over the possible zones of the destination and of the anchors (location mixture). Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the retail jobs of zone j. Zone area in km², at least 0.05 km². Dependent variable: chosen zone of the stop. Detour: d(a,j) + d(j,b) - d(a,b) by car (km) between the origin a of the trip to the stop and the next anchor b of the tour (the primary destination for an outbound stop, home for an inbound stop), piecewise linear with the slope per km in each band; interactions with person, household, tour and arrival-time flags; land-use mix: entropy of the job and population shares (0–1); logsum: mode-choice logsum of the detour; transit available: bus door-to-door time below 120 min.</p>
 
 <h3 id="outing-from-the-workplace-first-stop">Outing from the workplace: first stop<a class="headerlink" href="#outing-from-the-workplace-first-stop" title="Permanent link">¶</a></h3>
 <p>Location of the first stop of an outing that starts and ends at the workplace.</p>
+<!-- est:DAYMAP/06_outing_first_stop_destination -->
+
 <div class="estfit"><span>N = 1,180</span><span>K = 10</span><span>LL(β̂) = −3,112.3</span><span>ρ̄² = 0.663</span><span>Hold-out: LL per record −2.707</span></div>
 
 <table>
@@ -4471,14 +4540,20 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 1,180; alternatives: 1,588 zones (full choice set); parameters: 10. LL(β̂) = −3,112.3; BIC = 6,295.3. Hold-out half (1,155 records, used before in the specification search): LL = −3,126.1. Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted. Destinations: the survey's census tract, matched to the model zones by the area of their overlap. Estimation half of the Regional Travel Survey. Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the retail jobs of zone j. Same form and estimator as the other location models with the usual workplace as the anchor: distance from the workplace (km), piecewise linear with the slope per km in each band.</p>
+<p class="estnote">Observations: 1,180; alternatives: 1,588 zones; parameters: 10. LL(0) = −9,260.1; LL(β̂) = −3,112.3. Hold-out sample: 1,155 records, LL per record −2.707 (estimation sample −2.638).</p>
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_mast_outing_dest_holdout_map.png" data-desc-position="bottom"><img alt="Outing first stops: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_mast_outing_dest_holdout_map.png"></a></p>
+<!-- /est -->
+
+<p class="estnote">Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted. Destinations: the survey's census tract, matched to the model zones by the area of their overlap. Estimation half of the Regional Travel Survey. Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the retail jobs of zone j. Same form and estimator as the other location models with the usual workplace as the anchor: distance from the workplace (km), piecewise linear with the slope per km in each band.</p>
+
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_daymap_outing_dest_holdout_map.png" data-desc-position="bottom"><img alt="Outing first stops: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_daymap_outing_dest_holdout_map.png"></a></p>
 <p class="estnote">Outing first stops: hold-out records by PUMA, observed and model, and model minus observed.</p>
 
 <h3 id="work-business-workers-with-a-usual-workplace">Work business: workers with a usual workplace<a class="headerlink" href="#work-business-workers-with-a-usual-workplace" title="Permanent link">¶</a></h3>
 <p>Location of work-business episodes, with home and workplace as anchors.</p>
-<div class="estfit"><span>N = 1,539</span><span>K = 18</span><span>LL(β̂) = −8,432.1</span><span>ρ̄² = 0.310</span><span>Hold-out: LL per record −5.554</span></div>
+<!-- est:DAYMAP/07_work_business_usual_workplace -->
+
+<div class="estfit"><span>N = 1,539</span><span>K = 17</span><span>LL(β̂) = −8,442.4</span><span>ρ̄² = 0.309</span><span>Hold-out: LL per record −5.557</span></div>
 
 <table>
 <thead>
@@ -4497,46 +4572,40 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Detour 0–1 km (per km)</td>
-<td style="text-align: right;">0.8718***</td>
-<td style="text-align: right;">0.1929</td>
-<td style="text-align: right;">&lt;0.001</td>
-</tr>
-<tr>
 <td>Detour 1–2 km</td>
-<td style="text-align: right;">−0.7337***</td>
-<td style="text-align: right;">0.1747</td>
-<td style="text-align: right;">&lt;0.001</td>
+<td style="text-align: right;">−0.2592*</td>
+<td style="text-align: right;">0.1445</td>
+<td style="text-align: right;">0.073</td>
 </tr>
 <tr>
 <td>Detour 2–5 km</td>
-<td style="text-align: right;">−0.0933</td>
-<td style="text-align: right;">0.0604</td>
-<td style="text-align: right;">0.123</td>
+<td style="text-align: right;">−0.1235**</td>
+<td style="text-align: right;">0.0603</td>
+<td style="text-align: right;">0.040</td>
 </tr>
 <tr>
 <td>Detour 5–10 km</td>
-<td style="text-align: right;">−0.0145</td>
-<td style="text-align: right;">0.0316</td>
-<td style="text-align: right;">0.646</td>
+<td style="text-align: right;">−0.0088</td>
+<td style="text-align: right;">0.0318</td>
+<td style="text-align: right;">0.782</td>
 </tr>
 <tr>
 <td>Detour 10–20 km</td>
-<td style="text-align: right;">−0.0719***</td>
+<td style="text-align: right;">−0.0736***</td>
 <td style="text-align: right;">0.0132</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Detour &gt; 20 km</td>
-<td style="text-align: right;">−0.0178***</td>
+<td style="text-align: right;">−0.0185***</td>
 <td style="text-align: right;">0.0047</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Car generalised time, detour (min)</td>
-<td style="text-align: right;">−0.0088**</td>
+<td style="text-align: right;">−0.0080*</td>
 <td style="text-align: right;">0.0042</td>
-<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.056</td>
 </tr>
 <tr>
 <td><strong><em>Same zone</em></strong></td>
@@ -4546,15 +4615,15 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Stop in the home zone</td>
-<td style="text-align: right;">1.1300***</td>
-<td style="text-align: right;">0.1225</td>
+<td style="text-align: right;">1.2362***</td>
+<td style="text-align: right;">0.1254</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Stop in the workplace zone</td>
-<td style="text-align: right;">−0.5239***</td>
-<td style="text-align: right;">0.1640</td>
-<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">−0.4833***</td>
+<td style="text-align: right;">0.1704</td>
+<td style="text-align: right;">0.005</td>
 </tr>
 <tr>
 <td><strong><em>Land use</em></strong></td>
@@ -4564,15 +4633,15 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(zone area, km²)</td>
-<td style="text-align: right;">0.1646***</td>
-<td style="text-align: right;">0.0290</td>
+<td style="text-align: right;">0.1628***</td>
+<td style="text-align: right;">0.0289</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Land-use mix (entropy)</td>
-<td style="text-align: right;">0.2989</td>
-<td style="text-align: right;">0.1949</td>
-<td style="text-align: right;">0.125</td>
+<td style="text-align: right;">0.3179</td>
+<td style="text-align: right;">0.1947</td>
+<td style="text-align: right;">0.103</td>
 </tr>
 <tr>
 <td><strong><em>Boundaries</em></strong></td>
@@ -4582,7 +4651,7 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Outside the counties of both anchors</td>
-<td style="text-align: right;">−0.9945***</td>
+<td style="text-align: right;">−1.0087***</td>
 <td style="text-align: right;">0.0819</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
@@ -4593,46 +4662,34 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Ln(1 + detour) × cars ≥ drivers</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
 <td>Ln(1 + detour) × no car</td>
-<td style="text-align: right;">−0.1520</td>
-<td style="text-align: right;">0.1165</td>
-<td style="text-align: right;">0.192</td>
+<td style="text-align: right;">−0.1606</td>
+<td style="text-align: right;">0.1164</td>
+<td style="text-align: right;">0.168</td>
 </tr>
 <tr>
 <td>Ln(1 + detour) × cars &lt; drivers</td>
-<td style="text-align: right;">−0.2870***</td>
-<td style="text-align: right;">0.0712</td>
+<td style="text-align: right;">−0.2771***</td>
+<td style="text-align: right;">0.0696</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Ln(1 + detour) × midday 9–15</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
 <td>Ln(1 + detour) × AM 6–9</td>
-<td style="text-align: right;">0.0403</td>
-<td style="text-align: right;">0.0528</td>
-<td style="text-align: right;">0.445</td>
+<td style="text-align: right;">0.0531</td>
+<td style="text-align: right;">0.0517</td>
+<td style="text-align: right;">0.305</td>
 </tr>
 <tr>
 <td>Ln(1 + detour) × PM 15–19</td>
-<td style="text-align: right;">−0.2480***</td>
-<td style="text-align: right;">0.0582</td>
+<td style="text-align: right;">−0.2295***</td>
+<td style="text-align: right;">0.0568</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Ln(1 + detour) × evening 19–6</td>
-<td style="text-align: right;">−0.2369**</td>
-<td style="text-align: right;">0.0994</td>
-<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">−0.2192**</td>
+<td style="text-align: right;">0.0972</td>
+<td style="text-align: right;">0.024</td>
 </tr>
 <tr>
 <td><strong><em>Attraction</em></strong></td>
@@ -4642,19 +4699,22 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 <tr>
 <td>Ln(1 + office jobs)</td>
-<td style="text-align: right;">0.5580***</td>
-<td style="text-align: right;">0.0251</td>
+<td style="text-align: right;">0.5558***</td>
+<td style="text-align: right;">0.0250</td>
 <td style="text-align: right;">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 1,539; alternatives: 1,588 zones (full choice set); parameters: 18. LL(β̂) = −8,432.1; BIC = 16,996.3. Hold-out half (1,529 records, used before in the specification search): LL = −8,492.8. Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted. Destinations: the survey's census tract, matched to the model zones by the area of their overlap. Estimation half of the Regional Travel Survey. Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the office jobs of zone j. Zone area in km², at least 0.05 km². Detour: d(h,j) + d(j,w) - d(h,w) by car between home h and the usual workplace w (km), piecewise linear with the slope per km in each band; interactions with household and arrival-time flags; land-use mix: entropy of the job and population shares (0–1); logsum: mode-choice logsum of the stop.</p>
+<p class="estnote">Observations: 1,539; alternatives: 1,588 zones; parameters: 17. LL(0) = −12,240.8; LL(β̂) = −8,442.4. Hold-out sample: 1,529 records, LL per record −5.557 (estimation sample −5.486).</p>
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_mast_loc_wbwork_holdout_map.png" data-desc-position="bottom"><img alt="Work business, usual-workplace workers: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_mast_loc_wbwork_holdout_map.png"></a></p>
-<p class="estnote">Work business, usual-workplace workers: hold-out records by PUMA, observed and model, and model minus observed.</p>
+<!-- /est -->
+
+<p class="estnote">Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted. Destinations: the survey's census tract, matched to the model zones by the area of their overlap. Estimation half of the Regional Travel Survey. Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the office jobs of zone j. Zone area in km², at least 0.05 km². Detour: d(h,j) + d(j,w) - d(h,w) by car between home h and the usual workplace w (km), piecewise linear with the slope per km in each band; interactions with household and arrival-time flags; land-use mix: entropy of the job and population shares (0–1); logsum: mode-choice logsum of the stop.</p>
 
 <h3 id="work-business-other-persons">Work business: other persons<a class="headerlink" href="#work-business-other-persons" title="Permanent link">¶</a></h3>
 <p>Location of work-business episodes of persons without a usual workplace.</p>
+<!-- est:DAYMAP/08_work_business_other_persons -->
+
 <div class="estfit"><span>N = 1,259</span><span>K = 16</span><span>LL(β̂) = −6,819.3</span><span>ρ̄² = 0.292</span><span>Hold-out: LL per record −5.625</span></div>
 
 <table>
@@ -4728,12 +4788,6 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Rest of Maryland</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
 <td>Baltimore City</td>
 <td style="text-align: right;">−0.2364**</td>
 <td style="text-align: right;">0.0983</td>
@@ -4776,19 +4830,13 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Ln(distance) × income $50–100k</td>
-<td style="text-align: right;">reference</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln(distance) × income &lt; $50k</td>
+<td>Ln(distance) × income &lt; \$50k</td>
 <td style="text-align: right;">−0.1206*</td>
 <td style="text-align: right;">0.0664</td>
 <td style="text-align: right;">0.069</td>
 </tr>
 <tr>
-<td>Ln(distance) × income ≥ $100k</td>
+<td>Ln(distance) × income $≥q$ \$100k</td>
 <td style="text-align: right;">0.1157*</td>
 <td style="text-align: right;">0.0634</td>
 <td style="text-align: right;">0.068</td>
@@ -4813,13 +4861,19 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 1,259; alternatives: 1,588 zones (full choice set); parameters: 16. LL(β̂) = −6,819.3; BIC = 13,752.9. Hold-out half (1,348 records, used before in the specification search): LL = −7,583.1. Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted. Destinations: the survey's census tract, matched to the model zones by the area of their overlap. Estimation half of the Regional Travel Survey. Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the office jobs of zone j. Distance: car distance from the home (km), piecewise linear with the slope per km in each band; ln(distance) interactions with person, household and arrival-time flags; land-use mix: entropy of the job and population shares (0–1).</p>
+<p class="estnote">Observations: 1,259; alternatives: 1,588 zones; parameters: 16. LL(0) = −9,657.1; LL(β̂) = −6,819.3. Hold-out sample: 1,348 records, LL per record −5.625 (estimation sample −5.416).</p>
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_mast_loc_wbother_holdout_map.png" data-desc-position="bottom"><img alt="Work business, other persons: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_mast_loc_wbother_holdout_map.png"></a></p>
+<!-- /est -->
+
+<p class="estnote">Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted. Destinations: the survey's census tract, matched to the model zones by the area of their overlap. Estimation half of the Regional Travel Survey. Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the office jobs of zone j. Distance: car distance from the home (km), piecewise linear with the slope per km in each band; ln(distance) interactions with person, household and arrival-time flags; land-use mix: entropy of the job and population shares (0–1).</p>
+
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_daymap_loc_wbother_holdout_map.png" data-desc-position="bottom"><img alt="Work business, other persons: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_daymap_loc_wbother_holdout_map.png"></a></p>
 <p class="estnote">Work business, other persons: hold-out records by PUMA, observed and model, and model minus observed.</p>
 
 <h3 id="work-trips-of-persons-who-work-at-home">Work trips of persons who work at home<a class="headerlink" href="#work-trips-of-persons-who-work-at-home" title="Permanent link">¶</a></h3>
 <p>Location of the work trips of persons whose usual workplace is home.</p>
+<!-- est:DAYMAP/09_work_trips_home_workers -->
+
 <div class="estfit"><span>N = 366</span><span>K = 5</span><span>LL(β̂) = −1,640.9</span><span>ρ̄² = 0.430</span><span>Hold-out: LL per record −4.389</span></div>
 
 <table>
@@ -4888,98 +4942,136 @@ New: <a href="../">full result tables of all 28 estimated models</a> and the
 </tr>
 </tbody>
 </table>
-<p class="estnote">Observations: 366; alternatives: 1,588 zones (full choice set); parameters: 5. LL(β̂) = −1,640.9; BIC = 3,311.3. Hold-out half (427 records, used before in the specification search): LL = −1,874.0. Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted. Destinations: the survey's census tract, matched to the model zones by the area of their overlap. Estimation half of the Regional Travel Survey. Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the office jobs of zone j. Distance: car distance from home (km).</p>
+<p class="estnote">Observations: 366; alternatives: 1,588 zones; parameters: 5. LL(0) = −2,885.7; LL(β̂) = −1,640.9. Hold-out sample: 427 records, LL per record −4.389 (estimation sample −4.483).</p>
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_mast_loc_wahb_holdout_map.png" data-desc-position="bottom"><img alt="Work trips of home workers: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_mast_loc_wahb_holdout_map.png"></a></p>
+<!-- /est -->
+
+<p class="estnote">Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted. Destinations: the survey's census tract, matched to the model zones by the area of their overlap. Estimation half of the Regional Travel Survey. Attraction: βln(1+x<sub>j</sub>), x<sub>j</sub> the office jobs of zone j. Distance: car distance from home (km).</p>
+
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_daymap_loc_wahb_holdout_map.png" data-desc-position="bottom"><img alt="Work trips of home workers: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_daymap_loc_wahb_holdout_map.png"></a></p>
 <p class="estnote">Work trips of home workers: hold-out records by PUMA, observed and model, and model minus observed.</p>
 
 <h3 id="school-and-daycare-without-a-school-record">School and daycare without a school record<a class="headerlink" href="#school-and-daycare-without-a-school-record" title="Permanent link">¶</a></h3>
 <p>One pooled model for school episodes of persons without a school record and daycare of children under 5, with a purpose scale.</p>
+<!-- est:DAYMAP/10_school_daycare_without_record_pooled -->
+
 <div class="estfit"><span>N = 846</span><span>K = 9</span><span>LL(β̂) = −3,798.5</span><span>ρ̄² = 0.440</span><span>Hold-out: LL per record −4.396</span></div>
 
-<div class="modetab">
 <table>
 <thead>
 <tr>
 <th>Variable</th>
-<th style="text-align: right;">Non-student school</th>
-<th style="text-align: right;">Daycare</th>
+<th style="text-align: right;">Coefficient</th>
+<th style="text-align: right;">Robust s.e.</th>
+<th style="text-align: right;">p</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><em>Distance and impedance</em></strong></td>
+<td><strong><em>School and daycare: distance and impedance</em></strong></td>
+<td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>Ln(distance, km)</td>
-<td style="text-align: right;">−1.0600*** (shared)<br><span class="se">(0.0618) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−1.0600***</td>
+<td style="text-align: right;">0.0618</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td>Car generalised time (min)</td>
-<td style="text-align: right;">−0.0447*** (shared)<br><span class="se">(0.0043) &lt;0.001</span></td>
+<td><strong><em>School and daycare: land use</em></strong></td>
 <td style="text-align: right;"></td>
-</tr>
-<tr>
-<td><strong><em>Land use</em></strong></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>Ln(zone area, km²)</td>
-<td style="text-align: right;">0.1238*** (shared)<br><span class="se">(0.0463) 0.007</span></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">0.1238***</td>
+<td style="text-align: right;">0.0463</td>
+<td style="text-align: right;">0.007</td>
 </tr>
 <tr>
 <td>Land-use mix (entropy)</td>
-<td style="text-align: right;">1.2281*** (shared)<br><span class="se">(0.2069) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">1.2281***</td>
+<td style="text-align: right;">0.2069</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
-<td><strong><em>Boundaries</em></strong></td>
+<td><strong><em>School and daycare: boundaries</em></strong></td>
+<td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>Outside the origin county</td>
-<td style="text-align: right;">−0.5883*** (shared)<br><span class="se">(0.1177) &lt;0.001</span></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.5883***</td>
+<td style="text-align: right;">0.1177</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 <tr>
 <td>Outside the origin state</td>
-<td style="text-align: right;">−0.4893*** (shared)<br><span class="se">(0.1660) 0.003</span></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">−0.4893***</td>
+<td style="text-align: right;">0.1660</td>
+<td style="text-align: right;">0.003</td>
 </tr>
 <tr>
-<td><strong><em>Attraction</em></strong></td>
+<td><strong><em>School and daycare: distance and impedance</em></strong></td>
 <td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>Ln(1 + school enrolment)</td>
-<td style="text-align: right;">0.5437***<br><span class="se">(0.0814) &lt;0.001</span></td>
-<td style="text-align: right;">0.1261***<br><span class="se">(0.0334) &lt;0.001</span></td>
-</tr>
-<tr>
-<td><strong><em>Scale</em></strong></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>Scale (p against 1)</td>
-<td style="text-align: right;">1 (normalised)</td>
-<td style="text-align: right;">1.2389***<br><span class="se">(0.0453) &lt;0.001</span></td>
+<td>Car generalised time (min)</td>
+<td style="text-align: right;">−0.0447***</td>
+<td style="text-align: right;">0.0043</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>School: attraction</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Ln(1 + school enrolment), non-student school</td>
+<td style="text-align: right;">0.5437***</td>
+<td style="text-align: right;">0.0814</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Daycare: attraction</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Ln(1 + school enrolment), daycare</td>
+<td style="text-align: right;">0.1261***</td>
+<td style="text-align: right;">0.0334</td>
+<td style="text-align: right;">&lt;0.001</td>
+</tr>
+<tr>
+<td><strong><em>Daycare: scale</em></strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Scale μ (p against 1)</td>
+<td style="text-align: right;">1.2389***</td>
+<td style="text-align: right;">0.0453</td>
+<td style="text-align: right;">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p class="estnote">Observations (estimation half): non-student school 567, daycare 279 episodes; alternatives: 1,588 zones (full choice set); parameters: 9. LL(β̂) = −3,798.5; BIC = 7,657.6. Hold-out half (839 records: non-student school 557, daycare 282; used before in the specification search): LL = −3,688.3. Utility of zone j for purpose p: U<sub>pj</sub> = μ_p V<sub>pj</sub>, μ = 1 for non-student school; a coefficient marked shared takes the same value in V<sub>p</sub> of both purposes. –: not in the model of this purpose. Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted. Destinations: the survey's census tract, matched to the model zones by the area of their overlap. Estimation half of the Regional Travel Survey. Attraction: β_pln(1+x<sub>j</sub>), x<sub>j</sub> the school enrolment of zone j, one coefficient per purpose. Zone area in km², at least 0.05 km². Distance: car distance from home (km); land-use mix: entropy of the job and population shares (0–1).</p>
+<p class="estnote">Observations: 846; alternatives: 1,588 zones; parameters: 9. LL(0) = −6,793.7; LL(β̂) = −3,798.5. Hold-out sample: 839 records, LL per record −4.396 (estimation sample −4.490).</p>
 
-<p class="estnote">Each cell: coefficient with stars; below it, the robust standard error in brackets and the p-value.</p>
+<!-- /est -->
 
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_mast_loc_edu_holdout_map.png" data-desc-position="bottom"><img alt="School and daycare without a record: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_mast_loc_edu_holdout_map.png"></a></p>
+<p class="estnote">Estimation: maximum likelihood on the full choice set, robust sandwich covariance, unweighted. Destinations: the survey's census tract, matched to the model zones by the area of their overlap. Estimation half of the Regional Travel Survey. Attraction: β_pln(1+x<sub>j</sub>), x<sub>j</sub> the school enrolment of zone j, one coefficient per purpose. Zone area in km², at least 0.05 km². Distance: car distance from home (km); land-use mix: entropy of the job and population shares (0–1).</p>
+
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/estimates/fig_daymap_loc_edu_holdout_map.png" data-desc-position="bottom"><img alt="School and daycare without a record: hold-out records by PUMA, observed and model, and model minus observed." src="../../../assets/img/estimates/fig_daymap_loc_edu_holdout_map.png"></a></p>
 <p class="estnote">School and daycare without a record: hold-out records by PUMA, observed and model, and model minus observed.</p>
 
 

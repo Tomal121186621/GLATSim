@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1734,8 +1734,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2096,10 +2094,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2301,34 +2295,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2350,65 +2316,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3020,12 +2930,12 @@ set in <code>miles.toml</code>.</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│   ├── coefficients/        write_residential_location, write_car_ownership, write_workplace_choice, write_school_location, write_zone_attributes
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│   ├── checks/              check_* : engine utilities against the Biogeme estimates
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>│   ├── calibration/         calibrate.py, calibrated_parameters.json
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│   ├── run/                 write_properties, run_silo.sh, run_seeds, choose_seed
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│   ├── run/                 adopted_settings.sh, write_properties, run_silo.sh, run_seeds, choose_seed
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>│   ├── schools/             school inventory, school-choice estimation, assign_schools, assign_all_seeds
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>│   ├── lib/                 residential-location and workplace libraries
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>│   └── validation/          validate_landuse, aggregate_seeds, final_tables
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>├── activity/                Activities (DAYMAP, Daily Activity Model for Agent Plans)
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>│   ├── engine/ABIT/         engine source (package abm.models.maryland); abit_changes.patch
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>│   ├── engine/DAYMAP/       engine source (package abm.models.maryland), built on the ABIT code base
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>│   ├── parameters/          coefficients and survey distributions of the current models
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>│   ├── build_parameters.py  writes parameters/ from the estimation results
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>│   ├── write_properties.py, run_activity_model.py, run_replications.py, choose_replication.py
@@ -3038,14 +2948,15 @@ set in <code>miles.toml</code>.</p>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>│   ├── engine/matsim-run/   RunBaltimoreToll; engine/transit-mapping/ (pt2matsim)
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>│   ├── network/             OpenStreetMap network, speeds and capacities, count matching, tolls
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>│   ├── transit/             GTFS merge and mapping
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>│   ├── run_seeds.sh         five seeds of the 2024 assignment
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>│   ├── run_seeds.sh         several seeds of the 2024 assignment
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>│   └── validation/          counts, screenlines, continuous counters, regional checks, validation map
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>├── pipeline/                run_chain.py, activities_to_matsim, snap_to_network, skims_from_matsim, transit_skim, accessibility
 <a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>├── estimation/
 <a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>│   ├── development/         specification search by model family
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>│   └── package/             one folder per model: Biogeme script, notebook, instructions
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>├── reports/                 validation reports and figures
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>└── docs/                    this website
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>│   ├── package/             SILO/ and DAYMAP/: one folder per model with its estimation script, notebook, instructions
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>│   └── website/             builds the estimation tables of this website from the published estimates
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>├── reports/                 validation reports and figures
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>└── docs/                    this website
 </code></pre></div>
 <h2 id="where-to-look-for">Where to look for…<a class="headerlink" href="#where-to-look-for" title="Permanent link">¶</a></h2>
 <table>

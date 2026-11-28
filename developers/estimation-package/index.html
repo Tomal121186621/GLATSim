@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1671,8 +1671,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2033,10 +2031,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2238,34 +2232,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2287,65 +2253,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2742,6 +2652,17 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#tables-of-this-website" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tables of this website
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3044,6 +2965,17 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#tables-of-this-website" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tables of this website
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3114,8 +3046,8 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
 <h1 id="estimation-package">Estimation package<a class="headerlink" href="#estimation-package" title="Permanent link">¶</a></h1>
 <p>The estimation package lets anyone re-estimate every model of MILES with <strong>Python Biogeme</strong> and check the result
-against the published estimates. The folder <code>ABIT/</code> holds the models of DAYMAP, the Daily Activity Model for Agent Plans (named after the code base DAYMAP is built
-on). It lives in <code>estimation/package/</code>; the specification search behind each model is in <code>estimation/development/</code>.</p>
+against the published estimates. The folder <code>DAYMAP/</code> holds the models of DAYMAP, the Daily Activity Model for Agent Plans.
+It lives in <code>estimation/package/</code>; the specification search behind each model is in <code>estimation/development/</code>.</p>
 <h2 id="layout">Layout<a class="headerlink" href="#layout" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>estimation/package/
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── RUN_ORDER.pdf                 which folder to run, in which order
@@ -3131,7 +3063,7 @@ on). It lives in <code>estimation/package/</code>; the specification search behi
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>│   │   ├── model/                Biogeme script, published estimates
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│   │   └── output/               your results
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│   └── ...
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>├── ABIT/                         DAYMAP models: distributions and 20 models
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>├── DAYMAP/                       DAYMAP models: distributions and 20 models
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│   ├── 00_tasha_distributions/   activity distributions (not a Biogeme model)
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>│   ├── 01_primary_destination_pooled/
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>│   └── ...
@@ -3156,7 +3088,7 @@ on). It lives in <code>estimation/package/</code>; the specification search behi
 </tr>
 <tr>
 <td>SILO/04</td>
-<td>Car ownership</td>
+<td>Car ownership: <code>04_car_ownership</code> (household terms, ACS), <code>04_car_ownership_rts</code> (licence terms, survey)</td>
 </tr>
 <tr>
 <td>SILO/05</td>
@@ -3167,44 +3099,44 @@ on). It lives in <code>estimation/package/</code>; the specification search behi
 <td>School location: K–8, high school, college</td>
 </tr>
 <tr>
-<td>ABIT/00</td>
+<td>DAYMAP/00</td>
 <td>Activity distributions (frequency, start, duration, joint)</td>
 </tr>
 <tr>
-<td>ABIT/01</td>
+<td>DAYMAP/01</td>
 <td>Main destination, four purposes pooled</td>
 </tr>
 <tr>
-<td>ABIT/02–05</td>
+<td>DAYMAP/02–05</td>
 <td>Stops: shopping, recreation, accompanying, other errands</td>
 </tr>
 <tr>
-<td>ABIT/06</td>
+<td>DAYMAP/06</td>
 <td>Outing from the workplace: first stop</td>
 </tr>
 <tr>
-<td>ABIT/07–08</td>
+<td>DAYMAP/07–08</td>
 <td>Work business: usual-workplace workers; other persons</td>
 </tr>
 <tr>
-<td>ABIT/09</td>
+<td>DAYMAP/09</td>
 <td>Work trips of home workers</td>
 </tr>
 <tr>
-<td>ABIT/10</td>
+<td>DAYMAP/10</td>
 <td>School without record and daycare, pooled</td>
 </tr>
 <tr>
-<td>ABIT/11–13</td>
+<td>DAYMAP/11–13</td>
 <td>Outing generation, outing mode, return home</td>
 </tr>
 <tr>
-<td>ABIT/14–19</td>
-<td>Tour mode: work, school, shopping, other, joint shopping, joint other</td>
+<td>DAYMAP/14–19</td>
+<td>Tour mode: work, school, shopping, other, joint shopping, joint other (being estimated again)</td>
 </tr>
 <tr>
-<td>ABIT/20</td>
-<td>Transit leg mode</td>
+<td>DAYMAP/20</td>
+<td>Transit leg mode (being estimated again)</td>
 </tr>
 </tbody>
 </table>
@@ -3227,7 +3159,7 @@ recomputed; the largest models (schools, stops, the location models) default to 
 their estimation needs more memory than a laptop has.</p>
 <h2 id="from-the-command-line">From the command line<a class="headerlink" href="#from-the-command-line" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>estimation/package/SILO
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>./run_model.sh<span class="w"> </span>04_car_ownership<span class="w">     </span><span class="c1"># check, estimate, compare; log in 04_car_ownership/output/run_log.txt</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>./run_model.sh<span class="w"> </span>05_workplace_choice<span class="w">  </span><span class="c1"># check, estimate, compare; log in 05_workplace_choice/output/run_log.txt</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>./run_all.sh<span class="w">                        </span><span class="c1"># all SILO models in order</span>
 </code></pre></div>
 <h2 id="data">Data<a class="headerlink" href="#data" title="Permanent link">¶</a></h2>
@@ -3245,7 +3177,7 @@ they are built from the census microdata and the travel survey by each folder's 
 <tbody>
 <tr>
 <td>Residential location, car ownership, workplace, schools</td>
-<td><code>landuse/engine_inputs/</code>, <code>landuse/schools/parameters/</code> (via <code>landuse/coefficients/write_residential_location.py</code>–<code>e04</code>)</td>
+<td><code>landuse/engine_inputs/</code></td>
 </tr>
 <tr>
 <td>Tour mode choice</td>
@@ -3267,6 +3199,9 @@ they are built from the census microdata and the travel survey by each folder's 
 </table>
 <p><code>activity/build_parameters.py</code> writes the activity files and <code>TERM_MAP.csv</code>, which maps every estimated term to
 their engine file and variable.</p>
+<h2 id="tables-of-this-website">Tables of this website<a class="headerlink" href="#tables-of-this-website" title="Permanent link">¶</a></h2>
+<p><code>estimation/website/build_estimate_pages.py</code> writes the estimation tables of the website from each model's
+<code>model/reference_estimates.csv</code> and from <code>estimation/website/estimation_fit.csv</code>; no number in those tables is typed.</p>
 
 
 

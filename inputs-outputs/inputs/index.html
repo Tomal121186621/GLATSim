@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1803,8 +1803,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2165,10 +2163,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2370,34 +2364,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2419,65 +2385,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3208,7 +3118,19 @@ package lists the exact files and variables.</p>
 <td>ACS PUMS, households</td>
 <td>U.S. Census Bureau [1]</td>
 <td>2014–18</td>
-<td>Estimation: car ownership</td>
+<td>Estimation: car ownership, household and location terms</td>
+</tr>
+<tr>
+<td>Regional Travel Survey †</td>
+<td>Baltimore Metropolitan Council; MWCOG [15]</td>
+<td>2017/18</td>
+<td>Estimation: licence terms of car ownership; input: licence rates by age and area</td>
+</tr>
+<tr>
+<td>ACS PUMS, housing cost by dwelling type</td>
+<td>U.S. Census Bureau [1]</td>
+<td>2016–24</td>
+<td>Input: yearly change of housing costs</td>
 </tr>
 <tr>
 <td>ACS PUMS, 1-year</td>
@@ -3220,7 +3142,13 @@ package lists the exact files and variables.</p>
 <td>Population estimates and components of change</td>
 <td>U.S. Census Bureau [5]</td>
 <td>2010–24</td>
-<td>Input: county totals; test</td>
+<td>Input: county totals and their age structure; target; test</td>
+</tr>
+<tr>
+<td>United States life tables</td>
+<td>National Center for Health Statistics [32]</td>
+<td>2017</td>
+<td>Input: death rates by age and sex</td>
 </tr>
 <tr>
 <td>LEHD Origin–Destination Employment Statistics</td>
@@ -3244,7 +3172,7 @@ package lists the exact files and variables.</p>
 <td>Building Permits Survey</td>
 <td>U.S. Census Bureau [7]</td>
 <td>2016–24</td>
-<td>Input: new dwellings</td>
+<td>Input: new dwellings by county, Maryland and the regions outside it</td>
 </tr>
 <tr>
 <td>County-to-county commuting and migration flows</td>
@@ -3337,6 +3265,18 @@ package lists the exact files and variables.</p>
 <td>Federal Highway Administration [18]</td>
 <td>2017</td>
 <td>Test</td>
+</tr>
+<tr>
+<td>ACS, workers who work at home, by county</td>
+<td>U.S. Census Bureau [33]</td>
+<td>2024</td>
+<td>Input: work-at-home shares of the simulated year</td>
+</tr>
+<tr>
+<td>ACS PUMS, households with three or more vehicles</td>
+<td>U.S. Census Bureau [1]</td>
+<td>2020–24</td>
+<td>Input: cars of households with three or more cars</td>
 </tr>
 <tr>
 <td>Vehicle operating cost</td>
@@ -3484,6 +3424,8 @@ package lists the exact files and variables.</p>
 <li>U.S. Census Bureau. <em>Gazetteer Files.</em> <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html</a></li>
 <li>U.S. Census Bureau. <em>2010 Census Tract to 2010 PUMA Relationship File.</em> <a href="https://www2.census.gov/geo/docs/maps-data/data/rel/2010_Census_Tract_to_2010_PUMA.txt">https://www2.census.gov/geo/docs/maps-data/data/rel/2010_Census_Tract_to_2010_PUMA.txt</a></li>
 <li>IPUMS USA. <em>PUMA, MIGPUMA and POWPUMA crosswalk.</em> <a href="https://usa.ipums.org/usa/resources/volii/puma_migpuma1_pwpuma00.xls">https://usa.ipums.org/usa/resources/volii/puma_migpuma1_pwpuma00.xls</a></li>
+<li>National Center for Health Statistics. <em>United States Life Tables, 2017.</em> National Vital Statistics Reports. <a href="https://www.cdc.gov/nchs/products/life_tables.htm">https://www.cdc.gov/nchs/products/life_tables.htm</a></li>
+<li>U.S. Census Bureau. <em>American Community Survey, detailed tables.</em> <a href="https://data.census.gov/">https://data.census.gov/</a></li>
 </ol>
 
 

@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1671,8 +1671,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2033,10 +2031,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2238,34 +2232,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2287,65 +2253,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3039,6 +2949,14 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 <td>main runner: configuration, scoring, value of time, tolls</td>
 </tr>
 <tr>
+<td><code>BusOnlyRouting</code>, <code>TrainRouting</code>, <code>RailOnlyCarAccessRouting</code>, <code>HomeCarAccessEgress</code></td>
+<td>routing of bus and train trips; car access to rail stations from home</td>
+</tr>
+<tr>
+<td><code>PreparePseudoPt</code></td>
+<td>transit vehicles on their own links and on schedule</td>
+</tr>
+<tr>
 <td><code>DistanceConstrainedPermissibleModes</code></td>
 <td>removes walk and bike beyond a maximum distance when mode choice is on</td>
 </tr>
@@ -3074,7 +2992,7 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 </tr>
 <tr>
 <td>Transit</td>
-<td>SwissRailRaptor; search radius 4,000 m</td>
+<td>SwissRailRaptor; bus or train from DAYMAP (<code>pt.submodes</code>); walk search radius 1,600 m (<code>pt.search.radius</code>); capacity-constrained routing (<code>pt.capacity.routing</code>); waiting and walking at two in-vehicle minutes (<code>pt.waiting</code>, <code>pt.walk</code>)</td>
 </tr>
 <tr>
 <td>Scoring</td>
@@ -3086,7 +3004,7 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 </tr>
 <tr>
 <td>Monetary distance rate</td>
-<td>car and ride $0.075/km</td>
+<td>car $0.1112/km; the car passenger does not pay</td>
 </tr>
 <tr>
 <td>Activities</td>

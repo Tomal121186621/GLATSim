@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1778,8 +1778,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2140,10 +2138,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2345,34 +2339,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2394,65 +2360,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3123,7 +3033,7 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 </tr>
 <tr>
 <td><strong>Mode</strong></td>
-<td>fixed by DAYMAP (Daily Activity Model for Agent Plans); MATSim chooses the access, the stops, the lines and the departure</td>
+<td>fixed by DAYMAP (Daily Activity Model for Agent Plans), bus or train included; MATSim chooses the access, the stops, the lines and the departure</td>
 </tr>
 </tbody>
 </table>
@@ -3246,8 +3156,23 @@ Carroll, Charm City Circulator, Towson Loop. Feeds, calendars and the clip to th
 </tr>
 <tr>
 <td>Walk access and egress</td>
-<td>Every stop; search from 4 km, widened in 2 km steps until a stop is found.</td>
-<td>SwissRailRaptor default</td>
+<td>Every stop; search from 1,600 m, widened in 200 m steps until a stop is found.</td>
+<td>The one-mile walk access of the transit skims on which DAYMAP's bus and train alternatives are estimated</td>
+</tr>
+<tr>
+<td>Bus or train</td>
+<td>The choice of DAYMAP is kept: a bus trip is routed on the bus routes with walk access, a train trip on the full schedule.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Waiting and walking</td>
+<td>A minute of waiting, or of walking to, from and between stops, counts as two in-vehicle minutes.</td>
+<td>Meta-analyses of values of time: 1.5 to 2.5 [6, 7]</td>
+</tr>
+<tr>
+<td>Vehicle capacity</td>
+<td>The router skips departures that were full in the last iteration. Capacity of a sampled vehicle: 97.5 % quantile of a Poisson count with mean 0.1 × the nominal capacity.</td>
+<td>—</td>
 </tr>
 <tr>
 <td>Car access and egress</td>
@@ -3261,7 +3186,7 @@ Carroll, Charm City Circulator, Towson Loop. Feeds, calendars and the clip to th
 </tr>
 <tr>
 <td>Scoring of travel</td>
-<td>Every travel minute is valued alike (car, car passenger, transit door to door, drive access); money at the traveller's value of time (half the household income per working hour); car operating cost $0.1112/km (AAA 2017); transit fares are flat per ride and so do not affect the route.</td>
+<td>Every in-vehicle minute is valued alike (car, car passenger, transit, drive access); waiting and walking as in the row above; money at the traveller's value of time (half the household income per working hour); car operating cost $0.1112/km (AAA 2017); transit fares are flat per ride and so do not affect the route.</td>
 <td>The generalised cost of the DAYMAP work tour-mode model, so that MATSim routes travellers with the trade-offs DAYMAP was estimated with</td>
 </tr>
 <tr>
@@ -3281,7 +3206,7 @@ Carroll, Charm City Circulator, Towson Loop. Feeds, calendars and the clip to th
 </tr>
 </tbody>
 </table>
-<p>Mode choice stays off: a transit trip of DAYMAP remains a transit trip. Each iteration, 15 % of agents reroute
+<p>Mode choice stays off: a bus trip of DAYMAP remains a bus trip and a train trip a train trip. Each iteration, 15 % of agents reroute
 (which may change the stops, the lines and the access mode) and 10 % shift departure times; plans are no longer changed
 after iteration 90.</p>
 <h2 id="3-park-and-ride-stops">3. Park-and-ride stops<a class="headerlink" href="#3-park-and-ride-stops" title="Permanent link">¶</a></h2>
@@ -3356,6 +3281,9 @@ counts.</p>
    (<a href="https://github.com/SchweizerischeBundesbahnen/matsim-sbb-extensions">matsim-sbb-extensions</a>).</li>
 <li>Yin et al. (2022). Evaluation of low traffic neighborhoods: the Paris case study. MATSim User Meeting 2022
    (<a href="https://matsim.org/conferences/mum2022/presentations/Yin_EtAl_MUM_2022_Presentation.pdf">slides</a>).</li>
+<li>Wardman, M. (2004). Public transport values of time. <em>Transport Policy</em> 11(4), 363–377.</li>
+<li>Abrantes, P. A. L., Wardman, M. R. (2011). Meta-analysis of UK values of travel time: an update.
+   <em>Transportation Research Part A</em> 45(1), 1–17.</li>
 </ol>
 
 

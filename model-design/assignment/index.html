@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1878,8 +1878,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2240,10 +2238,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2445,34 +2439,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2494,65 +2460,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3340,37 +3250,29 @@ changes its route or departure time. After 100 iterations the link volumes are r
 <thead>
 <tr>
 <th>Item</th>
-<th>Value</th>
+<th>Rule</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Persons</td>
-<td>262,842</td>
+<td>Synthetic persons of the model area with an activity in the study area on the simulated weekday: residents, in-commuters and persons who stop in the region</td>
 </tr>
 <tr>
-<td>— residents working in the study area</td>
-<td>209,401</td>
+<td>Persons crossing the region</td>
+<td>Synthetic persons without an activity in the study area whose car trip between two zones outside crosses it</td>
 </tr>
 <tr>
-<td>— residents working outside</td>
-<td>25,290</td>
-</tr>
-<tr>
-<td>— in-commuters</td>
-<td>28,151</td>
-</tr>
-<tr>
-<td>Legs</td>
-<td>1,032,562</td>
+<td>Plans</td>
+<td>One weekday per person, from DAYMAP</td>
 </tr>
 <tr>
 <td>Modes</td>
-<td>car, ride, transit, walk, bike (fixed)</td>
+<td>Car, ride, bus, train, walk, bike; fixed, the bus or train choice of DAYMAP is kept</td>
 </tr>
 <tr>
 <td>Not modelled</td>
-<td>trucks, commercial vehicles, visitors, through traffic</td>
+<td>Trucks, commercial vehicles, visitors, and traffic from outside the model area</td>
 </tr>
 </tbody>
 </table>
@@ -3380,33 +3282,34 @@ changes its route or departure time. After 100 iterations the link volumes are r
 <tr>
 <th>Activity</th>
 <th>Location</th>
-<th style="text-align: right;">Activities</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Home</td>
 <td>OSM residential building in the home zone<sup>a</sup></td>
-<td style="text-align: right;">all</td>
 </tr>
 <tr>
 <td>Other, inside the study area</td>
 <td>OSM point of interest of the matching category in the chosen zone<sup>b</sup></td>
-<td style="text-align: right;">590,509</td>
 </tr>
 <tr>
-<td>Outside the study area</td>
-<td>Coordinate from DAYMAP</td>
-<td style="text-align: right;">82,891</td>
+<td>Outside the study area, zone with roads of the network</td>
+<td>Random point on a local street of the zone</td>
+</tr>
+<tr>
+<td>Outside the study area, zone beyond the network</td>
+<td>The boundary crossing of a major road<sup>c</sup></td>
 </tr>
 </tbody>
 </table>
 <div class="tnote">
 <p><sup>a</sup> One building per household; a residential street point where the zone has no building.</p>
 <p><sup>b</sup> Drawn at random. Categories: work → work; school, escort → education; shopping → shopping; recreation → recreation; other → other. Fallback: other, then any POI of the zone.</p>
+<p><sup>c</sup> Crossings are the links where a motorway, trunk or primary road of the network ends near the zones beyond it. A person takes the crossing with the shortest free-flow time between the study area and the outside zone. A crossing takes car trips in an hour and direction up to 0.8 of its capacity; a person whose best crossing is full takes the next best. No count is used.</p>
 </div>
-<p>MATSim attaches each activity to its nearest car link. The 1,036 activities (0.08 %) nearest to one of seven
-unreachable dead-end links are attached to the nearest connected link (<code>pipeline/snap_to_network.py</code>).</p>
+<p>MATSim attaches each activity to its nearest car link. Activities nearest to an unreachable dead-end link are attached
+to the nearest connected link (<code>pipeline/snap_to_network.py</code>).</p>
 <h2 id="2-road-network">2. Road network<a class="headerlink" href="#2-road-network" title="Permanent link">¶</a></h2>
 <h3 id="21-conversion">2.1 Conversion<a class="headerlink" href="#21-conversion" title="Permanent link">¶</a></h3>
 <p>Source: Geofabrik OpenStreetMap extract of Maryland (2026-06-11), clipped to the network area and converted with
@@ -3843,7 +3746,9 @@ Metrorail and ferries on artificial links.</p>
 </tr>
 </tbody>
 </table>
-<p>Capacity and PCE are multiplied by the sample rate (0.1) in each run.</p>
+<p>In a 10 % run the PCE is multiplied by the sample rate. The passenger capacity is the 97.5 % quantile of a Poisson count
+with mean 0.1 × the nominal capacity (13 places for a local bus of 70), so that the sampling noise of a 10 % run does
+not turn travellers away from a vehicle that has room for them in the whole population.</p>
 <h2 id="4-simulation-set-up">4. Simulation set-up<a class="headerlink" href="#4-simulation-set-up" title="Permanent link">¶</a></h2>
 <p>Values of the final 2024 runs.</p>
 <p><strong>Table 11.</strong> Simulation.</p>
@@ -3924,11 +3829,11 @@ Metrorail and ferries on artificial links.</p>
 </tr>
 <tr>
 <td>Stop search radius</td>
-<td>4,000 m</td>
+<td>1,600 m, the walk access of the transit skims</td>
 </tr>
 <tr>
 <td>Extension radius</td>
-<td>2,000 m</td>
+<td>200 m</td>
 </tr>
 <tr>
 <td>Transfer walk, max.</td>
@@ -3940,7 +3845,11 @@ Metrorail and ferries on artificial links.</p>
 </tr>
 <tr>
 <td>Capacity constraints</td>
-<td>off</td>
+<td>on: the router skips departures that were full in the last iteration</td>
+</tr>
+<tr>
+<td>Transit sub-mode</td>
+<td>from DAYMAP: bus trips on the bus routes with walk access; train trips on the full schedule, with car access to rail</td>
 </tr>
 </tbody>
 </table>
@@ -3997,7 +3906,12 @@ Metrorail and ferries on artificial links.</p>
 </tr>
 <tr>
 <td>Waiting for transit</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: right;">−0.78</td>
+<td>utils/h</td>
+</tr>
+<tr>
+<td>Walking to, from and between transit stops</td>
+<td style="text-align: right;">−0.78</td>
 <td>utils/h</td>
 </tr>
 <tr>
@@ -4041,6 +3955,11 @@ Metrorail and ferries on artificial links.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
+<td>Walk to, from and between transit stops</td>
+<td style="text-align: right;">−0.78</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
 <td>Walk</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">—</td>
@@ -4052,8 +3971,9 @@ Metrorail and ferries on artificial links.</p>
 </tr>
 </tbody>
 </table>
-<p>Every travel minute loses only the performing rate (0.78 utils/h), so all minutes are valued alike, as in the
-generalised cost of the DAYMAP work tour-mode model. Car operating cost: AAA 2017; the car passenger does not pay;
+<p>Every travel minute loses the performing rate (0.78 utils/h). Waiting for transit and walking to, from and between
+stops lose a further 0.78 utils/h, so that a minute of waiting or walking counts as two in-vehicle minutes
+(range of the meta-analyses: 1.5 to 2.5; <a href="../transit/#sources">sources</a>). The weights are taken from the literature and are not fitted. Car operating cost: AAA 2017; the car passenger does not pay;
 transit fares are flat per ride and do not affect the route. Mode constants are 0 (no mode choice).</p>
 <p><strong>Table 16.</strong> Activity types.</p>
 <table>
@@ -4135,8 +4055,7 @@ transit fares are flat per ride and do not affect the route. Mode constants are 
 </tr>
 </tbody>
 </table>
-<p>Validation: <a href="../../calibration-validation/validation/traffic/">Traffic</a>,
-<a href="../../calibration-validation/validation/interstates/">Interstates by station</a>.</p>
+<p>Validation: <a href="../../calibration-validation/validation/">Calibration and validation</a>.</p>
 <h2 id="running">Running<a class="headerlink" href="#running" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>miles<span class="w"> </span>assignment<span class="w"> </span>network<span class="w">      </span><span class="c1"># road networks 2024 and 2026</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>miles<span class="w"> </span>assignment<span class="w"> </span>transit<span class="w">      </span><span class="c1"># GTFS merge, conversion, mapping</span>

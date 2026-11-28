@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1673,8 +1673,6 @@ New: <a href="../estimates/">full result tables of all 28 estimated models</a> a
       
         
       
-        
-      
     
     
     
@@ -2055,10 +2053,21 @@ New: <a href="../estimates/">full result tables of all 28 estimated models</a> a
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#demographic-levers" class="md-nav__link">
+  <a href="#demographic-adjusters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Demographic levers
+        Demographic adjusters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#car-ownership-constants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Car ownership constants
       
     </span>
   </a>
@@ -2107,10 +2116,6 @@ New: <a href="../estimates/">full result tables of all 28 estimated models</a> a
       
         
           
-        
-      
-        
-      
         
       
         
@@ -2329,34 +2334,6 @@ New: <a href="../estimates/">full result tables of all 28 estimated models</a> a
   
   
     <li class="md-nav__item">
-      <a href="../validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../validation/county/" class="md-nav__link">
         
   
@@ -2378,65 +2355,9 @@ New: <a href="../estimates/">full result tables of all 28 estimated models</a> a
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2952,10 +2873,21 @@ New: <a href="../estimates/">full result tables of all 28 estimated models</a> a
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#demographic-levers" class="md-nav__link">
+  <a href="#demographic-adjusters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Demographic levers
+        Demographic adjusters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#car-ownership-constants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Car ownership constants
       
     </span>
   </a>
@@ -3053,49 +2985,57 @@ New: <a href="../estimates/">full result tables of all 28 estimated models</a> a
 
 
 <h1 id="calibration">Calibration<a class="headerlink" href="#calibration" title="Permanent link">¶</a></h1>
-<p>Calibration is confined to the demographic levers of the land-use model. The calibration window is <strong>2017–2020</strong>;
-the years <strong>2021–2024</strong> are kept for the out-of-sample test. Traffic counts play no role.</p>
-<h2 id="demographic-levers">Demographic levers<a class="headerlink" href="#demographic-levers" title="Permanent link">¶</a></h2>
-<p>Five levers scale the event rates of SILO: births, marriages, divorces, the shift <span class="arithmatex">\(a_m\)</span> of the moving decision and
-leaving the parental home. Targets come from the Census components of change and the ACS PUMS. In each round the
-model is run from 2016 to 2020 and every lever is updated by the damped ratio</p>
+<p>Calibration is confined to the land-use model: the demographic adjusters and the constants of car ownership. The
+calibration window is <strong>2017–2020</strong>; the years <strong>2021–2024</strong> are kept for the out-of-sample test. Traffic counts play
+no role.</p>
+<h2 id="demographic-adjusters">Demographic adjusters<a class="headerlink" href="#demographic-adjusters" title="Permanent link">¶</a></h2>
+<p>Five adjusters scale event rates of SILO: births, marriages, divorces, the shift <span class="arithmatex">\(a_m\)</span> of the moving decision and
+leaving the parental home. In each round the model is run from 2016 to 2020 and every adjuster is updated by the
+damped ratio</p>
 <div class="arithmatex">\[
 \theta^{(k+1)} = \theta^{(k)} \big(y^{\text{obs}} / y^{\text{model}}\big)^{\omega},
 \]</div>
-<p>where <span class="arithmatex">\(y\)</span> are the window means of 2017–2020 and <span class="arithmatex">\(\omega = 0.8\)</span> is a damping exponent.</p>
+<p>where <span class="arithmatex">\(y\)</span> are the window means of 2017–2020 and <span class="arithmatex">\(\omega = 0.8\)</span> is a damping exponent. The rounds stop when every
+measure is within 2 % of its target (0.5 % for the share living with parents).</p>
 <table>
 <thead>
 <tr>
-<th>Lever</th>
-<th style="text-align: right;">Model / target, final round</th>
+<th>Adjuster</th>
+<th>Measure matched</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Births</td>
-<td style="text-align: right;">1.001</td>
+<td>Births per woman aged 15 to 50</td>
 </tr>
 <tr>
 <td>Marriages</td>
-<td style="text-align: right;">1.001</td>
+<td>New marriages as a share of adults</td>
 </tr>
 <tr>
 <td>Divorces</td>
-<td style="text-align: right;">0.999</td>
+<td>Divorces as a share of married persons (widowhood excluded)</td>
+</tr>
+<tr>
+<td>Moves</td>
+<td>Share of persons aged one and over who moved in the last 12 months</td>
 </tr>
 <tr>
 <td>Leaving home</td>
-<td style="text-align: right;">0.988</td>
-</tr>
-<tr>
-<td>Moves<sup>1</sup></td>
-<td style="text-align: right;">1.005</td>
+<td>Share of adults aged 18 to 34 living with their parents: the share of the 2016 base population plus the observed change to 2017–2020</td>
 </tr>
 </tbody>
 </table>
-<p class="estnote">1. The shift \(a_m\) was calibrated last, with the two-level residential location model, against the same target (12.39 % of persons aged one and over moved in the last 12 months, mean of 2017–2020): after three rounds it is 1.111. In that run leaving home (0.988) and construction (1.000) were on target and their levers were not changed.</p>
-
-<p>The levers are then frozen, and the model is run from 2016 to 2024.</p>
+<p>Targets come from the Census components of change and the ACS PUMS.</p>
+<p>The adjusters are then frozen, and the model is run from 2016 to 2024. The calibrated values and the fit of each
+adjuster will be posted with the final runs.</p>
+<h2 id="car-ownership-constants">Car ownership constants<a class="headerlink" href="#car-ownership-constants" title="Permanent link">¶</a></h2>
+<p>The licence terms and constants of car ownership are estimated on the travel survey, which has fewer households
+without a car than the ACS. The three constants (one, two, three or more cars) are shifted until the model, applied to
+all households of the 2016 base population, reproduces the ACS car shares: one shift for Maryland, one for the District
+of Columbia and one for the other states. No county or zone constant is used
+(<a href="../../model-design/landuse/#car-ownership">model design</a>).</p>
 <h2 id="district-of-columbia-workplace-term">District of Columbia workplace term<a class="headerlink" href="#district-of-columbia-workplace-term" title="Permanent link">¶</a></h2>
 <p>The travel survey has more Maryland workers commuting to the District than the ACS, and the estimated workplace model
 reproduces the survey. The District term is not calibrated: its estimate (0.83) is used without a shift, so the
@@ -3103,9 +3043,8 @@ District share of Maryland workers remains a test against the ACS.</p>
 <h2 id="not-calibrated">Not calibrated<a class="headerlink" href="#not-calibrated" title="Permanent link">¶</a></h2>
 <ul>
 <li>DAYMAP (Daily Activity Model for Agent Plans) is applied without frequency factors or constant adjustments.</li>
-<li>None of the other choice models is calibrated. The Baltimore City term of car ownership is estimated with the other
-  coefficients.</li>
-<li>The choice-based weights of the work tour mode choice are part of its estimator.</li>
+<li>Residential location, workplace choice and school location are applied as estimated.</li>
+<li>The transit router's weights for waiting, walking and transfers are taken from the literature.</li>
 <li>The road network is not calibrated to counts.</li>
 </ul>
 

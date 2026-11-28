@@ -105,8 +105,8 @@
               </button>
             
             
-New: <a href="../../calibration-validation/estimates/">full result tables of all 28 estimated models</a> and the
-<a href="../../calibration-validation/validation/map/">interactive traffic validation map</a>.
+Updated to the current models: <a href="../../calibration-validation/estimates/">estimated models</a>.
+Validation results of land use, activities and traffic follow with the final runs.
 
           </div>
           
@@ -1671,8 +1671,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
     
     
     
@@ -2033,10 +2031,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
       
         
       
-        
-      
-        
-      
     
     
     
@@ -2238,34 +2232,6 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
   
   
     <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/interstates/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interstates by station
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../calibration-validation/validation/county/" class="md-nav__link">
         
   
@@ -2287,65 +2253,9 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/validation/map/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Validation map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration-validation/baselines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Against standard methods
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2619,6 +2529,17 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
     <span class="md-ellipsis">
       
         Coefficient set: activity/parameters/
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#switches-of-the-final-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switches of the final runs
       
     </span>
   </a>
@@ -2990,6 +2911,17 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 </li>
       
         <li class="md-nav__item">
+  <a href="#switches-of-the-final-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switches of the final runs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#run" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3070,7 +3002,14 @@ New: <a href="../../calibration-validation/estimates/">full result tables of all
 
 <h1 id="daymap-engine">DAYMAP engine<a class="headerlink" href="#daymap-engine" title="Permanent link">¶</a></h1>
 <p>DAYMAP (Daily Activity Model for Agent Plans) is built on the ABIT code base (<a href="https://github.com/msmobility/abit">msmobility/abit</a>). Its own code is the
-package <code>abm.models.maryland</code> and the run class <code>abm.RunAbitMarylandLos</code>, in <code>activity/engine/ABIT/src/main/java</code>.</p>
+package <code>abm.models.maryland</code> and the run class <code>abm.RunAbitMarylandLos</code>, in <code>activity/engine/DAYMAP/src/main/java</code>.
+Class and property names with <code>Abit</code> or <code>abit</code> are those of the code base.</p>
+<div class="admonition note">
+<p class="admonition-title">Engine source and parameter set</p>
+<p>The tour mode models are being estimated again. The engine source and the parameter set of the repository
+(<code>activity/engine/DAYMAP</code>, <code>activity/parameters</code>) will be updated together with the final runs; until then they are
+those of the previous release, and the switches marked <em>final runs</em> below are not yet in that source.</p>
+</div>
 <h2 id="classes">Classes<a class="headerlink" href="#classes" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -3115,7 +3054,8 @@ package <code>abm.models.maryland</code> and the run class <code>abm.RunAbitMary
 </tbody>
 </table>
 <h2 id="what-happens-per-household">What happens per household<a class="headerlink" href="#what-happens-per-household" title="Permanent link">¶</a></h2>
-<p>Households run in parallel, each with its own random stream.</p>
+<p>Households run in parallel, each with its own random stream; outputs are written in the order of the household id, so a
+run is a function of its inputs and <code>-Dabit.seed</code>.</p>
 <pre class="mermaid"><code>flowchart TD
   A[Joint episodes&lt;br/&gt;frequency, start, duration, participants, place] --&gt; B[Each member's agenda&lt;br/&gt;types in precedence order]
   B --&gt; C[Outings from the workplace]
@@ -3140,6 +3080,10 @@ shifting the episode (up to 30 min), then shortening it (to half), then redrawin
 <tr>
 <td><code>run_params.csv</code></td>
 <td>model switches appended to the properties</td>
+</tr>
+<tr>
+<td><code>cars_3plus_by_persons16.csv</code></td>
+<td>cars of households with three or more cars, by persons aged 16+ (<em>final runs</em>)</td>
 </tr>
 <tr>
 <td><code>tour_mode_choice.csv</code></td>
@@ -3185,8 +3129,55 @@ shifting the episode (up to 30 min), then shortening it (to half), then redrawin
 </table>
 <p><code>activity/build_parameters.py</code> writes this set from the estimation outputs and records a checksum of every source in
 <code>build_state.json</code>.</p>
+<h2 id="switches-of-the-final-runs">Switches of the final runs<a class="headerlink" href="#switches-of-the-final-runs" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key (<code>run_params.csv</code>, <code>tasha/tasha_params.csv</code>)</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mc.transit.prior</code></td>
+<td><code>false</code></td>
+<td>bus and train only with a routed transit path</td>
+</tr>
+<tr>
+<td><code>tasha.location.start.shared</code></td>
+<td><code>true</code></td>
+<td>one start draw for the location model and the schedule</td>
+</tr>
+<tr>
+<td><code>pop.cars.3plus.expand</code></td>
+<td><code>true</code></td>
+<td>households with 3 or more cars draw 3, 4, 5 or 6</td>
+</tr>
+<tr>
+<td><code>travel.time.car.factor</code></td>
+<td>1.0</td>
+<td>scheduler's travel time before the mode is known = car time</td>
+</tr>
+<tr>
+<td><code>retime.by.mode</code></td>
+<td><code>true</code></td>
+<td>tours timed again with their modes</td>
+</tr>
+<tr>
+<td><code>cleanup.work.scheduler.only</code></td>
+<td><code>true</code></td>
+<td>short work episodes removed only when the scheduler made them short</td>
+</tr>
+<tr>
+<td><code>attendance.q0</code>, <code>attendance.q0.nolicence</code></td>
+<td>estimated</td>
+<td>work attendance of licensed and unlicensed workers</td>
+</tr>
+</tbody>
+</table>
 <h2 id="run">Run<a class="headerlink" href="#run" title="Permanent link">¶</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>activity/run_activity_model.py<span class="w"> </span>myrun<span class="w"> </span>--coef<span class="w"> </span>activity/parameters<span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--sample<span class="w"> </span><span class="m">0</span>.1<span class="w"> </span>--threads<span class="w"> </span><span class="m">6</span><span class="w"> </span>--xmx<span class="w"> </span>13g<span class="w"> </span>--year<span class="w"> </span><span class="m">2024</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>activity/run_activity_model.py<span class="w"> </span>myrun<span class="w"> </span>--coef<span class="w"> </span>activity/parameters<span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--sample<span class="w"> </span><span class="m">0</span>.1<span class="w"> </span>--threads<span class="w"> </span><span class="m">12</span><span class="w"> </span>--xmx<span class="w"> </span>32g<span class="w"> </span>--year<span class="w"> </span><span class="m">2024</span>
 </code></pre></div>
 <p>This copies the coefficient set into the run folder and starts
 <code>java -Dabit.seed=N -Djava.library.path=… abm.RunAbitMarylandLos &lt;properties&gt;</code>.</p>
