@@ -21,7 +21,7 @@ public final class JobDataProperties {
     public final String jobDurationDistributionFile;
     /** Baltimore 2026: impedance of the vacant-job choice by car travel time (minutes,weight); blank = commute-time distribution */
     public final String jobSearchImpedanceFile;
-    /** Baltimore 2026: estimated workplace-choice MNL (2_silo/jobchoice): coefficients (parameter,estimate) and zone attributes
+    /** Baltimore 2026: estimated workplace-choice MNL (SILO/jobchoice): coefficients (parameter,estimate) and zone attributes
      * (zone,state,county); when the coefficient file is set it replaces the impedance in the vacant-job choice */
     public final String jobChoiceCoefficientsFile;
     public final String jobChoiceZonesFile;
@@ -38,6 +38,11 @@ public final class JobDataProperties {
     /** Baltimore 2026 (2026-11-09, job.choice.model = respec): logsum accessibility file (zone,segment,purpose,A; pattern with {year},
      * absolute or relative to base.directory) for the non-work accessibility of the workplace zone (base accw) */
     public final String jobChoiceAccessibilityFile;
+    /** Baltimore 2026 (2026-11-28a): bounds of the four household income groups of the workplace and school location choices (g1 below the
+     * first, g2, g3, g4 from the third), in the dollars of the simulated incomes (2016 $). Key choice.income.group.bounds, also read by
+     * SchoolChoiceMd. Default 40000,75000,125000 = as before. The estimation puts each whole survey income class in one group (classes
+     * below $35k | $35-75k | $75-150k | $150k+ in survey dollars), so the bounds consistent with it are 33856,72550,145099. */
+    public final int[] choiceIncomeGroupBounds;
     /** Baltimore 2026 (2026-10-28): yearly job-to-job change probability of a worker (JOLTS Maryland quits rate); 0 = off */
     public final double jobChangeRate;
     public final int jobChangeOffers;   // vacancies drawn (offers) per job-to-job search
@@ -81,6 +86,9 @@ public final class JobDataProperties {
         jobChoiceSize = PropertiesUtil.getStringProperty(bundle, "job.choice.size", "vacancies").trim().toLowerCase();
         jobChoiceZoneAttributesFile = PropertiesUtil.getStringProperty(bundle, "job.choice.zone.attributes.file", "input/job_choice_zone_attributes_rts3.csv");
         jobChoiceAccessibilityFile = PropertiesUtil.getStringProperty(bundle, "job.choice.accessibility.file", "");
+        choiceIncomeGroupBounds = PropertiesUtil.getIntPropertyArray(bundle, "choice.income.group.bounds", new int[]{40000, 75000, 125000});   // 2026-11-28a
+        if (choiceIncomeGroupBounds.length != 3 || choiceIncomeGroupBounds[0] >= choiceIncomeGroupBounds[1] || choiceIncomeGroupBounds[1] >= choiceIncomeGroupBounds[2])
+            throw new RuntimeException("choice.income.group.bounds needs three increasing values, e.g. 40000,75000,125000");
         jobChangeRate = PropertiesUtil.getDoubleProperty(bundle, "job.change.rate", 0.);
         jobChangeOffers = PropertiesUtil.getIntProperty(bundle, "job.change.offers", 1);
     }

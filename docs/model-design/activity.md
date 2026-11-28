@@ -10,6 +10,7 @@ DAYMAP is the Daily Activity Model for Agent Plans, the activity model of MILES.
     | **Code** | `activity/` (coefficients, run scripts, Java source) |
     | **Estimated on** | 2017/18 Regional Travel Survey, estimation half |
     | **Models** | 3,946 survey distributions, 13 location and tour-formation logits, 7 mode-choice models |
+    | **Inputs of the simulated year** | Population, cars, jobs and schools from the land-use model; work-at-home shares by county |
     | **Sensitive to** | Car and transit times and costs, parking, zone attributes, household composition, cars and licences |
     | **Produces** | One weekday plan per person: activities, locations, times, modes |
 
@@ -17,7 +18,8 @@ DAYMAP is the Daily Activity Model for Agent Plans, the activity model of MILES.
 **DAYMAP** generates, schedules and locates the activity episodes of every person for one weekday and assigns
 their tour modes. Work and school episodes go to the job and school the person holds in the land-use model; every
 other episode is located by an estimated model. All distributions and parameters come from the estimation half of
-the travel survey, and **no calibration factor is applied**.
+the travel survey, and **no calibration factor is applied**. A run is a function of its inputs and its seed: two
+runs with the same seed give the same plans.
 
 <figure markdown>
   ![](../assets/img/activity_flow.png)
@@ -40,7 +42,7 @@ idea of TASHA. Against the original set-up it changes the following:
 | Stop models | Stops located by their detour and the mode-choice logsum |
 | Outings from the workplace | Whether, where and by which mode |
 | Return-home model | Whether a person goes home between two out-of-home episodes |
-| Re-estimated tour mode models | Time and cost, paid parking, children, stops; four segments |
+| Re-estimated tour mode models | Time and cost, paid parking, children, stops; four segments; bus and train only with a routed transit path |
 | Household car allocation | Overlapping car-driver tours share the household's cars |
 | Joint-tour representative | Joint tours take the mode chosen by a household representative with a group-level model |
 | Transit leg modes | Mode of each leg of a transit tour |
@@ -92,6 +94,20 @@ travel time or cost**.
 The scheduler inserts episodes into the day in precedence order, shifts and shortens them to fit, and forms
 home-based tours.
 
+### Rules of the generation
+
+| Rule | What it does | Source |
+|---|---|---|
+| Work attendance | A worker with a usual workplace goes to work on the simulated day with a probability that falls with the work-at-home share of the home county; workers without a driving licence attend less often than licensed workers | Travel survey, estimation half; work-at-home shares by county of the simulated year from the ACS (2024 for the 2024 runs) |
+| Cars of the household | The land-use model reports cars as 0, 1, 2 and 3 or more. A household with 3 or more draws 3, 4, 5 or 6 cars by its number of persons aged 16+ | ACS PUMS 2020–24, Maryland |
+| One start time per episode | The start time drawn for an episode is read by its location model (time-of-day terms) and is the first start the scheduler tries | — |
+| Travel time before the mode is known | Car time between the zones | Car skims |
+| Travel time once the mode is known | Each tour is timed again with its modes: car legs with the car time of the period, bus and train legs with the door-to-door transit time, walk legs with 9.1 min + 1.75 min per km and bicycle legs with 10.8 min + 2.05 min per km of zone-to-zone distance | Skims; walk and bicycle minutes fitted to the reported minutes of the survey |
+| Short work episodes | A work episode of 30 minutes or less is removed only when the scheduler shortened it or drew it again | The survey has short work episodes |
+| Trips after midnight | Kept until the person is home | — |
+
+The work-at-home share is an input of the simulated year, so it is not a validation measure.
+
 ## Stage 2: locations and tours
 
 ### Main destination of discretionary tours
@@ -110,7 +126,7 @@ its own log term. \(f\) is a piecewise-linear car distance with knots at 1, 2, 5
 generalised time, \(\mathbf z_j\) zone attributes (intrazonal, ln zone area, land-use mix, high job density, Baltimore
 City, the District, other states, county and state boundaries) and \(\mathbf w_n\) person, household, time-of-day and
 tour flags interacting with log distance. The mode-choice logsum was tested as the impedance and lost to car time for
-every purpose. Estimated on 14,341 tours (62 parameters).
+every purpose. Estimated on 14,341 tours (61 parameters).
 
 ### Stops
 
@@ -123,7 +139,9 @@ Intermediate stops are located in time order by their detour between the previou
 
 where \(LS\) is the logsum of the tour mode-choice model of the stop's purpose. One model per stop purpose: shopping,
 recreation, accompanying and other errands. As in the main destination model, each has one attraction variable as a
-log term (retail jobs for shopping, school enrolment for accompanying).
+log term (retail jobs for shopping, school enrolment for accompanying). The logsum is computed in estimation exactly
+as in the simulation, from the same tour mode coefficients, so the stop models are estimated again whenever the tour
+mode models change.
 
 ### Other locations
 
@@ -142,26 +160,26 @@ record (one pooled model, school enrolment as attraction).
 
 ## Stage 3: modes
 
+!!! note "Being estimated again"
+    The tour mode models and the transit-leg model are being estimated again with the availability rules of the
+    simulation. Their structure is given here; coefficients and values of time will be posted with the final runs.
+
 ### Tour mode choice
 
-The main mode of each home-based tour is chosen after its destination, timing and stops are known. Six modes (car
-driver as reference, car passenger, bus, train, walk, bicycle) and four segments (work, school, shopping, other):
+The main mode of each home-based tour is chosen after its destination and timing are known. Six modes (car driver as
+reference, car passenger, bus, train, walk, bicycle) and four segments (work, school, shopping, other):
 
 \[
 V_{nm} = \alpha_{sm} + \boldsymbol{\gamma}_{sm}^{\top}\mathbf{z}_n + f_{s}(T_{nm}, C_{nm}) + \lambda_{sm}\, d_n
 \]
 
-| Segment | Time and cost | Structure |
-|---|---|---|
-| Work | Generalised cost \(GC = T + 60\,C/VOT\), with \(VOT = 0.5 \times\) hourly household income | MNL, weighted to ACS commute shares (WESML) |
-| School | Not significant; distance only | MNL |
-| Shopping | Separate time and cost (VOT \$12.3/h) | MNL |
-| Other | Separate time and cost (VOT \$41.2/h) | Nested: car driver with car passenger, bus with train |
-
 \(\mathbf z_n\) holds person, household and area-type variables, the paid-parking share at the destination and
-whether the tour has stops; \(d_n\) is the round-trip car distance. On work tours a dollar is worth 2.96 minutes for a
-household with an income of \$84,216. The tour models have no term for fewer cars than drivers, because cars are
-allocated in the household stage. Race is not used in any DAYMAP model.
+whether the tour has stops; \(f_s\) the time and cost of the mode; \(d_n\) the round-trip car distance. The tour
+models have no term for fewer cars than drivers, because cars are allocated in the household stage. Race is not used
+in any DAYMAP model.
+
+**Bus and train** are available only when both halves of the tour have a routed transit path in the timetable of
+their period (train with walk access or, at the home end, drive access). The same rule is used in estimation.
 
 ### Household stage
 
@@ -171,12 +189,12 @@ allocated in the household stage. Race is not used in any DAYMAP model.
 - **Joint tours:** a household representative (the oldest member who can drive, otherwise the oldest member) chooses
   the mode with a group-level model for joint shopping and for joint recreation and other tours; when the
   representative drives, the other members ride as car passengers.
-- **Transit legs:** a multinomial logit with 35 parameters gives the mode of each leg of a transit tour (transit,
-  walk, car passenger, car driver, bicycle). Car driver is available only when a household car is free over the tour
-  window, the rule under which the model was estimated. The model keeps a term for fewer cars than drivers, because
-  the car allocation covers only part of that effect.
+- **Transit legs:** a multinomial logit gives the mode of each leg of a transit tour (transit, walk, car passenger,
+  car driver, bicycle). Transit is available on a leg only with a routed transit path. Car driver is available only
+  when a household car is free over the tour window, the rule under which the model is estimated.
 
 ## Output
 
 One weekday plan per person: the sequence of activities with their zone, start and end times, and the mode of each
-trip. These plans are converted to MATSim plans for the assignment ([assignment](assignment.md)).
+trip, with bus and train as separate modes. These plans are converted to MATSim plans for the assignment
+([assignment](assignment.md)), which keeps the bus or train choice.

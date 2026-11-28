@@ -9,7 +9,7 @@ Usage: python3 tools/build_instructions.py        (from manual_estimation/; need
 import json, os, re, subprocess, sys, tempfile, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAGES = ["SILO", "ABIT"]
+STAGES = ["SILO", "DAYMAP"]
 TECTONIC = shutil.which("tectonic") or "/opt/homebrew/bin/tectonic"
 
 PREAMBLE = r"""\documentclass[10pt]{article}
@@ -97,7 +97,7 @@ def model_doc(stage, folder, R):
         import nb_reader as RD
         if stage == "SILO" and folder in RD.SPEC:
             out.append(md_to_tex(RD.glance_md(folder)))
-        elif stage == "ABIT" and folder in RD.ABIT_SPEC:
+        elif stage == "DAYMAP" and folder in RD.ABIT_SPEC:
             import abit_figs as AF
             out.append(md_to_tex(RD.abit_glance_md(folder, AF.coef_rows(folder), (R.get("check") or {}).get("N"))))
     except Exception as e:   # the instructions build must not fail on the summary
@@ -198,7 +198,7 @@ def order_doc(orders):
     out = [PREAMBLE, r"{\Large\bfseries Manual estimation: what to run, in which order}\par",
            r"Each folder holds one model with its own \texttt{INSTRUCTIONS.pdf}. Run the folders top to bottom; a folder needs only the folders listed before it. All commands use the Biogeme environment \texttt{\textasciitilde/.venvs/biogeme}. Your results go to each folder's \texttt{output/}; compare them with \texttt{model/reference\_estimates.csv}. The tables produced by Claude are in \texttt{CLAUDE\_TABLES/} (current article tables, and the Route B proposals in \texttt{route\_B\_2026-11-13/}, which are not in the model runs)."]
     for stage, items in orders:
-        out.append(r"\section*{" + {"SILO": "SILO (folder SILO)", "ABIT": "DAYMAP, Daily Activity Model for Agent Plans (folder ABIT)"}.get(stage, stage) + "}")
+        out.append(r"\section*{" + {"SILO": "SILO (folder SILO)", "DAYMAP": "DAYMAP, Daily Activity Model for Agent Plans (folder DAYMAP)"}.get(stage, stage) + "}")
         out.append(r"\begin{longtable}{@{}r L{62mm} L{96mm}@{}}\toprule No. & Folder & Why at this point \\ \midrule")
         for i, it in enumerate(items, 1):
             f = it.get("folder", it) if isinstance(it, dict) else it

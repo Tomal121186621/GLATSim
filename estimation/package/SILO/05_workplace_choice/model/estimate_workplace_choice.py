@@ -22,9 +22,9 @@ from biogeme.models import loglogit
 from biogeme.parameters import Parameters
 from biogeme.results_processing import get_pandas_estimated_parameters
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = f"{HERE}/../input/data/estimation/workplace_estimation.parquet"
-OUT = os.path.abspath(f"{HERE}/../output")
+HERE = os.path.dirname(os.path.realpath(__file__))
+DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../input/data/estimation/workplace_estimation.parquet"))
+OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../output"))
 J = 100
 
 START = {

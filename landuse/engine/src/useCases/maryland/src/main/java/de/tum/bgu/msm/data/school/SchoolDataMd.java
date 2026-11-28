@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * School data of the Maryland study (Baltimore 2026, stage 2b).
  *
- * The school file (2_silo/input/schools_2016.csv, built by 2_silo/schools/build_schools.py) has one record per school
+ * The school file (SILO/input/schools_2016.csv, built by SILO/schools/build_schools.py) has one record per school
  * and grade band: SILO type 1 elementary (K-5), 2 middle and high (6-12), 3 post-secondary, and a finer band column
  * (elementary, middle, high, postsec); capacity = enrollment of the band, occupancy = synthetic students assigned
  * (counted up when a student takes a seat, down when the student leaves).
@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * equivalent of 30 km/h; the ranking is cached per zone and band and rebuilt every year (skims may be updated in loop
  * years). The student takes the first school of the ranking with a free seat (occupancy < capacity); when every school
  * of the band is full the nearest school is taken anyway, so a student always gets a school. The offline assignment
- * of the 2016 base year (2_silo/schools/assign_students.py) applies the same rule to all students at once.
+ * of the 2016 base year (SILO/schools/assign_students.py) applies the same rule to all students at once.
  *
  * Occupancy is recounted from the persons' schoolId at setup and at the start of every year, so seats of students who
  * died or out-migrated during a year are released at the latest at the year change.
@@ -90,6 +90,29 @@ public class SchoolDataMd implements SchoolData {
     // band with the age the student reaches during the year (EducationModelMd), and the live occupancy is compared with a recount from
     // the persons at the end of every year (checkOccupancy)
     public static final boolean SEAT_RELEASE = Boolean.parseBoolean(de.tum.bgu.msm.models.resloc.ReslocProperties.get("school.seat.release", "false"));
+    // Baltimore 2026 (2026-11-22a, school.seat.release.yearstart = true; default false = as before; needs school.seat.release = true):
+    // at the start of the year, before any event runs, EducationModelMd frees the seats of every student who leaves the band or school
+    // this year (band change at the age reached during the year, school exit drawn up front with the same expected rate as before).
+    // Those students are in pendingYearStart until their education event assigns the new seat (or confirms the exit).
+    public static final boolean SEAT_RELEASE_YEARSTART = SEAT_RELEASE
+            && Boolean.parseBoolean(de.tum.bgu.msm.models.resloc.ReslocProperties.get("school.seat.release.yearstart", "false"));
+    // Baltimore 2026 (2026-11-22a, education.working.students = true; default false = as before; needs school.seat.release = true):
+    // enrolment = holding a seat, whatever the occupation. A student who takes a job keeps the seat (working student, as in the base
+    // population); the education model applies the band changes and the exit hazards to every seat holder; movers with a seat are
+    // re-assigned like students; in-migrant copies of a seat holder look for a seat.
+    public static final boolean WORKING_STUDENTS = SEAT_RELEASE
+            && Boolean.parseBoolean(de.tum.bgu.msm.models.resloc.ReslocProperties.get("education.working.students", "false"));
+    /** persons whose seat was freed at the start of the year and whose education event has not run yet (2026-11-22a) */
+    public static final Set<Integer> pendingYearStart = ConcurrentHashMap.newKeySet();
+
+    /** enrolled = student, or (education.working.students) a seat holder / seat seeker (-2) of any other occupation (2026-11-22a) */
+    public static boolean isEnrolled(Person person) {
+        if (!(person instanceof PersonWithSchool)) return false;
+        if (person.getOccupation() == Occupation.STUDENT) return true;
+        if (!WORKING_STUDENTS || person.getOccupation() == Occupation.TODDLER) return false;
+        final int sid = ((PersonWithSchool) person).getSchoolId();
+        return sid > 0 || sid == -2 || pendingYearStart.contains(person.getId());   // pending: seat freed at the start of the year
+    }
     private Random choiceRandom;
 
     public SchoolDataMd(GeoData geoData, DwellingData dwellingData, HouseholdData householdData,
@@ -460,8 +483,14 @@ public class SchoolDataMd implements SchoolData {
     public void setup() {
         if (SEAT_RELEASE) {
             de.tum.bgu.msm.data.household.HouseholdDataManagerImpl.personRemovalListener = p -> { if (p instanceof PersonWithSchool) releaseSchool((PersonWithSchool) p); };
-            de.tum.bgu.msm.data.person.PersonMstm.studentExitListener = p -> { releaseSchool(p); p.setSchoolType(0); };
+            de.tum.bgu.msm.data.person.PersonMstm.studentExitListener = p -> {
+                // 2026-11-22a (education.working.students): a student who takes a job keeps the seat (working student)
+                if (WORKING_STUDENTS && p.getOccupation() == Occupation.EMPLOYED) return;
+                releaseSchool(p); p.setSchoolType(0);
+            };
             logger.info("Schools: seats are released when a person leaves the population or school (school.seat.release)");
+            if (SEAT_RELEASE_YEARSTART) logger.info("Schools: seats of this year's band changers and school leavers are released at the start of the year (school.seat.release.yearstart)");
+            if (WORKING_STUDENTS) logger.info("Schools: students who take a job keep their seat; enrolment = holding a seat (education.working.students)");
         }
         logger.info("Setup of Maryland school data (zone-based search over " + schools.size() + " school records)");
         recountOccupancy();
@@ -498,6 +527,12 @@ public class SchoolDataMd implements SchoolData {
     @Override
     public void endYear(int year) {
         if (SEAT_RELEASE) checkOccupancy("end of " + year);
+        if (SEAT_RELEASE_YEARSTART) {
+            int left = 0;
+            for (Integer id : pendingYearStart) if (householdData.getPerson(id) != null) left++;
+            if (left > 0) logger.warn("Schools " + year + ": " + left + " persons released at the start of the year still without their education event");
+            else logger.info("Schools " + year + ": every seat released at the start of the year was re-assigned or confirmed as an exit");
+        }
         if (noSkimValueCount > 0) {
             logger.info("School search " + year + ": " + noSkimValueCount + " zone-school pairs ranked by straight-line distance (no skim value)");
         }

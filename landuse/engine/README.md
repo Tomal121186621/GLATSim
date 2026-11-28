@@ -6,11 +6,12 @@ upstream; they are given here in two forms.
 ## Sources
 - `src/`: every changed or new Java file of the adopted setup, with its package path, and the pom.xml files.
   New files: ReslocTwoLevel (two-level residential location: PUMA, then dwelling), SchoolChoiceMd (school location), StructuralVacancy,
-  CarOwnershipRespec, DriversLicenseModelMd, ReslocRespecUtility, ReslocRespecVerify.
+  CarOwnershipRespec (car ownership with licence terms), DriversLicenseModelMd, DeathStrategyMd (life table from a file),
+  ReslocRespecUtility, ReslocRespecVerify.
   Changed files: ReslocModel, ReslocProperties, HousingStrategyMstm, MovesModelMd, RealEstateDataManagerMstm, SchoolDataMd,
-  EducationModelMd, PersonMstm, CarOwnershipModelMd, ModelBuilderMstm (useCases/maryland); HouseholdDataManagerImpl,
-  InOutMigrationImpl, MovesProperties, RealEstateProperties, PricingModelImpl, Simulator, JobDataManagerImpl, JobDataProperties
-  (siloCore).
+  SchoolReaderMd, EducationModelMd, PersonMstm, PersonfactoryMstm, CarOwnershipModelMd, ModelBuilderMstm (useCases/maryland);
+  HouseholdDataManagerImpl, IncomeAdjustment, InOutMigrationImpl, LeaveParentHhModelImpl, DemographicsProperties, MovesProperties,
+  RealEstateProperties, PricingModelImpl, Simulator, JobDataManagerImpl, JobDataProperties (siloCore).
 - `silo_changes.patch`: `git diff HEAD` of the changed tracked files (the new files are the copies in `src/`).
 
 Rebuild: check out commit 3066ca9, apply the patch, add the new files from `src/`, then

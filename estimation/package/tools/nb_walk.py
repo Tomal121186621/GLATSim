@@ -1403,7 +1403,7 @@ WK.head()
 
 ### 2.1 From survey persons to workers
 
-The worker script of the shared DAYMAP preparation (`../../ABIT/00_shared_prep/code`, step S15) keeps the persons with a fixed usual workplace and a work tract, locates
+The worker script of the shared DAYMAP preparation (`../../DAYMAP/00_shared_prep/code`, step S15) keeps the persons with a fixed usual workplace and a work tract, locates
 home and workplace in the zone system (traffic-zone crosswalks, else tract splits) and drops the records below. With
 `RUN_DATA_PREP` it is run into a scratch folder (with the shipped crosswalks and tract splits) and its record log is shown.
 """))

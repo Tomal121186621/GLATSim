@@ -18,32 +18,32 @@ from biogeme.models import loglogit
 from biogeme.parameters import Parameters
 from biogeme.results_processing import get_pandas_estimated_parameters
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = f"{HERE}/../input/data/estimation/dwelling_estimation.parquet"
-HOLDOUT = f"{HERE}/../input/data/holdout/dwelling_holdout.parquet"
-OUT = os.path.abspath(f"{HERE}/../output")
+HERE = os.path.dirname(os.path.realpath(__file__))
+DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../input/data/estimation/dwelling_estimation.parquet"))
+HOLDOUT = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../input/data/holdout/dwelling_holdout.parquet"))
+OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../output"))
 J = 30
 
 # design column of the data -> (parameter, reference estimate)
 PARAMS = {
-    "over30":            ("B_cost_share_above30", -4.5411),
-    "over30_x_lninc":    ("B_cost_share_above30_x_lninc", -1.9322),
-    "lncost":            ("B_ln_cost", 0.4398),
-    "lncost_x_lninc":    ("B_ln_cost_x_lninc", 0.2652),
-    "bed_short":         ("B_bedroom_shortfall", -0.6566),
-    "bed_short_x_lninc": ("B_bedroom_shortfall_x_lninc", -0.1424),
-    "bed_extra":         ("B_bedroom_excess", -0.5353),
-    "bed_extra_x_lninc": ("B_bedroom_excess_x_lninc", 0.1621),
-    "new5":              ("B_built_last5yrs", -0.0414),
-    "new5_x_lninc":      ("B_built_last5yrs_x_lninc", 0.1306),
-    "SFA":               ("ASC_SFA", 0.0314),
-    "SFA_x_lninc":       ("B_SFA_x_lninc", -0.1641),
-    "MF234":             ("ASC_MF2_4", -0.1255),
-    "MF234_x_lninc":     ("B_MF2_4_x_lninc", -0.3343),
-    "MF5plus":           ("ASC_MF5plus", -0.0781),
-    "MF5plus_x_lninc":   ("B_MF5plus_x_lninc", -0.3099),
-    "MH":                ("ASC_mobile_home", -0.2092),
-    "MH_x_lninc":        ("B_mobile_home_x_lninc", -0.4727),
+    "over30":            ("B_cost_share_above30", -6.1428),
+    "over30_x_lninc":    ("B_cost_share_above30_x_lninc", -2.9235),
+    "lncost":            ("B_ln_cost", 0.5244),
+    "lncost_x_lninc":    ("B_ln_cost_x_lninc", 0.3363),
+    "bed_short":         ("B_bedroom_shortfall", -0.7034),
+    "bed_short_x_lninc": ("B_bedroom_shortfall_x_lninc", -0.1527),
+    "bed_extra":         ("B_bedroom_excess", -0.4849),
+    "bed_extra_x_lninc": ("B_bedroom_excess_x_lninc", 0.1757),
+    "new5":              ("B_built_last5yrs", 0.0015),
+    "new5_x_lninc":      ("B_built_last5yrs_x_lninc", 0.1343),
+    "SFA":               ("ASC_SFA", -0.0205),
+    "SFA_x_lninc":       ("B_SFA_x_lninc", -0.1653),
+    "MF234":             ("ASC_MF2_4", -0.2426),
+    "MF234_x_lninc":     ("B_MF2_4_x_lninc", -0.3671),
+    "MF5plus":           ("ASC_MF5plus", -0.1776),
+    "MF5plus_x_lninc":   ("B_MF5plus_x_lninc", -0.3208),
+    "MH":                ("ASC_mobile_home", -0.3796),
+    "MH_x_lninc":        ("B_mobile_home_x_lninc", -0.5313),
 }
 
 

@@ -19,11 +19,13 @@ next time unless `--force` is given. Completed stages are appended to `registry.
 
 ```bash
 python pipeline/activities_to_matsim.py --activities A --legs L --pp pp_2024.csv --hh hh_2024.csv \
-       --out population.xml.gz [--expansion 10] [--residents-only] [--no-gateways] [--seed 20260707]
+       --out population.xml.gz --pt-submodes --no-gateways --cut activity --through --edge-attach [--expansion 10] [--seed 20260707]
 ```
 
-One weekday per person; tours cut to the Baltimore region (internal, inbound, outbound); homes on residential
-buildings and other activities on points of interest of the matching type in the zone.
+One weekday per person, kept when any activity of the day is in the Baltimore region or a car trip crosses it; homes on
+residential buildings and other activities on points of interest of the matching type in the zone; activities outside
+the region on a street of their zone or, beyond the network, at the boundary crossing of a major road
+([Traffic assignment](../model-design/assignment.md#1-demand)).
 
 ## Feedback loop
 

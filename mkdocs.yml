@@ -146,9 +146,7 @@ nav:
           - School location: calibration-validation/validation/schools.md
           - Activities: calibration-validation/validation/activities.md
           - Traffic: calibration-validation/validation/traffic.md
-          - Interstates by station: calibration-validation/validation/interstates.md
           - County view: calibration-validation/validation/county.md
-          - Validation map: calibration-validation/validation/map.md
       - Against standard methods: calibration-validation/baselines.md
       - Known limitations: calibration-validation/limitations.md
   - Developers:
@@ -165,6 +163,10 @@ nav:
       - Publications: about/publications.md
       - Glossary: about/glossary.md
       - References: about/references.md
+
+exclude_docs: |
+  *_pre*
+  *.bak
 
 plugins:
   - search

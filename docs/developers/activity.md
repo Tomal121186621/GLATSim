@@ -1,7 +1,13 @@
 # DAYMAP engine
 
 DAYMAP (Daily Activity Model for Agent Plans) is built on the ABIT code base ([msmobility/abit](https://github.com/msmobility/abit)). Its own code is the
-package `abm.models.maryland` and the run class `abm.RunAbitMarylandLos`, in `activity/engine/ABIT/src/main/java`.
+package `abm.models.maryland` and the run class `abm.RunAbitMarylandLos`, in `activity/engine/DAYMAP/src/main/java`.
+Class and property names with `Abit` or `abit` are those of the code base.
+
+!!! note "Engine source and parameter set"
+    The tour mode models are being estimated again. The engine source and the parameter set of the repository
+    (`activity/engine/DAYMAP`, `activity/parameters`) will be updated together with the final runs; until then they are
+    those of the previous release, and the switches marked *final runs* below are not yet in that source.
 
 ## Classes
 
@@ -18,7 +24,8 @@ package `abm.models.maryland` and the run class `abm.RunAbitMarylandLos`, in `ac
 
 ## What happens per household
 
-Households run in parallel, each with its own random stream.
+Households run in parallel, each with its own random stream; outputs are written in the order of the household id, so a
+run is a function of its inputs and `-Dabit.seed`.
 
 ```mermaid
 flowchart TD
@@ -41,6 +48,7 @@ shifting the episode (up to 30 min), then shortening it (to half), then redrawin
 | File | Holds |
 |---|---|
 | `run_params.csv` | model switches appended to the properties |
+| `cars_3plus_by_persons16.csv` | cars of households with three or more cars, by persons aged 16+ (*final runs*) |
 | `tour_mode_choice.csv` | tour mode coefficients: work, school, shopping, other, joint shopping, joint other |
 | `parking_paid_share.csv` | paid-parking share by destination area |
 | `dest_choice_mnl.csv` | destination and stop logits (primary, stops, school/daycare, work business, home workers, outings) |
@@ -55,10 +63,22 @@ shifting the episode (up to 30 min), then shortening it (to half), then redrawin
 `activity/build_parameters.py` writes this set from the estimation outputs and records a checksum of every source in
 `build_state.json`.
 
+## Switches of the final runs
+
+| Key (`run_params.csv`, `tasha/tasha_params.csv`) | Value | Meaning |
+|---|---|---|
+| `mc.transit.prior` | `false` | bus and train only with a routed transit path |
+| `tasha.location.start.shared` | `true` | one start draw for the location model and the schedule |
+| `pop.cars.3plus.expand` | `true` | households with 3 or more cars draw 3, 4, 5 or 6 |
+| `travel.time.car.factor` | 1.0 | scheduler's travel time before the mode is known = car time |
+| `retime.by.mode` | `true` | tours timed again with their modes |
+| `cleanup.work.scheduler.only` | `true` | short work episodes removed only when the scheduler made them short |
+| `attendance.q0`, `attendance.q0.nolicence` | estimated | work attendance of licensed and unlicensed workers |
+
 ## Run
 
 ```bash
-python activity/run_activity_model.py myrun --coef activity/parameters --seed 1 --sample 0.1 --threads 6 --xmx 13g --year 2024
+python activity/run_activity_model.py myrun --coef activity/parameters --seed 1 --sample 0.1 --threads 12 --xmx 32g --year 2024
 ```
 
 This copies the coefficient set into the run folder and starts

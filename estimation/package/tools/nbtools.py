@@ -299,8 +299,8 @@ OBS = "#3b4252"        # observed data (paper figure style)
 MODEL = "#e8811a"      # model (paper figure style)
 LIGHT = "#9a9a9a"      # second observed series (hold-out half)
 _ME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ZONE_SHP = os.path.join(_ME, "ABIT", "00_shared_data", "raw", "mstm_zone_system", "SMZ_RMZ_02152011inMSTM_EPSG26918")
-ZONE_SYSTEM = os.path.join(_ME, "ABIT", "00_shared_data", "raw", "mstm_zone_system", "zoneSystem.csv")
+ZONE_SHP = os.path.join(_ME, "DAYMAP", "00_shared_data", "raw", "mstm_zone_system", "SMZ_RMZ_02152011inMSTM_EPSG26918")
+ZONE_SYSTEM = os.path.join(_ME, "DAYMAP", "00_shared_data", "raw", "mstm_zone_system", "zoneSystem.csv")
 AREA_GROUPS = ["Baltimore City", "Baltimore suburbs", "Washington DC", "MD Washington suburbs", "Northern Virginia",
                "rest of Maryland", "outside (DE, PA, WV, rest of VA)"]
 _BALT = {24003, 24005, 24013, 24025, 24027, 24035}
@@ -581,8 +581,8 @@ def zone_map(values, label, ax=None, log=False, zoom="core", cmap="Greys", figsi
 
 
 # ---------------------------------------------------------------- RTS 2017/18 survey (DAYMAP): raw files and the half split
-ABIT_SHARED = os.path.join(_ME, "ABIT", "00_shared_data")
-ABIT_PREP = os.path.join(_ME, "ABIT", "00_shared_prep", "code")
+ABIT_SHARED = os.path.join(_ME, "DAYMAP", "00_shared_data")
+ABIT_PREP = os.path.join(_ME, "DAYMAP", "00_shared_prep", "code")
 RTS_RAW = os.path.join(ABIT_SHARED, "rts_2017_18", "raw")
 RACE = re.compile(r"race|ethnic|hispanic", re.I)
 

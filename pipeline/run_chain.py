@@ -68,6 +68,19 @@ if os.environ.get("MATSIM_PT") == "berlin":
     # routed on the bus routes with walk access, train trips on the full schedule (car access to rail), again on the rail routes when that
     # rides no rail (RunBaltimoreToll -Dpt.submodes, BusOnlyRouting / TrainRouting)
     if os.environ.get("MATSIM_PT_SUB") == "1": MATSIM_JVM.update({"pt.submodes": "true"})
+    # MATSIM_PT_RADIUS=<m>: initial walk search radius for transit stops (RunBaltimoreToll -Dpt.search.radius, default 4000) with an
+    # extension step of 200 m; 1600 = the one-mile walk access of the transit skims DAYMAP's bus / train alternatives are estimated on.
+    if os.environ.get("MATSIM_PT_RADIUS"): MATSIM_JVM.update({"pt.search.radius": os.environ["MATSIM_PT_RADIUS"], "pt.extension.radius": "200"})
+    # MATSIM_PT_CAP=1: capacity-constrained transit routing (RunBaltimoreToll -Dpt.capacity.routing; the router skips departures that
+    # were full in the last executed iteration and takes the next one with room).
+    if os.environ.get("MATSIM_PT_CAP") == "1": MATSIM_JVM.update({"pt.capacity.routing": "true"})
+    # MATSIM_PT_WW=1: literature weights of the transit router (fixed, not tuned): waiting and walking (access, egress, transfer walks)
+    # at 2 x an in-vehicle minute (-0.78 utils/h on top of performing 0.78; Wardman 2004, Abrantes & Wardman 2011: 1.5-2.5).
+    if os.environ.get("MATSIM_PT_WW") == "1": MATSIM_JVM.update({"pt.waiting": "-0.78", "pt.walk": "-0.78"})
+# MATSIM_PT_CAPNOISE=<q> (e.g. 0.975): passenger capacity of the sampled transit vehicles = the q-quantile of a Poisson count with mean
+# sample x nominal capacity (assignment/transit/vehicle_types.py --noise-quantile), so that the sampling noise of a 10 % run does not turn
+# travellers away from a vehicle that has room for them in the whole population.
+PT_CAPNOISE = os.environ.get("MATSIM_PT_CAPNOISE")
 ASC_FILE = f"{PRICING_HOME}/02_run/ascs_frozen.json"; ASCS = {"car": "0.00", "pt": "0.75", "ride": "-0.60", "walk": "0.10", "bike": "-2.10"}
 # SILO: the rebuilt engine (landuse/run/run_silo.sh), properties from landuse/run/write_properties.py with the calibrated parameters of
 # WORKSPACE/2_silo/calibration/params.json
@@ -360,7 +373,7 @@ def matsim(cfg, y, net, seed, k=0, iterations=None, sample=None, toll="NONE", pl
         if not os.path.exists(f) and not cfg.dry: raise SystemExit(f"missing: {f}" + ("" if not f.startswith(f"{M4}/transit") else " (build the transit set: 4_matsim/transit/TRANSIT_BUILD.md)"))
     if not cfg.dry and check_transit(cfg, net, SCHED)["n_missing"]: raise SystemExit("transit schedule links missing in the network; re-map the schedule (4_matsim/transit/TRANSIT_BUILD.md)")
     if not cfg.dry:
-        os.makedirs(d, exist_ok=True); r = subprocess.run(["python3", "-I", f"{MILES_HOME}/assignment/transit/vehicle_types.py", SCHED, VEH, "--scale", str(sample)], capture_output=True, text=True)
+        os.makedirs(d, exist_ok=True); r = subprocess.run(["python3", "-I", f"{MILES_HOME}/assignment/transit/vehicle_types.py", SCHED, VEH, "--scale", str(sample)] + (["--noise-quantile", PT_CAPNOISE] if PT_CAPNOISE else []), capture_output=True, text=True)
         if r.returncode != 0: raise SystemExit(f"vehicle_types.py failed: {r.stdout}{r.stderr}")
         log(f"transit vehicles scaled to the sample: {r.stdout.strip()}")
     asc = json.load(open(ASC_FILE)) if os.path.exists(ASC_FILE) else ASCS; flow = sample; stor = round(sample ** 0.75, 4)   # storage = flow^0.75 (I695_pricing/config.py rule)
@@ -475,7 +488,7 @@ def main():
     ap.add_argument("--xmx", help="java heap of ABIT and MATSim"); ap.add_argument("--silo-xmx"); ap.add_argument("--seed", type=int, help="SILO random seed")
     sp = ap.add_subparsers(dest="command", required=True)
     p = sp.add_parser("silo-step"); p.add_argument("y0", type=int); p.add_argument("y1", type=int); p.add_argument("--iter", type=int, default=0); p.add_argument("--skims"); p.add_argument("--from-scen")
-    p = sp.add_parser("abit"); p.add_argument("y", type=int); p.add_argument("--iter", type=int, default=0); p.add_argument("--skims"); p.add_argument("--silo-scen")
+    p = sp.add_parser("daymap", aliases=["abit"]); p.add_argument("y", type=int); p.add_argument("--iter", type=int, default=0); p.add_argument("--skims"); p.add_argument("--silo-scen")
     p = sp.add_parser("matsim-pop"); p.add_argument("y", type=int); p.add_argument("--iter", type=int, default=0); p.add_argument("--silo-scen")
     p.add_argument("--residents-only", action="store_true", help="BMR residents only, no cordon gateways (activities_to_matsim.py --residents-only)")
     p.add_argument("--no-gateways", action="store_true", help="all chain persons touching the BMR, cordon gateways and inflow cap off (activities_to_matsim.py --no-gateways)")
@@ -487,7 +500,7 @@ def main():
     sp.add_parser("test"); sp.add_parser("status")
     a = ap.parse_args(); cfg = Cfg(a); log(f"run_chain {a.command} {'TEST ' if cfg.test else ''}runs root {cfg.R}" + (" (dry run)" if cfg.dry else ""))
     if a.command == "silo-step": silo_step(cfg, a.y0, a.y1, a.iter, skims_tag=a.skims, from_scen=a.from_scen)
-    elif a.command == "abit": abit(cfg, a.y, a.iter, skims_tag=a.skims, silo_scen=a.silo_scen)
+    elif a.command in ("daymap", "abit"): abit(cfg, a.y, a.iter, skims_tag=a.skims, silo_scen=a.silo_scen)
     elif a.command == "matsim-pop":
         src = {kk: getattr(a, kk) for kk in ["activities", "legs", "pp", "hh"]}
         if any(src.values()) and not all(src.values()): raise SystemExit("matsim-pop: --activities, --legs, --pp and --hh go together")

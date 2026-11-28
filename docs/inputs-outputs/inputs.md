@@ -23,13 +23,16 @@ package lists the exact files and variables.
 | Dataset | Source | Years | Role |
 |---|---|---|---|
 | ACS PUMS, households that moved | U.S. Census Bureau [1] | 2014–21 | Estimation (2014–18); test (2019–21) |
-| ACS PUMS, households | U.S. Census Bureau [1] | 2014–18 | Estimation: car ownership |
+| ACS PUMS, households | U.S. Census Bureau [1] | 2014–18 | Estimation: car ownership, household and location terms |
+| Regional Travel Survey † | Baltimore Metropolitan Council; MWCOG [15] | 2017/18 | Estimation: licence terms of car ownership; input: licence rates by age and area |
+| ACS PUMS, housing cost by dwelling type | U.S. Census Bureau [1] | 2016–24 | Input: yearly change of housing costs |
 | ACS PUMS, 1-year | U.S. Census Bureau [1] | 2016–24 | Target; test |
-| Population estimates and components of change | U.S. Census Bureau [5] | 2010–24 | Input: county totals; test |
+| Population estimates and components of change | U.S. Census Bureau [5] | 2010–24 | Input: county totals and their age structure; target; test |
+| United States life tables | National Center for Health Statistics [32] | 2017 | Input: death rates by age and sex |
 | LEHD Origin–Destination Employment Statistics | U.S. Census Bureau [3] | 2016–23 | Input: jobs; test: commute flows |
 | Quarterly Census of Employment and Wages | Bureau of Labor Statistics [6] | 2016–24 | Input: jobs in 2024 |
 | Job Openings and Labor Turnover Survey | Bureau of Labor Statistics [4] | 2016–24 | Input: vacancies; test: quits |
-| Building Permits Survey | U.S. Census Bureau [7] | 2016–24 | Input: new dwellings |
+| Building Permits Survey | U.S. Census Bureau [7] | 2016–24 | Input: new dwellings by county, Maryland and the regions outside it |
 | County-to-county commuting and migration flows | U.S. Census Bureau [8] | 2014–20 | Test |
 | Stanford Education Data Archive, county learning growth | Stanford University [9] | 2009–18 | Estimation: residential location |
 | Uniform Crime Reporting, county index offences | Maryland Statistical Analysis Center [10] | 2016 | Estimation: residential location |
@@ -51,6 +54,8 @@ package lists the exact files and variables.
 | Traffic analysis zones of the survey | Baltimore Metropolitan Council; MWCOG [16] | 2010 | Input: survey locations |
 | American Time Use Survey | Bureau of Labor Statistics [17] | 2021–24 | Test |
 | National Household Travel Survey | Federal Highway Administration [18] | 2017 | Test |
+| ACS, workers who work at home, by county | U.S. Census Bureau [33] | 2024 | Input: work-at-home shares of the simulated year |
+| ACS PUMS, households with three or more vehicles | U.S. Census Bureau [1] | 2020–24 | Input: cars of households with three or more cars |
 | Vehicle operating cost | AAA [19] | 2017 | Input: car cost |
 | Transit fares | MTA Maryland; WMATA [20] | 2017/18 | Input: transit cost |
 
@@ -111,3 +116,5 @@ package lists the exact files and variables.
 29. U.S. Census Bureau. *Gazetteer Files.* <https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html>
 30. U.S. Census Bureau. *2010 Census Tract to 2010 PUMA Relationship File.* <https://www2.census.gov/geo/docs/maps-data/data/rel/2010_Census_Tract_to_2010_PUMA.txt>
 31. IPUMS USA. *PUMA, MIGPUMA and POWPUMA crosswalk.* <https://usa.ipums.org/usa/resources/volii/puma_migpuma1_pwpuma00.xls>
+32. National Center for Health Statistics. *United States Life Tables, 2017.* National Vital Statistics Reports. <https://www.cdc.gov/nchs/products/life_tables.htm>
+33. U.S. Census Bureau. *American Community Survey, detailed tables.* <https://data.census.gov/>

@@ -1,4 +1,4 @@
-# fixed zone inputs: crime = county crime index (crimeIndex.csv; missing -> mean), acres = zoneSystem ACRES
+# fixed zone inputs: crime = county crime index (crimeIndex.csv; missing -> mean), acres = zoneSystem ACRES (unchanged from _1118)
 zone,crime,acres
 1,1.0,1603.511342
 2,1.0,907.2274433

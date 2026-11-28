@@ -1,8 +1,8 @@
 # Estimation package
 
 The estimation package lets anyone re-estimate every model of MILES with **Python Biogeme** and check the result
-against the published estimates. The folder `ABIT/` holds the models of DAYMAP, the Daily Activity Model for Agent Plans (named after the code base DAYMAP is built
-on). It lives in `estimation/package/`; the specification search behind each model is in `estimation/development/`.
+against the published estimates. The folder `DAYMAP/` holds the models of DAYMAP, the Daily Activity Model for Agent Plans.
+It lives in `estimation/package/`; the specification search behind each model is in `estimation/development/`.
 
 ## Layout
 
@@ -21,7 +21,7 @@ estimation/package/
 │   │   ├── model/                Biogeme script, published estimates
 │   │   └── output/               your results
 │   └── ...
-├── ABIT/                         DAYMAP models: distributions and 20 models
+├── DAYMAP/                       DAYMAP models: distributions and 20 models
 │   ├── 00_tasha_distributions/   activity distributions (not a Biogeme model)
 │   ├── 01_primary_destination_pooled/
 │   └── ...
@@ -34,19 +34,19 @@ estimation/package/
 |---|---|
 | SILO/01 | Residential location: PUMA |
 | SILO/02 | Residential location: dwelling |
-| SILO/04 | Car ownership |
+| SILO/04 | Car ownership: `04_car_ownership` (household terms, ACS), `04_car_ownership_rts` (licence terms, survey) |
 | SILO/05 | Workplace choice |
 | SILO/06–08 | School location: K–8, high school, college |
-| ABIT/00 | Activity distributions (frequency, start, duration, joint) |
-| ABIT/01 | Main destination, four purposes pooled |
-| ABIT/02–05 | Stops: shopping, recreation, accompanying, other errands |
-| ABIT/06 | Outing from the workplace: first stop |
-| ABIT/07–08 | Work business: usual-workplace workers; other persons |
-| ABIT/09 | Work trips of home workers |
-| ABIT/10 | School without record and daycare, pooled |
-| ABIT/11–13 | Outing generation, outing mode, return home |
-| ABIT/14–19 | Tour mode: work, school, shopping, other, joint shopping, joint other |
-| ABIT/20 | Transit leg mode |
+| DAYMAP/00 | Activity distributions (frequency, start, duration, joint) |
+| DAYMAP/01 | Main destination, four purposes pooled |
+| DAYMAP/02–05 | Stops: shopping, recreation, accompanying, other errands |
+| DAYMAP/06 | Outing from the workplace: first stop |
+| DAYMAP/07–08 | Work business: usual-workplace workers; other persons |
+| DAYMAP/09 | Work trips of home workers |
+| DAYMAP/10 | School without record and daycare, pooled |
+| DAYMAP/11–13 | Outing generation, outing mode, return home |
+| DAYMAP/14–19 | Tour mode: work, school, shopping, other, joint shopping, joint other (being estimated again) |
+| DAYMAP/20 | Transit leg mode (being estimated again) |
 
 ## The notebooks
 
@@ -71,7 +71,7 @@ their estimation needs more memory than a laptop has.
 
 ```bash
 cd estimation/package/SILO
-./run_model.sh 04_car_ownership     # check, estimate, compare; log in 04_car_ownership/output/run_log.txt
+./run_model.sh 05_workplace_choice  # check, estimate, compare; log in 05_workplace_choice/output/run_log.txt
 ./run_all.sh                        # all SILO models in order
 ```
 
@@ -85,7 +85,7 @@ they are built from the census microdata and the travel survey by each folder's 
 
 | Estimation output | Engine file |
 |---|---|
-| Residential location, car ownership, workplace, schools | `landuse/engine_inputs/`, `landuse/schools/parameters/` (via `landuse/coefficients/write_residential_location.py`–`e04`) |
+| Residential location, car ownership, workplace, schools | `landuse/engine_inputs/` |
 | Tour mode choice | `activity/parameters/tour_mode_choice.csv` |
 | Destinations and stops | `activity/parameters/dest_choice_mnl.csv` |
 | Return home, outings | `activity/parameters/tasha/tasha_return_home.csv`, `tasha_subtour.csv` |
@@ -93,3 +93,8 @@ they are built from the census microdata and the travel survey by each folder's 
 
 `activity/build_parameters.py` writes the activity files and `TERM_MAP.csv`, which maps every estimated term to
 their engine file and variable.
+
+## Tables of this website
+
+`estimation/website/build_estimate_pages.py` writes the estimation tables of the website from each model's
+`model/reference_estimates.csv` and from `estimation/website/estimation_fit.csv`; no number in those tables is typed.

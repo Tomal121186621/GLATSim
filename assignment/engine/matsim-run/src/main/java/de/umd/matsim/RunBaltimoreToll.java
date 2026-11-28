@@ -90,6 +90,13 @@ public class RunBaltimoreToll {
         {
             ch.sbb.matsim.config.SwissRailRaptorConfigGroup srr = ConfigUtils.addOrGetModule(config, ch.sbb.matsim.config.SwissRailRaptorConfigGroup.class);
             srr.setTransferPenaltyBaseCost(Double.parseDouble(System.getProperty("pt.transfer.penalty", "0.0")));
+            // 2026-11-22 -Dpt.capacity.routing=true (default false = all earlier runs): capacity-constrained routing of the SwissRailRaptor.
+            // The OccupancyTracker records the passengers of every departure in the executed iteration; the router then skips a departure
+            // that was full at the boarding stop and takes the next one with room (OccupancyData.getNextAvailableDeparture).
+            if (Boolean.getBoolean("pt.capacity.routing")) {
+                srr.setUseCapacityConstraints(true);
+                System.out.println("[RunBaltimoreToll] pt capacity-constrained routing ON");
+            }
             // 2026-11-16 -Dpt.car.access=true: intermodal access and egress of the SwissRailRaptor (SBB). Walk to every stop as before
             // (initial radius = pt.search.radius, extended by pt.extension.radius until a stop is found, as the non-intermodal router does); car only for persons with ptCarAccess = true
             // (household car and licence, set below) and only to stops with parkAndRide = true, routed to their accessLinkId_car link
@@ -262,7 +269,7 @@ public class RunBaltimoreToll {
         addMode(config, "bike", ascBike, -2.345, 0.0,  0.0);
 
         // 2026-11-16 -Dscoring=milesday: the travel terms of the DAYMAP commute tour-mode model (estimates of the current models,
-        // estimation package 3_abit/mode_choice/mc_common.py), replacing the port of the earlier model above:
+        // estimation package DAYMAP/mode_choice/mc_common.py), replacing the port of the earlier model above:
         //   generalised cost GC = minutes + 60 x cost / VOT, VOT = 0.5 x household income / 2,080 h (the usdot money utility of this
         //   runner), with every minute weighted alike: car, car passenger, transit door to door (walk access and egress, waits,
         //   in-vehicle, transfers; no transfer penalty) and drive access -> marginalUtilityOfTraveling 0 for every mode (net
@@ -276,10 +283,14 @@ public class RunBaltimoreToll {
             addMode(config, "car",  0.0, 0.0, 0.0, -0.0001112);
             addMode(config, "ride", 0.0, 0.0, 0.0, 0.0);
             addMode(config, "pt",   0.0, 0.0, 0.0, 0.0);
-            addMode(config, "walk", 0.0, 0.0, 0.0, 0.0);
+            // 2026-11-23 -Dpt.walk (utils/h on walking; default 0 = all earlier runs): weight of walk minutes (transit access, egress and
+            // transfer walks, which the SwissRailRaptor costs with the walk mode's parameters) on top of performing; -0.78 = 2 x an
+            // in-vehicle minute (literature 1.5-2.5, Wardman 2004; Abrantes & Wardman 2011). Modes are fixed, so walk trips are unaffected.
+            addMode(config, "walk", 0.0, Double.parseDouble(System.getProperty("pt.walk", "0.0")), 0.0, 0.0);
             addMode(config, "bike", 0.0, 0.0, 0.0, 0.0);
             if (trucks) { addMode(config, "truck", 0.0, 0.0, 0.0, -0.0001112); addMode(config, "truckhz", 0.0, 0.0, 0.0, -0.0001112); }
-            config.scoring().setMarginalUtlOfWaitingPt_utils_hr(0.0);
+            // 2026-11-23 -Dpt.waiting is honoured here too (default 0 = all earlier milesday runs): -0.78 = waiting at 2 x an in-vehicle minute
+            config.scoring().setMarginalUtlOfWaitingPt_utils_hr(Double.parseDouble(System.getProperty("pt.waiting", "0.0")));
             // 2026-11-16 -Dpt.lineswitch (utils per transfer, default 0 = no transfer penalty). The SwissRailRaptor of MATSim 2024.0 takes
             // -utilityOfLineSwitch as the transfer cost when transferPenaltyCostPerTravelTimeHour = 0 (RaptorUtils), and costs travel time here
             // at performing = 0.78 utils/h, so -0.13 = 10 in-vehicle minutes (Open Berlin about 9 min; literature 5-20 min).
@@ -290,7 +301,7 @@ public class RunBaltimoreToll {
             // 2026-11-16 -Dpt.beeline: longest walk between two stops for a transfer (m; MATSim default 100, Open Berlin and the other VSP scenarios 300)
             if (System.getProperty("pt.beeline") != null)
                 config.transitRouter().setMaxBeelineWalkConnectionDistance(Double.parseDouble(System.getProperty("pt.beeline")));
-            System.out.println("[RunBaltimoreToll] scoring = milesday: every travel minute at -performing, car 0.1112 $/km, line switch " + config.scoring().getUtilityOfLineSwitch() + ", beeline " + config.transitRouter().getMaxBeelineWalkConnectionDistance() + " m, constants 0");
+            System.out.println("[RunBaltimoreToll] scoring = milesday: every travel minute at -performing, car 0.1112 $/km, line switch " + config.scoring().getUtilityOfLineSwitch() + ", waiting pt " + config.scoring().getMarginalUtlOfWaitingPt_utils_hr() + "/h, walk " + System.getProperty("pt.walk", "0.0") + "/h" + ", beeline " + config.transitRouter().getMaxBeelineWalkConnectionDistance() + " m, constants 0");
         }
 
         // --- replanning: inner-loop mode choice ON (residents may switch) ---
@@ -521,6 +532,19 @@ public class RunBaltimoreToll {
                 if (Boolean.getBoolean("pt.submodes")) {
                     addRoutingModuleBinding("bus").toProvider(BusOnlyRouting.RoutingProvider.class);
                     addRoutingModuleBinding("train").toProvider(TrainRouting.RoutingProvider.class);
+                    // 2026-11-22 -Dpt.capacity.routing with sub-modes: an OccupancyTracker for each sub-schedule router (bus routes; rail routes)
+                    if (Boolean.getBoolean("pt.capacity.routing")) {
+                        for (Set<String> m : List.of(Set.of("bus"), RailOnlyCarAccessRouting.RAIL)) {
+                            final ch.sbb.matsim.routing.pt.raptor.OccupancyData od = BusOnlyRouting.occupancy(m);
+                            addEventHandlerBinding().toProvider(new jakarta.inject.Provider<org.matsim.core.events.handler.EventHandler>() {
+                                @jakarta.inject.Inject Scenario sc;
+                                @jakarta.inject.Inject ch.sbb.matsim.routing.pt.raptor.RaptorInVehicleCostCalculator ivc;
+                                @jakarta.inject.Inject org.matsim.core.api.experimental.events.EventsManager ev;
+                                @jakarta.inject.Inject org.matsim.core.scoring.functions.ScoringParametersForPerson sp;
+                                @Override public org.matsim.core.events.handler.EventHandler get() { return new ch.sbb.matsim.routing.pt.raptor.OccupancyTracker(od, sc, ivc, ev, sp); }
+                            });
+                        }
+                    }
                 }
                 if (usdot) {
                     bind(org.matsim.core.scoring.functions.ScoringParametersForPerson.class)
@@ -631,6 +655,10 @@ public class RunBaltimoreToll {
         @Override
         public org.matsim.core.scoring.functions.ScoringParameters getScoringParameters(
                 org.matsim.api.core.v01.population.Person person) {
+            // 2026-11-22: agents outside the population (transit drivers; asked by the OccupancyTracker of -Dpt.capacity.routing) get the
+            // global parameters; persons of the population are unchanged
+            if (person == null) return cache.computeIfAbsent(Long.MIN_VALUE, id -> new org.matsim.core.scoring.functions.ScoringParameters.Builder(
+                    config.scoring(), config.scoring().getScoringParameters(null), config.scenario()).build());
             return cache.computeIfAbsent(personKey(person), id -> {
                 double inc = medianIncome;
                 Object a = person.getAttributes().getAttribute("hhIncome");

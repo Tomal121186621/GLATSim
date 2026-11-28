@@ -1,48 +1,69 @@
 # Known limitations
 
-**No feedback from the assignment.**
-: The land-use and activity models read fixed skims. Assigned morning-peak car times are a median 0.78 of the skim
-  times on which locations were chosen.
+What the model does not do, and where its data fall short. Limitations that are measured against observed data in the
+final runs are reported with those results on the [validation pages](validation/index.md).
 
-**Weak response to time and cost in mode choice.**
-: All time and cost coefficients are negative and significant but small. A 20 % higher car operating cost lowers
-  car-driver kilometres by about 0.2 % (elasticity about −0.01), below the published range; the transit-time
-  elasticity is about −0.2. The models reproduce current mode shares through their constants and socio-economic
-  terms and respond weakly to price and time.
+## Scope of the simulated traffic
+
+**No trucks and no through traffic.**
+: The assignment carries the trips of the synthetic persons of the model area. Trucks, commercial vehicles, visitors
+  and traffic that starts and ends outside the model area are not modelled. Simulated volumes are therefore expected
+  to fall below the counts, most outside the peaks and on roads with much freight.
+
+**No feedback from the assignment.**
+: The land-use and activity models read fixed skims. Congested travel times of the assignment are not fed back to
+  location, destination or mode choice in the validation runs.
+
+## Data
+
+**College students in dormitories.**
+: The college location model is estimated on the travel survey, which samples households. Students who live in
+  dormitories are not in the sample, so the model describes college students who live in households.
+
+**School inventory of 2023–25.**
+: The school inventory (public schools 2024–25, private schools 2023–24, colleges 2023) is used for every simulated
+  year from 2016. Schools opened or closed between 2016 and the inventory years are not represented in the earlier
+  years.
+
+**Transit ridership after 2020.**
+: Mode and transit behaviour are estimated on the 2017/18 travel survey. Transit ridership fell after 2020 and had
+  not returned to its earlier level by 2024. The model reproduces the travel behaviour of the survey years on the
+  2024 population and service, so simulated boardings are expected to exceed the 2024 ridership counts. Only the
+  work-at-home shares of 2024 are imposed.
+
+**Work-at-home is an input.**
+: The work-at-home shares by county of the simulated year are taken from the ACS. They are not predicted, and they
+  are not a validation measure.
+
+**Cars above three.**
+: The land-use model keeps cars as 0, 1, 2 and 3 or more. The number of cars of a household with 3 or more is drawn
+  from the ACS distribution by persons aged 16+, not chosen.
+
+## Models
+
+**Workplace choice set.**
+: The workplace model is estimated with all zones with jobs in the choice set. In the simulation a job seeker
+  chooses among the zones that have a vacant job, so zones with few vacancies are chosen less often than the
+  estimated model implies.
+
+**School seats.**
+: The school models are estimated without a capacity limit. In the simulation a full K–12 school leaves the choice
+  set, so some students attend a school farther away than the model alone would choose.
 
 **Activity frequencies do not respond to travel conditions.**
 : Frequencies, start times and durations come from survey distributions. They depend on the day's work or school
-  episode, not on travel time, cost or the calendar year.
+  episode, not on travel time or cost.
 
-**Activity levels of 2024.**
-: The model keeps the workplace attendance of 2017/18. More residents have a work activity than in the 2021–2024 time
-  use survey, and discretionary activities do not follow the fall after 2019.
+**Race in residential and school location.**
+: The own-race share describes where households and students of each group go. It does not separate preference from
+  discrimination, steering or history, and it carries the patterns of 2014–2018 forward.
 
-**Moves after 2020.**
-: The calibrated move rate stays at its 2017–2020 level, while the observed rate fell after 2020.
-
-**Tight housing in some counties.**
-: When a county has no vacant dwelling left, in-migrants that the population control would add are not placed. In a
-  2016–2024 run with one seed, the 2024 population is 1.6 to 4.0 % below the Census estimate in Carroll, Caroline,
-  Wicomico, Queen Anne's, Calvert, Cecil and Frederick counties.
-
-**Racial composition drifts.**
-: With the own-race share in the residential location model, the composition drifts toward stronger local majorities
-  from 2016 to 2024 (for example, the white share in Baltimore County rises from 60.3 to 62.7 %, against 53.0 % in the
-  ACS 2020–2024). Holding the shares at their 2016 values changes this by only about 0.7 points, so the drift comes
-  from the own-race term itself. The term describes where households of each group move; it does not separate
-  preference from discrimination, steering or history.
-
-**Residential location by PUMA.**
-: Fairfax County (Virginia) remains over-predicted by about 2 percentage points of hold-out movers.
-
-**Residents only on the roads.**
-: Trucks, commercial vehicles, visitors and through traffic are not modelled. Volumes fall short of counts outside
-  the peaks and on roads with much freight.
+**Tenure.**
+: Owning and renting are not distinguished in the residential location model.
 
 **Correlated distance terms in the stop models.**
-: The stop models combine highly correlated distance terms (variance inflation factors up to 32), each kept because
-  it lowers the BIC; their individual coefficients are less precise than the fit suggests.
+: The stop models combine the detour beyond 20 km with the mode-choice logsum, which both grow with the detour
+  (variance inflation factors of 12 to 29); the two coefficients should be read together.
 
 **Repeated use of the hold-out half.**
 : The hold-out half was consulted more than once in the specification search of several models, so its fit is not a

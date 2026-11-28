@@ -24,13 +24,14 @@ import java.util.zip.GZIPInputStream;
 
 /**
  * Baltimore 2026 (2026-11-18, resloc.twolevel = true; default false = the models of record unchanged): the two-level residential
- * location model estimated on ACS PUMS 2014-2018 movers (side_experiments/respec_2026-11/step_by_step/residential/r17_final.py with
+ * location model estimated on ACS PUMS 2014-2018 movers (scenarios/validation_2026/experiments/respec_2026-11/step_by_step/residential/r17_final.py with
  * the functions of r14_puma_two_level.py; coefficients r17_coef.csv -> input/resloc_*_coef_1118.csv by r18_export_silo.py).
  *
- * Level 2, dwelling d within the PUMA (18 terms), ln income x = ln(max(income, 5000) / 50000) (2016 $):
+ * Level 2, dwelling d within the PUMA (18 terms), ln income x = ln(max(income, floor) / 68500) (2016 $; floor = resloc.income.floor,
+ *   default 5000, see incomeFloor):
  *   V_d = (b + b' x) over30 + (b + b' x) ln max(cost, 100) + (b + b' x) max(0, need - bedrooms) + (b + b' x) max(0, bedrooms - need)
  *         + (b + b' x) built in the last 5 years + sum_type (b + b' x) [SFA, MF234, MF5plus, MH; SFD reference]
- *   over30 = max(min(12 cost / income, 3) - 0.3, 0), need = min(household size, 5).
+ *   over30 = max(min(12 cost / max(income, floor), 3) - 0.3, 0), need = min(household size, 5).
  * Level 1, PUMA p (97 PUMAs of 2010), inclusive value coefficient 1:
  *   U_p = IV_p + b_lnM ln M_p + b_d2 clip(Tx - 20, 0, 40) + b_d3 max(Tx - 60, 0) + b_same same + b_adj adjacent + b_ss same state
  *         + b_com sum_workers ln(1 + t) + b_cc crime_p x children + b_dens lnddens_p + b_race own-race share of the PUMA's households
@@ -67,13 +68,22 @@ import java.util.zip.GZIPInputStream;
 public class ReslocTwoLevel {
 
     private static final Logger logger = LogManager.getLogger(ReslocTwoLevel.class);
+    /** income reference of ln income (2016 $): median income of the 15,163 estimation movers (ACS PUMS 2014-18), 2026-11-23; was 50000.
+     *  The coefficient files (resloc_dwelling_coef.csv, resloc_puma_coef.csv) must be estimated with the same reference. */
+    public static final double INC_REF = 68500.;
+    /** 2026-11-28b: income floor of the model (2016 $), ONE value for every use: income = max(income, floor) in the cost burden and
+     *  ln income of the dwelling level (and so in the inclusive values, the move-or-not utility and the better-dwelling rule), in the
+     *  PUMA term lnddens_x_lninc and in the income grid of the inclusive-value cache. Property resloc.income.floor of the run
+     *  (read in the constructor; default 5000 = the engine before this patch); the verification main() takes -Dresloc.income.floor.
+     *  The coefficient files must be estimated with the same floor (resloc_*_coef_1128.csv: 10000; resloc_*_coef.csv: 5000). */
+    public static double incomeFloor = Double.parseDouble(System.getProperty("resloc.income.floor", "5000"));
     public static final String[] DW_VARS = {"over30", "over30_x_lninc", "lncost", "lncost_x_lninc", "bed_short", "bed_short_x_lninc",
             "bed_extra", "bed_extra_x_lninc", "new5", "new5_x_lninc", "SFA", "SFA_x_lninc", "MF234", "MF234_x_lninc", "MF5plus",
             "MF5plus_x_lninc", "MH", "MH_x_lninc"};
     public static final String[] PUMA_VARS = {"lnM", "d2", "d3", "same", "adjacent", "same_state", "commute_log", "crime_x_child", "lnddens", "own_race"};
     private static final String[] TYPES = {"SFA", "MF234", "MF5plus", "MH"};
     /** 2026-11-19g (r22_final.py): optional PUMA terms (0 when absent from the coefficient file): ln density x single-person household,
-     *  x oldest member under 35, x ln(max(income, 5000) / 50000); core-city share = share of the PUMA's dwellings (Wn) in zones of
+     *  x oldest member under 35, x ln(max(income, floor) / 68500); core-city share = share of the PUMA's dwellings (Wn) in zones of
      *  DC 11001 or Baltimore City 24510 */
     public static final String[] PUMA_EXTRA = {"lnddens_x_single", "lnddens_x_young35", "core_share", "lnddens_x_lninc"};   // names of resloc_puma_coef_1119g.csv
     public static final int[] CORE_COUNTIES = {11001, 24510};
@@ -109,7 +119,7 @@ public class ReslocTwoLevel {
 
     /** V_d of the dwelling level (r17_final.dw_final) */
     public static double dwellingUtility(double[] b, double income, int size, double cost, int bedrooms, String type, boolean new5) {
-        final double inc = Math.max(income, 5000.), x = Math.log(inc / 50000.), need = Math.min(size, 5.);
+        final double inc = Math.max(income, incomeFloor), x = Math.log(inc / INC_REF), need = Math.min(size, 5.);
         final double o = Math.max(Math.min(12. * cost / inc, 3.) - .3, 0.), lc = Math.log(Math.max(cost, 100.));
         final double bs = Math.max(0., need - bedrooms), be = Math.max(0., bedrooms - need), n5 = new5 ? 1. : 0.;
         double v = (b[0] + b[1] * x) * o + (b[2] + b[3] * x) * lc + (b[4] + b[5] * x) * bs + (b[6] + b[7] * x) * be + (b[8] + b[9] * x) * n5;
@@ -330,7 +340,7 @@ public class ReslocTwoLevel {
         /** the terms of u(d) that do not depend on the origin (better-dwelling rule): ln M, commute, crime x children, density, race */
         /** 2026-11-19g: the optional terms of PUMA_EXTRA */
         public double extra(double[] e, HhVars h, int p) {
-            final double x = Math.log(Math.max(h.income, 5000.) / 50000.);
+            final double x = Math.log(Math.max(h.income, incomeFloor) / INC_REF);
             return lnddP[p] * (e[0] * (h.single ? 1 : 0) + e[1] * (h.young ? 1 : 0) + e[3] * x) + e[2] * coreP[p];
         }
 
@@ -406,6 +416,9 @@ public class ReslocTwoLevel {
 
     public ReslocTwoLevel(DataContainer dataContainer, HousingStrategy housingStrategy) {
         this.dc = dataContainer; this.housing = housingStrategy;
+        incomeFloor = Double.parseDouble(ReslocProperties.get("resloc.income.floor", "5000"));   // 2026-11-28b
+        if (!(incomeFloor > 0)) throw new RuntimeException("resloc.income.floor must be positive: " + incomeFloor);
+        logger.info("Two-level residential location: income floor " + incomeFloor + " (resloc.income.floor; cost burden, ln income, inclusive values)");
         bDw = readCoef(ReslocProperties.path("resloc.twolevel.dwelling.coefficients", "input/resloc_dwelling_coef_1118.csv"), DW_VARS);
         bPu = readCoef(ReslocProperties.path("resloc.twolevel.puma.coefficients", "input/resloc_puma_coef_1118.csv"), PUMA_VARS);
         bEx = readCoefOptional(ReslocProperties.path("resloc.twolevel.puma.coefficients", "input/resloc_puma_coef_1118.csv"), PUMA_EXTRA);
@@ -715,7 +728,7 @@ public class ReslocTwoLevel {
 
     /** inclusive values by PUMA (NaN without a sample), cached by income on a 0.5 % log grid and bedrooms needed */
     private double[] iv(HhVars h) {
-        final long ki = Math.round(Math.log(Math.max(h.income, 5000.)) * 200.); final int need = Math.min(h.size, 5);
+        final long ki = Math.round(Math.log(Math.max(h.income, incomeFloor)) * 200.); final int need = Math.min(h.size, 5);
         return ivCache.computeIfAbsent(ki * 8 + need, k -> {
             final double inc = Math.exp(ki / 200.); final int np = geo.pumaIds.length; final double[] out = new double[np];
             for (int p = 0; p < np; p++) out[p] = inclusiveValue(bDw, inc, need, ivCost[p], ivBed[p], ivType[p], ivNew[p]);

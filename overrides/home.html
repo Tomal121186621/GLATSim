@@ -30,7 +30,7 @@
   <!-- numbers -->
   <section class="mh-stats">
     <div class="mh-wrap mh-stats__grid">
-      <div><b data-count="12.5" data-dec="1" data-suffix=" M">12.5 M</b><span>synthetic persons</span></div>
+      <div><b data-count="12.6" data-dec="1" data-suffix=" M">12.6 M</b><span>synthetic persons</span></div>
       <div><b data-count="1588">1,588</b><span>zones in six states</span></div>
       <div><b data-count="27">27</b><span>estimated choice models</span></div>
       <div><b data-count="3946">3,946</b><span>activity distributions</span></div>
@@ -122,7 +122,7 @@
               <dt>Network</dt><dd>OpenStreetMap roads 2024; GTFS transit</dd>
               <dt>Produces</dt><dd>Routes, link volumes by hour, travel times, boardings</dd>
             </dl>
-            <p class="mh-links"><a href="{{ 'model-design/assignment/' | url }}">Model design</a><a href="{{ 'calibration-validation/validation/traffic/' | url }}">Validation</a><a href="{{ 'calibration-validation/validation/map/' | url }}">Map</a></p>
+            <p class="mh-links"><a href="{{ 'model-design/assignment/' | url }}">Model design</a><a href="{{ 'calibration-validation/validation/traffic/' | url }}">Validation</a></p>
           </div>
           <aside class="mh-score"><h4>Tested on</h4><p>2024 traffic counts at 2,308 mainline stations, continuous counters and screenlines</p></aside>
         </article>
@@ -154,8 +154,7 @@
         <h2>Tested on data it never saw</h2>
         <p class="mh-sub">The travel survey is split into an estimation half and a hold-out half; land use is calibrated on
           2017–20 and tested on 2021–24; traffic is compared with 2024 counts that enter no step of the model.</p>
-        <p class="mh-cta"><a class="mh-btn mh-btn--primary" href="{{ 'calibration-validation/validation/' | url }}">Validation results</a>
-          <a class="mh-btn" href="{{ 'calibration-validation/validation/map/' | url }}">{% include ".icons/material/map-marker-radius.svg" %} Interactive count map</a></p>
+        <p class="mh-cta"><a class="mh-btn mh-btn--primary" href="{{ 'calibration-validation/validation/' | url }}">How each stage is tested</a></p>
       </div>
       <div>
       <dl class="mh-tested">

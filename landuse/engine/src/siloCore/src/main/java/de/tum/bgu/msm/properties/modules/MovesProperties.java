@@ -15,6 +15,7 @@ public final class MovesProperties {
     public final String migrationFile;
     public final String populationControlTotalByRegionFile;
     public final String outmigrationAgeWeightsFile;
+    public final String populationControlAgeFile;   // Baltimore 2026-11-26i: Year,Region,age_from,age_to,Population (InOutMigrationImpl); empty = off
     public final boolean populationControlEndOfYearOnly;
     public final String populationControlInmigrationRateFile;
     public final boolean populationControlUntilNoVacancy;
@@ -44,6 +45,7 @@ public final class MovesProperties {
         // Baltimore 2026-11-16: leaving households of the regional control drawn by the out-migration propensity of the householder's
         // age (CSV age_from,age_to,weight); empty = uniform draw (the behaviour before)
         outmigrationAgeWeightsFile = PropertiesUtil.getStringProperty(bundle, "outmigration.age.weights.file", "");
+        populationControlAgeFile = PropertiesUtil.getStringProperty(bundle, "population.control.age.by.region.file", "");
         // Baltimore 2026-11-17: regional control only in the end-of-year pass (after births, deaths and moves); false = the start-of-year
         // proposal (gap to next year's target before the natural change of the year) plus the end-of-year pass (the behaviour before)
         populationControlEndOfYearOnly = PropertiesUtil.getBooleanProperty(bundle, "population.control.end.of.year.only", false);

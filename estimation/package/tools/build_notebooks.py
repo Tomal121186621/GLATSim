@@ -770,7 +770,7 @@ if results is not None:
 
 
 def abit_notebook(folder, R):
-    d = f"{ROOT}/ABIT/{folder}"
+    d = f"{ROOT}/DAYMAP/{folder}"
     mod = next(f for f in sorted(os.listdir(f"{d}/model")) if f.startswith("estimate_") and f.endswith(".py") and "_pre" not in f)[:-3]   # not backups
     src = open(f"{d}/model/{mod}.py").read()
     m = re.search(r'^NAME = "(\w+)"', src, re.M) or re.search(r'model_name = "(\w+)"', src)
@@ -938,7 +938,7 @@ print(f"hold-out records: {n_hold:,}")
                  "The hold-out half was also used in the specification search.")]
     elif folder in ABIT_HOLD:
         for dst, src in ABIT_HOLD[folder].items():
-            shutil.copy2(os.path.join(HOLD_SRC, src), os.path.join(ROOT, "ABIT", folder, "output", dst))
+            shutil.copy2(os.path.join(HOLD_SRC, src), os.path.join(ROOT, "DAYMAP", folder, "output", dst))
         C += [md("### Hold-out check by area\n\nObserved and model shares of the hold-out records by area. The model share is the sum of the predicted "
                  "probabilities over all 1,588 zones (computed with this model's utilities; the hold-out log-likelihood recomputed from them equals section 10). "
                  "Map and tables: `output/holdout_map.png`, `output/holdout_puma.csv`, `output/holdout_county.csv`, `output/holdout_stats.json`."),
@@ -1176,7 +1176,7 @@ def main():
         d = f"{ROOT}/SILO/{folder}"
         write(silo_notebook(folder, cfg, json.load(open(f"{d}/RUN.json"))), f"{d}/{folder}_estimation.ipynb"); n += 1
     for folder in sorted(os.listdir(f"{ROOT}/ABIT")):
-        d = f"{ROOT}/ABIT/{folder}"
+        d = f"{ROOT}/DAYMAP/{folder}"
         if (only and folder not in only) or not os.path.exists(f"{d}/RUN.json"):
             continue
         R = json.load(open(f"{d}/RUN.json"))

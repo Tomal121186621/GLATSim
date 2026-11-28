@@ -81,7 +81,13 @@ public class MovesModelMd extends MovesModelImpl {
             return;
         }
         for (Person person : hh.getPersons().values()) {
-            if (person.getOccupation() != Occupation.STUDENT || !(person instanceof PersonWithSchool)) {
+            // 2026-11-22a: with education.working.students a seat holder of any occupation is re-assigned like a student
+            if (!(person instanceof PersonWithSchool) || !(person.getOccupation() == Occupation.STUDENT
+                    || (de.tum.bgu.msm.data.school.SchoolDataMd.WORKING_STUDENTS && de.tum.bgu.msm.data.school.SchoolDataMd.isEnrolled(person)))) {
+                continue;
+            }
+            // 2026-11-22a (school.seat.release.yearstart): seat freed at the start of the year; the education event assigns it from the new home
+            if (de.tum.bgu.msm.data.school.SchoolDataMd.pendingYearStart.contains(person.getId())) {
                 continue;
             }
             PersonWithSchool pp = (PersonWithSchool) person;

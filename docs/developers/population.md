@@ -1,7 +1,7 @@
 # Population code
 
-`population/cvae` is a small PyTorch package with numbered steps; `population/post` adapts its output to the land-use
-model.
+`population/cvae` is a small PyTorch package with numbered steps; `population/base_year` adapts its output to the
+land-use model.
 
 ## Library: `population/cvae/vaelib`
 
@@ -34,14 +34,15 @@ model.
 
 Training options: `--epochs --latent --hidden --enc-depth --dec-depth --free-bits --beta --w-marginal --tag --smoke`.
 
-## Post-processing: `population/post`
+## Base year: `population/base_year`
 
 | Script | Does |
 |---|---|
-| `rebalance_population.py` | redraw households per PUMA to ACS household and age controls; place them in zones |
+| `fit_controls.py` | redraw households per PUMA to ACS household and age controls; place them in zones |
 | `zone_weights_2016.py`, `zone_weights_2020.py` | occupied housing units per zone from Census blocks |
-| `employment_2016_lodes.py` | jobs by zone and type from LODES |
+| `jobs_2016.py` | jobs by zone and type from LODES |
 | `market_vacancy_2016.py`, `zone_vacancy_2016.py` | vacant dwellings on the market |
-| `workplace_balanced.py` | gravity workplaces for residents outside the workplace-model area |
-| `export_silo_base.py` | final 2016 base files |
-| `validate_stage1*.py`, `figures_stage1.py` | validation tables and figures |
+| `external_workplaces.py` | gravity workplaces for residents outside the workplace-model area |
+| `export_base_year.py` | final 2016 base files |
+
+Validation: `population/validation/validate_population.py`, `validate_by_puma.py`, `figures.py`.

@@ -8,13 +8,14 @@ The code is here; inputs, runs and outputs stay in the workspace (`WORKSPACE/2_s
 source the script, then run the out-of-sample seeds:
 
     source landuse/run/adopted_settings.sh
-    OOS_SPEC=respec OOS_SET="$ADOPTED_SET" python landuse/run/run_seeds.py 5 2
+    OOS_SPEC=respec OOS_SET="$ADOPTED_SET" python landuse/run/run_seeds.py 3 1
 
 - Residential location: two levels, PUMA then dwelling (`residential_puma_coefficients.csv`, `residential_dwelling_coefficients.csv`,
   `residential_zone_core_city.csv`; geography `residential_puma_zones.csv`, `residential_migration_puma_zones.csv`,
   `residential_twolevel_zone_attributes.csv`, `residential_puma_adjacency.csv`, `residential_puma_turnover.csv`); market size =
   dwelling stock x fixed turnover rate; PUMA weight scaled by min(1, vacancy rate / 2016 rate); own-race share of the PUMA recomputed
-  every year; exact vacancy counts; population control until no vacancy is left. Estimated with ACS PUMS only
+  every year; exact vacancy counts; population control until no vacancy is left; income floor 10,000 (`resloc.income.floor`,
+  the same in estimation; cost burden above 30 % of income). Estimated with ACS PUMS only
   (`estimation/development/residential_location/r14`-`r22`).
 - Moving decision: shift recalibrated to the ACS 2017-2020 share of persons who moved (`calibration/calibrate_moveshift.py`, log
   `calibration/calibration_log_moveshift.csv`); the other levers keep their values; final parameters
@@ -26,11 +27,20 @@ source the script, then run the out-of-sample seeds:
   The seats of band changers and school leavers are freed at the start of the year (`school.seat.release.yearstart`),
   working students keep their seat (`education.working.students`), and the exit table is extended to age 63, with forced exit after
   64 (`education_transitions.csv`, an assumption).
-- Car ownership: `car_ownership_estimated_coefficients.csv` (persons-16+ dummies), Baltimore City term estimated
-  (`car_ownership_county_constants.csv`); estimation in `estimation/package/SILO/04_car_ownership`, engine files by
-  `coefficients/export_car_ownership.py`.
+- Car ownership: household and location terms from the ACS PUMS, constants and licence terms (licensed persons 16+ of the
+  household) from the travel survey (`estimation/package/SILO/04_car_ownership_rts`); constants shifted to the ACS car shares of
+  the 2016 base, one shift for Maryland, the District of Columbia and the other states
+  (`car_ownership_licence_coefficients.csv`, `car_ownership_licence_region_constants.csv`); every zone takes the attributes of
+  its PUMA (`car_ownership_puma_attributes.csv`). A household chooses its cars again when its size, workers or licence holders change.
+- Workplace and school choice use the income groups of the survey classes (`choice.income.group.bounds`, 2016 $).
 - Driver's licences: Maryland targets by age and area (`drivers_license_targets_md.csv`). New licences in each area and age cell go to
-  employed persons first (`drivers.license.allocation = employed_first`, rule-based).
+  employed persons first (`drivers.license.allocation = employed_first`, rule-based); in-migrants keep the licence of the
+  household they are copied from (`drivers.license.inmigrants = keep`).
+- Demography and housing: leaving home from 18, own household by age band, employment and licence (`leave_parents_alone.csv`);
+  United States life table 2017 (`death_rates_us2017.csv`); observed yearly change of the real housing cost by dwelling type
+  (`housing_cost_index_observed.csv`); building permits by county incl. the regions outside Maryland
+  (`construction_county_permits.csv`); age structure of the county control (`population_age_control.csv`); college capacity not a
+  hard limit (`school.college.capacity.hard = false`).
 - Other settings: structural vacancy 2016
   (`inputs/build_structural_vacancy.py`), population control at the end of the year, pricing after the control, gross in-migration
   rates 2014-18 (`inmigration_rate_2014_18.csv`), population and job controls and base-year microdata built by

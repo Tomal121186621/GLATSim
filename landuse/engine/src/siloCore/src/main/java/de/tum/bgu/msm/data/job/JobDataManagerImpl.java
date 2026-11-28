@@ -622,7 +622,10 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
         s.hhs = hh == null ? 1 : Math.min(8, hh.getHhSize());
         s.w2 = workers >= 2 ? 1 : 0;
         s.carSeg = cars <= 0 ? 0 : (cars < workers ? 1 : 2);
-        s.incGroup = householdIncome < 40000 ? 1 : (householdIncome < 75000 ? 2 : (householdIncome < 125000 ? 3 : 4));
+        // 2026-11-28a: bounds from choice.income.group.bounds (default 40000,75000,125000 = as before; the estimation groups whole survey
+        // income classes, which gives 33856,72550,145099 in 2016 $)
+        final int[] ib = Properties.get().jobData.choiceIncomeGroupBounds;
+        s.incGroup = householdIncome < ib[0] ? 1 : (householdIncome < ib[1] ? 2 : (householdIncome < ib[2] ? 3 : 4));
         return s;
     }
 
@@ -757,7 +760,7 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
     // 2026-10-28 (rts3, jobchoice/job_choice_rts3_spec.md): bases hiearn (share of the zone's jobs earning > $3,333 a month, fixed,
     // zone attribute file) and off_sh, ret_sh, ind_sh (office / retail / industrial share of all the zone's jobs, recomputed every year
     // from the job list); person variables lic (driving licence), hhs (household size, capped at 8), rurh (rural home zone, attribute file)
-    // 2026-11-09 (job.choice.model = respec, side_experiments/respec_2026-11/step_by_step/workplace w04 final): base accw = non-work
+    // 2026-11-09 (job.choice.model = respec, scenarios/validation_2026/experiments/respec_2026-11/step_by_step/workplace w04 final): base accw = non-work
     // logsum accessibility of the workplace zone for the seeker's segment (car segment against workers x income group, the indexing
     // of the estimation data w01_data.py), read from job.choice.accessibility.file; the centred person interactions of the estimation
     // (t x (x - mean)) are folded into b_t in the coefficient file
@@ -1043,7 +1046,7 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
         logger.info("Workplace choice (rts): regions " + Arrays.toString(jcRegionNames) + ", mode-choice logsums of 12 segments read from " + dir + " (" + jcLsN + " zones)");
     }
     /**
-     * Baltimore 2026 (estimated workplace choice, 2_silo/jobchoice/ESTIMATION_REPORT.md): weight of one sampled vacant job =
+     * Baltimore 2026 (estimated workplace choice, SILO/jobchoice/ESTIMATION_REPORT.md): weight of one sampled vacant job =
      * exp(V), V = g_type + b_time t + b_lntime ln(1+t) + b_time_low t low + b_time_high t high + (b_state + b_state_high high)
      * crossState + b_county crossCounty + b_to_dc toDC, t = car peak time (min). The candidates are a uniform sample of the
      * vacancies of the year, so a zone's number of vacancies of each type is the size term (coefficient 1, estimated 0.997).

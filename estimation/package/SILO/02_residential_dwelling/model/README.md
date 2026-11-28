@@ -12,19 +12,20 @@ depends on the dwelling and its price.
     V_d = (b1 + b2 lninc) over30_d + (b3 + b4 lninc) ln(cost_d) + (b5 + b6 lninc) short_d + (b7 + b8 lninc) excess_d
           + (b9 + b10 lninc) new5_d + sum_t (a_t + c_t lninc) type_{t,d}
 
-- lninc = ln(max(income, 5000) / 50000), income in 2016 $.
+- lninc = ln(max(income, 10,000) / 68500), income in 2016 $. Incomes below $10,000 (6.3 % of the estimation movers; 3.2 % are below $5,000) are raised to $10,000, in ln income and in the cost share; the floor was $5,000 until 2026-11-28 (one parameter, `two_level.INC_FLOOR` in `../input/code`, engine property `resloc.income.floor`). The fit prefers the higher floor: LL -47,478.6 -> -47,407.3, hold-out -11,900.3 -> -11,870.1 with the same 18 terms. 68,500 = median income of the 15,163 estimation movers (was 50,000 until 2026-11-23; same fit, main terms now for a median-income mover).
 - Affordability, over30 = max(0, 12 x cost / income - 0.30), with the share 12 x cost / income capped at 3: the housing cost
   burden above the 30 % threshold. The 30 % line is the standard housing-cost-burden threshold (HUD, Census Bureau), fixed,
   not estimated.
 - Quality, ln cost = ln(max(monthly cost, 100)): the price signal of dwelling quality; it stands for dwelling characteristics
   reflected in price but not observed in the data (no direct quality measure).
 - Monthly cost = gross rent (GRNTP) for renters, selected monthly owner costs (SMOCP) for owners, x ADJHSG, in 2016 $ (the
-  definition of monthlyCost of the synthetic dwellings); income = household income in 2016 $, at least 5,000.
+  definition of monthlyCost of the synthetic dwellings); income = household income in 2016 $, at least 10,000.
 - short / excess = bedrooms below / above the need, min(household size, 5). The rule is an assumption chosen by fit (table below).
 - new5 = built in the last 5 years (year built against the survey year).
 - type_t: single-family attached, multi-family 2-4, multi-family 5+, mobile home (reference single-family detached).
 
 ## The two cost terms
+The figures of this section and of the bedroom-rule table below (other than the row of the rule used) were computed with the income floor of $5,000 (before 2026-11-28) and have not been recomputed with $10,000.
 - Without the quality term the model chooses dwellings that are too cheap: predicted mean cost of the chosen dwelling $1,539
   against $1,645 observed ($1,643 with the term); the LL falls by 398 (hold-out by 150).
 - Correlation: within-choice-set correlation of the two terms +0.51; VIF ln cost 2.1, cost above 30 % 6.6 (mostly from its own
@@ -40,7 +41,7 @@ depends on the dwelling and its price.
 |---|---|---|
 | 1 for one person, else household size - 1, at most 4 | -47,946.2 | -11,990.1 |
 | two persons per bedroom | -48,306.5 | -12,075.9 |
-| one bedroom per person, at most 5 (used) | -47,478.6 | -11,900.3 |
+| one bedroom per person, at most 5 (used) | -47,478.6 (floor $10,000: -47,407.3) | -11,900.3 (floor $10,000: -11,870.1) |
 | no rule: bedrooms, x size, squared, x ln income | -47,529.3 | -11,928.2 (VIF 11.7) |
 
 The hold-out sample was also used to choose the rule.
@@ -63,9 +64,9 @@ standard errors (Biogeme default report).
 ## Verification (log-likelihood)
 | | Estimation sample | Hold-out sample |
 |---|---|---|
-| Original run | -47,478.5882 | -11,900.3181 |
-| Biogeme at the reference coefficients (4 decimals) | -47,478.5882 | -11,900.3088 |
-| Biogeme at the full-precision estimates | -47,478.5882 | -11,900.3181 |
+| Original run | -47,407.2882 | -11,870.1303 |
+| Biogeme at the reference coefficients (4 decimals) | -47,407.2882 | -11,870.1260 |
+| Biogeme at the full-precision estimates | -47,407.2882 | -11,870.1303 |
 | N / K | 15,163 / 18 | 3,820 |
 
 LL(0) = -51,572.4 (equal shares of the 30 alternatives). A Biogeme estimation (15 s, 3.3 GB) gives the reference coefficients
@@ -92,7 +93,7 @@ the 200 dwellings of the inclusive value. Largest change of a coefficient agains
 30 alternatives are enough. The dwelling-level LL values differ between the cases because the choice sets differ in size; they are
 not a comparison of fit. Full table (all 32 terms): `../output/sample_size_sensitivity_table.csv`; outputs of the run:
 `../output/sample_size_coef.csv` (level, param, coef, robust_se, case, diff_in_se) and `sample_size_fit.csv`. Script:
-`sample_size_check.py`, a copy of the project script (`side_experiments/respec_2026-11/step_by_step/residential/`); it imports the
+`sample_size_check.py`, a copy of the project script (`scenarios/validation_2026/experiments/respec_2026-11/step_by_step/residential/`); it imports the
 project's estimator and runs in that folder, not in this package. Its reference run (30 alternatives) re-estimates the PUMA level
 with its own draw of the 200 inclusive-value dwellings, so its PUMA coefficients differ slightly from the article (e.g. ln market
 size 0.846 against 0.840).

@@ -11,7 +11,7 @@ import os, re, sys
 import numpy as np, pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-A = os.path.join(ROOT, "ABIT")
+A = os.path.join(ROOT, "DAYMAP")
 sys.path.insert(0, os.path.join(A, "03_stop_recreation", "input", "code"))
 import dc_common as C
 

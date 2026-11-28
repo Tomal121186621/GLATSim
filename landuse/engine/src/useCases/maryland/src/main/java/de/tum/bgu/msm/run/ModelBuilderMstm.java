@@ -76,7 +76,10 @@ public class ModelBuilderMstm {
 
         BirthdayModel birthdayModel = new BirthdayModelImpl(dataContainer, properties, SiloUtil.provideNewRandom());
 
-        DeathModel deathModel = new DeathModelImpl(dataContainer, properties, new DefaultDeathStrategy(), SiloUtil.provideNewRandom());
+        DeathModel deathModel = new DeathModelImpl(dataContainer, properties,
+                de.tum.bgu.msm.models.resloc.ReslocProperties.path("demographics.death.table.file", null) != null   // 2026-11-26h: US life table from a file
+                        ? new de.tum.bgu.msm.models.DeathStrategyMd(de.tum.bgu.msm.models.resloc.ReslocProperties.path("demographics.death.table.file", null))
+                        : new DefaultDeathStrategy(), SiloUtil.provideNewRandom());
 
         final HousingStrategyMstm housingStrategy = new HousingStrategyMstm(
                 properties,

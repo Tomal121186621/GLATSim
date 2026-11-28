@@ -1,0 +1,27 @@
+parameter,project_name,article_group,article_label,coefficient,robust_se,p_value,article_coefficient,article_robust_se,article_p
+B_detour_1_2km,dt_1_2,Detour and impedance,"detour 1--2\,km",-0.4961019503752703,0.0778044405698699,1.814555019605375e-10,-0.4961,0.0778,<0.001
+B_detour_2_5km,dt_2_5,Detour and impedance,"detour 2--5\,km",-0.2110156857020564,0.0330044374676995,1.6207267739384354e-10,-0.211,0.033,<0.001
+B_detour_5_10km,dt_5_10,Detour and impedance,"detour 5--10\,km",-0.1439548096844738,0.0208429643953165,4.9627420083703435e-12,-0.144,0.0208,<0.001
+B_detour_10_20km,dt_10_20,Detour and impedance,"detour 10--20\,km",-0.1591211674320445,0.0143082304113929,9.920583075096927e-29,-0.1591,0.0143,<0.001
+B_detour_over_20km,dt_20_inf,Detour and impedance,"detour $>$ 20\,km",-0.0412013689982484,0.0069499276291104,3.060566072593664e-09,-0.0412,0.0069,<0.001
+B_mode_choice_logsum_detour,ls,Detour and impedance,"mode-choice logsum, detour",0.6404524058697492,0.0711781975521938,2.3013211375747418e-19,0.6405,0.0712,<0.001
+B_stop_in_zone_of_previous_location,intra_a,Anchor zones,stop in the zone of the previous location,0.3139290849949507,0.0575464468861863,4.890958476329702e-08,0.3139,0.0575,<0.001
+B_stop_in_zone_of_next_anchor,intra_b,Anchor zones,stop in the zone of the next anchor,0.2683545535126975,0.0606569222377106,9.682841824072153e-06,0.2684,0.0607,<0.001
+B_baltimore_city,bc,Area,Baltimore City,-0.8257851026312533,0.1661163098718187,6.656517892695049e-07,-0.8258,0.1661,<0.001
+B_washington_dc,dcz,Area,Washington DC,-0.3634479561477652,0.1448925279618282,0.0121280382887974,-0.3634,0.1449,0.012
+B_central_business_district,cbd,Area,high job-density zone,-0.311443765386415,0.1007267737923169,0.0019883558501762,-0.3114,0.1007,0.002
+B_virginia,va,Area,Virginia,0.1724032578013928,0.1510187524096655,0.2536196354814674,0.1724,0.151,0.254
+B_delaware_pennsylvania_west_virginia,othst,Area,"Delaware, Pennsylvania, West Virginia",0.7363699307760557,0.5003910927532204,0.1411319501836976,0.7364,0.5004,0.141
+B_ln_zone_area_km2,lnarea,Land use,"ln(zone area, km$^2$)",0.3888685266715671,0.0336334975956379,6.423982085620491e-31,0.3889,0.0336,<0.001
+B_land_use_mix,mix,Land use,land-use mix (entropy),-0.5160712036115985,0.1374800816499072,0.0001741815735926,-0.5161,0.1375,<0.001
+B_outside_counties_of_both_anchors,xcounty,Boundaries,outside the counties of both anchors,-0.736837741388011,0.0894805221492188,1.8013446102997675e-16,-0.7368,0.0895,<0.001
+B_outside_states_of_both_anchors,xstate,Boundaries,outside the states of both anchors,-0.5729573493170392,0.19121314759928,0.0027315842683144,-0.573,0.1912,0.003
+B_ln_detour_x_no_car,lndt_car0,Interactions with ln(1 + detour),ln(1 + detour) $\times$ no car,0.0298584401190654,0.1452873089914059,0.8371712918622043,0.0299,0.1453,0.837
+B_ln_detour_x_fewer_cars_than_drivers,lndt_car1,Interactions with ln(1 + detour),ln(1 + detour) $\times$ cars $<$ drivers,-0.2300367300805858,0.0676753589272765,0.0006760281452585,-0.23,0.0677,0.001
+B_ln_detour_x_household_size,lndt_hhsize,Interactions with ln(1 + detour),ln(1 + detour) $\times$ household size (persons),0.0483365662780806,0.016722631882124,0.0038464425298688,0.0483,0.0167,0.004
+B_ln_detour_x_tour_mode_not_car,lndt_nonauto,Interactions with ln(1 + detour),ln(1 + detour) $\times$ tour mode not car,-0.5321791891977774,0.0917871025225352,6.712104999511699e-09,-0.5322,0.0918,<0.001
+B_ln_retail_jobs,lnx_ret,Attraction,ln(1 + retail jobs),0.9155886041584632,0.0260048783144822,1.4904361452700694e-271,0.9156,0.026,<0.001
+LL0,,,LL(0): equal shares of the available alternatives (article Table 2),,,,-29326.1,,
+LL_beta,,,"LL at the estimates (article); coefficient: project output, full precision",-9966.98997529086,,,-9967.0,,
+N,,,observations,,,,3979.0,,
+K,,,estimated parameters,,,,22.0,,

@@ -33,6 +33,16 @@ public final class PricingModelImpl extends AbstractModel implements PricingMode
 
     private Map<DwellingType, Map<Integer, Integer>> changeRateDistribution;
     private PrintWriter priceWriter;
+    /**
+     * Baltimore 2026-11-26e: observed yearly change of the real monthly housing cost by dwelling type (pricing.observed.index.file:
+     * year,type,factor). In the years of the file the price of every dwelling of the type is multiplied by the factor instead of the
+     * vacancy rule. Why: the rule's slopes are the stock ones (-10 / -1 / -0.1 around the structural vacancy, cap 10 % a year); with the
+     * vacant stock falling from 3.2 % to 1.3 % they raised real prices by 4-8 % a year (SFD +59 % 2016-2023, 74 % of the dwellings at
+     * the cap in 2023; Maryland dwellings of $3,000 or more a month in 2024: 30 % against 6.7 % in the ACS), while the observed real
+     * cost was flat (ACS PUMS five-year files 2013-17 to 2020-24, Maryland, 2016 $: mean 1,588 -> 1,515). Years outside the file use
+     * the vacancy rule as before.
+     */
+    private final Map<String, Double> observedIndex = new java.util.HashMap<>();   // "year|type" -> factor
 
     @Override
     public void setup() {
@@ -43,6 +53,23 @@ public final class PricingModelImpl extends AbstractModel implements PricingMode
                 "/pricingModel.csv", false);
 
         priceWriter.println("year,type,rate_bin,count");
+        final String file = properties.realEstate.pricingIndexFile;
+        if (file != null && !file.isEmpty()) {
+            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(properties.main.baseDirectory + file))) {
+                final List<String> h = java.util.Arrays.asList(r.readLine().trim().split(","));
+                final int iy = h.indexOf("year"), it = h.indexOf("type"), ifa = h.indexOf("factor");
+                if (iy < 0 || it < 0 || ifa < 0) throw new RuntimeException(file + ": needs columns year,type,factor");
+                String l;
+                while ((l = r.readLine()) != null) {
+                    if (l.trim().isEmpty()) continue;
+                    final String[] c = l.split(",");
+                    observedIndex.put(c[iy].trim() + "|" + c[it].trim(), Double.parseDouble(c[ifa].trim()));
+                }
+            } catch (java.io.IOException e) {
+                throw new RuntimeException("Could not read " + file, e);
+            }
+            logger.info("  Pricing: observed real cost index by year and dwelling type (pricing.observed.index.file = " + file + ", " + observedIndex.size() + " rows); vacancy rule in other years");
+        }
 
     }
 
@@ -96,6 +123,10 @@ public final class PricingModelImpl extends AbstractModel implements PricingMode
             double vacancyRateAtThisRegion = vacRate[dto][region];
             float structuralVacancyRate = StructuralVacancy.rate(region, dd.getType());   // Baltimore 2026-11-17: by region when structural.vacancy.file is set
             double changeRate;
+            final Double observed = observedIndex.isEmpty() ? null : observedIndex.get(year + "|" + dd.getType().toString());   // 2026-11-26e
+            if (observed != null) {
+                changeRate = observed;
+            } else
             if (vacancyRateAtThisRegion == 0) {
                 changeRate = strategy.getPriceChangeRate(globalVacRate[dto], structuralVacancyRate);
             } else {

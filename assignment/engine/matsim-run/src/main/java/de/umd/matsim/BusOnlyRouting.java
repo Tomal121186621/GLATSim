@@ -1,5 +1,6 @@
 package de.umd.matsim;
 
+import ch.sbb.matsim.routing.pt.raptor.OccupancyData;
 import ch.sbb.matsim.routing.pt.raptor.RaptorInVehicleCostCalculator;
 import ch.sbb.matsim.routing.pt.raptor.RaptorParametersForPerson;
 import ch.sbb.matsim.routing.pt.raptor.RaptorRouteSelector;
@@ -35,7 +36,7 @@ import java.util.Set;
 /**
  * 2026-11-17 (-Dpt.submodes=true): routing of DAYMAP's bus trips (leg mode bus) on the bus routes of the schedule only (transport
  * mode bus: MTA local, LocalLink, commuter coaches and the other bus operators), with walk access and egress only, as DAYMAP's bus
- * alternative was defined (bus-only schedule skims of 3_abit/mode_choice, walk access).  Train trips (leg mode train) are routed on
+ * alternative was defined (bus-only schedule skims of DAYMAP/mode_choice, walk access).  Train trips (leg mode train) are routed on
  * the full schedule with car access to rail (RailOnlyCarAccessRouting), as its train alternative.  The legs of both are pt and walk
  * legs as for mode pt (simulated, scored and counted alike); the routing mode (bus / train) keeps the trip on its sub-mode in
  * re-routing.  Before, every transit leg was mode pt and the router chose rail or bus freely.
@@ -56,6 +57,13 @@ public class BusOnlyRouting implements RoutingModule {
     }
 
     private static final java.util.Map<String, SwissRailRaptorData> DATA = new java.util.HashMap<>();
+    private static final java.util.Map<String, OccupancyData> OCC = new java.util.HashMap<>();
+
+    /** 2026-11-22 (-Dpt.capacity.routing): occupancy data of the sub-schedule router of these modes. OccupancyData caches one raptor data
+     *  set, so each sub-schedule router needs its own, filled by its own OccupancyTracker (registered in RunBaltimoreToll). */
+    static synchronized OccupancyData occupancy(Set<String> modes) {
+        return OCC.computeIfAbsent(String.join(",", new java.util.TreeSet<>(modes)), k -> new OccupancyData());
+    }
 
     /** raptor data of the bus routes, built once (shared by the router threads, as SwissRailRaptorData is) */
     static SwissRailRaptorData busData(Scenario sc, Config config) { return data(sc, config, Set.of("bus")); }
@@ -84,7 +92,8 @@ public class BusOnlyRouting implements RoutingModule {
             if (used.contains(it.getFromStopId()) && used.contains(it.getToStopId())) bus.getMinimalTransferTimes().set(it.getFromStopId(), it.getToStopId(), it.getSeconds());
         }
         RaptorStaticConfig sconf = RaptorUtils.createStaticConfig(config);
-        SwissRailRaptorData d = SwissRailRaptorData.create(bus, sc.getTransitVehicles(), sconf, sc.getNetwork(), null);
+        // 2026-11-22: own occupancy data when capacity-constrained routing is on (-Dpt.capacity.routing), else none as before
+        SwissRailRaptorData d = SwissRailRaptorData.create(bus, sc.getTransitVehicles(), sconf, sc.getNetwork(), sconf.isUseCapacityConstraints() ? occupancy(modes) : null);
         System.out.println("[BusOnlyRouting] raptor data of " + key + ": " + bus.getTransitLines().size() + " lines, " + nRoutes + " routes, " + used.size() + " stops");
         DATA.put(key, d); return d;
     }

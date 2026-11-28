@@ -60,6 +60,9 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
     private int noSchoolWarnings = 0;
     // 2026-11-19d (school.seat.release): age of each student at the start of the year; the band follows the age reached during the year
     private final java.util.Map<Integer, Integer> startAge = new java.util.HashMap<>();
+    // 2026-11-22a (school.seat.release.yearstart): school exits of this year drawn at the start of the year (person id -> exit)
+    private final java.util.Map<Integer, Boolean> preExit = new java.util.HashMap<>();
+    private int releasedAtYearStart = 0, workingStudentExits = 0, workingStudentBandChanges = 0;
 
     public EducationModelMd(DataContainer dataContainer, Properties properties, Random rnd) {
         super(dataContainer, properties, rnd);
@@ -101,23 +104,89 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
     public Collection<EducationEvent> getEventsForCurrentYear(int year) {
         final List<EducationEvent> events = new ArrayList<>();
         startAge.clear();
+        preExit.clear();
+        SchoolDataMd.pendingYearStart.clear();
+        releasedAtYearStart = 0; workingStudentExits = 0; workingStudentBandChanges = 0;
+        final boolean yearStart = SchoolDataMd.SEAT_RELEASE_YEARSTART && schoolData != null;
         for (Person person : dataContainer.getHouseholdDataManager().getPersons()) {
             final Occupation occ = person.getOccupation();
             final int age = person.getAge();
+            final boolean retirementDue = (occ == Occupation.EMPLOYED || occ == Occupation.UNEMPLOYED)
+                    && (retireEmployed[Math.min(age, MAX_AGE)] > 0 || retireUnemployed[Math.min(age, MAX_AGE)] > 0);
             if (occ == Occupation.TODDLER && age >= SCHOOL_ENTRY_AGE) {
                 events.add(new EducationEvent(person.getId()));
             } else if (occ == Occupation.STUDENT && SchoolDataMd.SEAT_RELEASE && schoolData != null && person instanceof PersonWithSchool
                     && schoolData.bandChangeDue((PersonWithSchool) person, age + 1)) {
                 startAge.put(person.getId(), age);   // the band of the age at the end of the year (after this year's birthday)
                 events.add(new EducationEvent(person.getId()));
+                if (yearStart) releaseAtYearStart(person, age, true);
             } else if (occ == Occupation.STUDENT && (age > lastSchoolAge || schoolExit[Math.min(age, MAX_AGE)] > 0
                     || schoolChangeDue(person))) {
                 events.add(new EducationEvent(person.getId()));
-            } else if ((occ == Occupation.EMPLOYED || occ == Occupation.UNEMPLOYED) && (retireEmployed[Math.min(age, MAX_AGE)] > 0 || retireUnemployed[Math.min(age, MAX_AGE)] > 0)) {
+                if (yearStart) releaseAtYearStart(person, age, false);
+            } else if (occ != Occupation.STUDENT && SchoolDataMd.WORKING_STUDENTS && schoolData != null && SchoolDataMd.isEnrolled(person)) {
+                // 2026-11-22a (education.working.students): a seat holder of another occupation follows the same band and exit rules
+                final boolean bandChange = schoolData.bandChangeDue((PersonWithSchool) person, age + 1);
+                final boolean exitDue = age > lastSchoolAge || schoolExit[Math.min(age, MAX_AGE)] > 0;
+                if (bandChange || exitDue || retirementDue) {
+                    if (bandChange) startAge.put(person.getId(), age);
+                    events.add(new EducationEvent(person.getId()));
+                    if (yearStart && (bandChange || exitDue)) releaseAtYearStart(person, age, bandChange);
+                }
+            } else if (retirementDue) {
                 events.add(new EducationEvent(person.getId()));
             }
         }
+        if (yearStart) logger.info("Education " + year + ": " + releasedAtYearStart + " seats released at the start of the year (band changers and school leavers, "
+                + SchoolDataMd.pendingYearStart.size() + " persons waiting for their education event)");
         return events;
+    }
+
+    /** exit probability at an age: the table value, 1 above the last school age */
+    private double exitProb(int age) {
+        return age > lastSchoolAge ? 1.0 : schoolExit[Math.max(0, Math.min(age, MAX_AGE))];
+    }
+
+    /**
+     * 2026-11-22a (school.seat.release.yearstart): draws this year's school exit now, with the expected rate of the event-time draw
+     * (the birthday event comes before the education event in half of the shuffled orders, so the age at the draw is age or age + 1
+     * with equal chance), and frees the seat of a school leaver or band changer before any event of the year runs.
+     */
+    private void releaseAtYearStart(Person person, int age, boolean bandChange) {
+        final double p = 0.5 * (exitProb(age) + exitProb(age + 1));
+        final boolean exit = p >= 1 || (p > 0 && random.nextDouble() < p);
+        preExit.put(person.getId(), exit);
+        if (exit || bandChange) {
+            final PersonWithSchool pp = (PersonWithSchool) person;
+            if (pp.getSchoolId() > 0) {
+                schoolData.releaseSchool(pp);   // schoolId -1 until the education event (school type kept)
+                releasedAtYearStart++;
+            }
+            SchoolDataMd.pendingYearStart.add(person.getId());
+        }
+    }
+
+    /** 2026-11-22a (education.working.students): band change or school exit of a seat holder who is not a student; keeps the occupation */
+    private boolean handleWorkingStudent(Person person, int age) {
+        final PersonWithSchool pp = (PersonWithSchool) person;
+        final Boolean pre = preExit.remove(person.getId());
+        SchoolDataMd.pendingYearStart.remove(person.getId());
+        final boolean exit = pre != null ? pre
+                : !SchoolDataMd.SEAT_RELEASE_YEARSTART && (age > lastSchoolAge || (schoolExit[age] > 0 && random.nextDouble() < schoolExit[age]));
+        if (exit) {
+            schoolData.releaseSchool(pp);
+            pp.setSchoolType(0);
+            workingStudentExits++;
+            return true;
+        }
+        final Integer a0 = startAge.get(person.getId());
+        final int band = SchoolDataMd.bandForAge(a0 != null ? a0 + 1 : age);
+        if (a0 != null ? schoolData.bandChangeDue(pp, a0 + 1) : schoolData.bandChangeDue(pp)) {
+            schoolData.assignSchool(pp, band);
+            workingStudentBandChanges++;
+            return true;
+        }
+        return false;
     }
 
     /** A student needs a (new) school: no school record, or the age reached the next grade band. */
@@ -149,7 +218,10 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
                 assignSchool(person);
                 return true;
             case STUDENT:
-                if (age > lastSchoolAge || random.nextDouble() < schoolExit[age]) {
+                // 2026-11-22a (school.seat.release.yearstart): the exit drawn at the start of the year, else the draw as before
+                final Boolean pre = SchoolDataMd.SEAT_RELEASE_YEARSTART ? preExit.remove(person.getId()) : null;
+                SchoolDataMd.pendingYearStart.remove(person.getId());
+                if (pre != null ? pre : (age > lastSchoolAge || random.nextDouble() < schoolExit[age])) {
                     person.setOccupation(Occupation.UNEMPLOYED);
                     person.setWorkplace(-1);
                     if (schoolData != null && person instanceof PersonWithSchool) {
@@ -175,6 +247,11 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
                 return false;
             case EMPLOYED:
             case UNEMPLOYED:
+                // 2026-11-22a (education.working.students): band change / exit of a working student first, then the retirement draw
+                final boolean schoolChanged = SchoolDataMd.WORKING_STUDENTS && schoolData != null && SchoolDataMd.isEnrolled(person)
+                        && handleWorkingStudent(person, age);
+                // a pending student who took a job before this event (seat already given up without education.working.students)
+                if (!SchoolDataMd.WORKING_STUDENTS && SchoolDataMd.pendingYearStart.remove(person.getId())) preExit.remove(person.getId());
                 final boolean unemployed = person.getOccupation() == Occupation.UNEMPLOYED;
                 final double p = unemployed ? retireUnemployed[age] : retireEmployed[age];
                 if (random.nextDouble() < p) {
@@ -185,10 +262,18 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
                     person.setOccupation(Occupation.RETIREE);
                     person.setWorkplace(-1);
                     person.setIncome(Math.max((int) Math.round(last * replacement), retireeFloor));
+                    if (SchoolDataMd.WORKING_STUDENTS && schoolData != null && person instanceof PersonWithSchool
+                            && ((PersonWithSchool) person).getSchoolId() > 0) {   // 2026-11-22a: a retiree keeps no seat
+                        schoolData.releaseSchool((PersonWithSchool) person);
+                        ((PersonWithSchool) person).setSchoolType(0);
+                    }
                     if (person.getId() == SiloUtil.trackPp) SiloUtil.trackWriter.println("Person " + person.getId() + " retired at age " + age);
                     return true;
                 }
-                return false;
+                return schoolChanged;
+            case RETIREE:
+                // 2026-11-22a (education.working.students): a retiree holding a seat (base population) follows the exit and band rules
+                return SchoolDataMd.WORKING_STUDENTS && schoolData != null && SchoolDataMd.isEnrolled(person) && handleWorkingStudent(person, age);
             default:
                 return false;
         }
@@ -198,7 +283,10 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
     public void prepareYear(int year) {}
 
     @Override
-    public void endYear(int year) {}
+    public void endYear(int year) {
+        if (SchoolDataMd.WORKING_STUDENTS) logger.info("Education " + year + ": working students (seat holders not in occupation student): "
+                + workingStudentExits + " left school, " + workingStudentBandChanges + " changed school band");
+    }
 
     @Override
     public void endSimulation() {}

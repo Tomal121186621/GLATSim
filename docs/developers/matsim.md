@@ -5,6 +5,8 @@
 | Class | Role |
 |---|---|
 | `de.umd.matsim.RunBaltimoreToll` | main runner: configuration, scoring, value of time, tolls |
+| `BusOnlyRouting`, `TrainRouting`, `RailOnlyCarAccessRouting`, `HomeCarAccessEgress` | routing of bus and train trips; car access to rail stations from home |
+| `PreparePseudoPt` | transit vehicles on their own links and on schedule |
 | `DistanceConstrainedPermissibleModes` | removes walk and bike beyond a maximum distance when mode choice is on |
 | `RunBaltimore` | earlier runner without tolls |
 
@@ -20,10 +22,10 @@ java -Xmx32g -Dseed=1 -Dthreads=12 -Dincome.vot.form=usdot -cp baltimore-matsim-
 | Simulation | QSim 0–36 h, car as main mode, stuck time 120 s |
 | Replanning | re-route 0.15, departure-time mutation 0.10 (±30 min), plan selection the rest; plan memory 5 |
 | Modes | fixed from DAYMAP (Daily Activity Model for Agent Plans); ride routed on the car network; walk and bike teleported (beeline × 1.3) |
-| Transit | SwissRailRaptor; search radius 4,000 m |
+| Transit | SwissRailRaptor; bus or train from DAYMAP (`pt.submodes`); walk search radius 1,600 m (`pt.search.radius`); capacity-constrained routing (`pt.capacity.routing`); waiting and walking at two in-vehicle minutes (`pt.waiting`, `pt.walk`) |
 | Scoring | performing 0.78 utils/h; per-person marginal utility of money = 0.78 / value of time |
 | Value of time | `usdot`: 0.5 × household income / 2,080 h, income at least \$5,000 |
-| Monetary distance rate | car and ride \$0.075/km |
+| Monetary distance rate | car \$0.1112/km; the car passenger does not pay |
 | Activities | duration bins per type; shops open 8:00–20:00 |
 | Coordinate system | EPSG:26985 |
 

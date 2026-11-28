@@ -25,28 +25,28 @@ from biogeme.models import loglogit
 from biogeme.parameters import Parameters
 from biogeme.results_processing import get_pandas_estimated_parameters
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = f"{HERE}/../input/data/estimation/puma_estimation.parquet"
-HOLDOUT = f"{HERE}/../input/data/holdout/puma_holdout.parquet"
-OUT = os.path.abspath(f"{HERE}/../output")
+HERE = os.path.dirname(os.path.realpath(__file__))
+DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../input/data/estimation/puma_estimation.parquet"))
+HOLDOUT = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../input/data/holdout/puma_holdout.parquet"))
+OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../output"))
 J = 97
 
 # data column -> (parameter, reference estimate)
 PARAMS = {
-    "lnM":           ("B_ln_market_size", 0.8397),
-    "d2":            ("B_cartime_20_60", -0.0339),
-    "d3":            ("B_cartime_over60", -0.0087),
-    "same":          ("B_previous_migration_area", 2.5267),
-    "adjacent":      ("B_bordering_previous_area", 1.3297),
-    "same_state":    ("B_same_state", 1.0820),
-    "commute_log":   ("B_commute_sum_ln1p_time", -1.7408),
-    "crime_x_child": ("B_crime_x_children", -1.1607),
-    "lnddens":       ("B_ln_dwelling_density", -0.5466),
-    "own_race":      ("B_own_race_share", 2.0759),
-    "lnddens_x_single":  ("B_ln_density_x_single", 0.1698),
-    "lnddens_x_young35": ("B_ln_density_x_oldest_under35", 0.2446),
-    "lnddens_x_lninc":   ("B_ln_density_x_ln_income", -0.1153),
-    "core_share":        ("B_core_city_share", 0.5055),
+    "lnM":           ("B_ln_market_size", 0.8447),
+    "d2":            ("B_cartime_20_60", -0.0338),
+    "d3":            ("B_cartime_over60", -0.0086),
+    "same":          ("B_previous_migration_area", 2.5332),
+    "adjacent":      ("B_bordering_previous_area", 1.3352),
+    "same_state":    ("B_same_state", 1.0805),
+    "commute_log":   ("B_commute_sum_ln1p_time", -1.7415),
+    "crime_x_child": ("B_crime_x_children", -1.1726),
+    "lnddens":       ("B_ln_dwelling_density", -0.5807),
+    "own_race":      ("B_own_race_share", 2.0750),
+    "lnddens_x_single":  ("B_ln_density_x_single", 0.1709),
+    "lnddens_x_young35": ("B_ln_density_x_oldest_under35", 0.2485),
+    "lnddens_x_lninc":   ("B_ln_density_x_ln_income", -0.1217),
+    "core_share":        ("B_core_city_share", 0.5129),
 }
 
 

@@ -29,9 +29,9 @@ The PUMS records the destination PUMA exactly and the origin only as a migration
 - crime x children: county crime index (index offences per 100,000 relative to Baltimore City), dwelling-weighted over the
   PUMA's zones, for households with a member under 18.
 - lnddens: dwelling-weighted mean of the zones' ln(dwellings per acre).
-- lnddens x single (household of one person), x young (oldest member under 35), x ln income (ln(max(income, 5000) / 50000),
-  2016 $): the density effect for these households. The main density coefficient applies to the reference household
-  ($50k, two or more persons, oldest member 35 or older).
+- lnddens x single (household of one person), x young (oldest member under 35), x ln income (ln(max(income, 10,000) / 68500),
+  2016 $; floor $5,000 until 2026-11-28, `two_level.INC_FLOOR`): the density effect for these households. The main density coefficient applies to the reference household
+  ($68.5k = median mover income, two or more persons, oldest member 35 or older).
 - core: core-city share of the PUMA, the share of its dwellings (same zone weights as the other attributes) in DC or Baltimore
   City. Added, with the three density interactions, because the model without them under-predicted moves into DC and
   Baltimore City and over-predicted the suburbs on the estimation half. Tested and not kept: transit accessibility of the PUMA
@@ -70,26 +70,26 @@ as `--evaluate`). Data: `../input/data/estimation/puma_estimation.parquet` (inde
 ## Verification (log-likelihood)
 | | Estimation sample (weighted) | Hold-out sample (unweighted) |
 |---|---|---|
-| Original run | -34,670.3212 | -8,773.1592 |
-| Biogeme at the reference coefficients (4 decimals) | -34,670.3308 | -8,773.1653 |
-| Biogeme at the full-precision estimates | -34,670.3212 | -8,773.1592 |
+| Original run | -34,656.6985 | -8,769.8453 |
+| Biogeme at the reference coefficients (4 decimals) | -34,656.7018 | -8,769.8424 |
+| Biogeme at the full-precision estimates | -34,656.6985 | -8,769.8453 |
 | N / K | 15,163 / 14 | 3,820 |
 
-LL(0) = -69,366.3 (equal shares of the 97 PUMAs). A Biogeme estimation (42 s) gives LL -34,670.32 and the reference
-coefficients within 0.0001 and robust s.e. within 0.00005. The hold-out sample was also used in the specification search, so its log-likelihood is not a fully independent test.
+LL(0) = -69,366.3 (equal shares of the 97 PUMAs). A Biogeme estimation (27 s) gives LL -34,656.70 and the reference
+coefficients within 0.0002 and robust s.e. within 0.00005. The hold-out sample was also used in the specification search, so its log-likelihood is not a fully independent test.
 
 ## Robustness: the same model without the own-race share
 `../input/data/raw/original_estimates_without_race.csv`, `original_fit_without_race.csv` (dwelling level unchanged).
 
 | | With own-race share | Without |
 |---|---|---|
-| LL (estimation, weighted) | -34,670.3 | -35,439.4 |
-| Hold-out LL | -8,773.2 | -8,968.6 |
-| Crime index x children | -1.1607 (0.1142) | -0.7974 (0.1092) |
-| ln dwelling density | -0.5466 (0.0196) | -0.6176 (0.0193) |
-| ln dwelling density x ln income | -0.1153 (0.0105) | -0.1403 (0.0101) |
-| ln dwelling density x single | 0.1698 (0.0229) | 0.1482 (0.0224) |
-| Car time 20-60 min | -0.0339 | -0.0360 |
+| LL (estimation, weighted) | -34,656.7 | -35,425.8 |
+| Hold-out LL | -8,769.8 | -8,964.8 |
+| Crime index x children | -1.1726 (0.1143) | -0.8085 (0.1093) |
+| ln dwelling density | -0.5807 (0.0195) | -0.6590 (0.0192) |
+| ln dwelling density x ln income | -0.1217 (0.0114) | -0.1485 (0.0110) |
+| ln dwelling density x single | 0.1709 (0.0230) | 0.1482 (0.0225) |
+| Car time 20-60 min | -0.0338 | -0.0359 |
 | Other terms | | within 3 % |
 
 Omitting the own-race share biases the crime and density terms: crime x children falls by a third and the density terms move by

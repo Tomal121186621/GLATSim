@@ -1,11 +1,15 @@
 # Run the chain
 
-Every step is one `miles` command. Add `--dry-run` to any command to see what it would run.
+Every step is one `miles` command or one script of the repository. Add `--dry-run` to a `miles` command to see what
+it would run.
 
 ```mermaid
 flowchart LR
-  s1[1 Population] --> s2[2 Coefficients] --> s3[3 Calibrate] --> s4[4 Land use] --> s5[5 Schools] --> s6[6 Activities] --> s7[7 Traffic]
+  s1[1 Population] --> s2[2 Coefficients] --> s3[3 Calibrate] --> s4[4 Land use and schools] --> s5[5 Activities] --> s6[6 Plans] --> s7[7 Traffic]
 ```
+
+The final runs are three independent chains: seed *k* = 1, 2, 3 is used for land use, activities and traffic of
+chain *k*.
 
 ## 1. Synthetic population (2016)
 
@@ -19,65 +23,104 @@ Train or generate on their own: `miles population train --tag full`, `miles popu
 
 **Output:** `hh_2016.csv`, `pp_2016.csv`, `dd_2016.csv`, `jj_2016.csv`.
 
-## 2. Estimated coefficients into the engines
+## 2. Coefficients into the engines
+
+The adopted coefficient files of the land-use models are in `landuse/engine_inputs/`, those of DAYMAP in
+`activity/parameters/`.
 
 ```bash
-miles landuse coefficients      # residential location, car ownership, workplace, schools, zone attributes; then sync
+miles sync                      # copy landuse/engine_inputs into the workspace
 miles landuse base-workplaces   # 2016 workplaces with the estimated workplace model
-miles landuse check             # engine utilities against the Biogeme estimates
-miles activity parameters       # the DAYMAP parameter set (activity/parameters)
-miles activity distributions    # survey distributions of frequency, start time and duration
+miles landuse check             # engine utilities against the estimates
 ```
+
+To rebuild the coefficient files from your own estimation results: `miles landuse coefficients`,
+`miles activity parameters`, `miles activity distributions`.
 
 ## 3. Calibrate the land-use model (2016–2020)
 
 ```bash
-miles landuse calibrate --rounds 4
+miles landuse calibrate --rounds 6
 ```
 
-The calibrated levers are written to `landuse/calibration/calibrated_parameters.json`.
+The calibrated adjusters are written to `landuse/calibration/calibrated_parameters.json`.
 
-## 4. Land use 2016–2024
+## 4. Land use and school location, 2016–2024
+
+`landuse/run/adopted_settings.sh` holds the switches of the final runs (residential location with its income floor,
+car ownership with licence terms, school seats, licences, demography, housing costs, population control). School
+location runs inside SILO every simulated year.
 
 ```bash
-miles landuse seeds --seeds 5 --parallel 2      # five seeds, out of sample, validated year by year
-miles landuse run --seed 1 --end 2024           # one run
+source landuse/run/adopted_settings.sh
+OOS_SET="$ADOPTED_SET" miles landuse seeds --seeds 3 --parallel 1   # seeds 1-3, one at a time, 2016-2024
+miles landuse validate <scenario>                                   # year by year against observed data
 ```
 
-## 5. School location
+## 5. Activities (DAYMAP, 2024)
+
+One run per chain on 10 % of the households, with the chain's seed. The work-at-home shares of the simulated year are
+passed as a file with the columns `countyfips,p`.
 
 ```bash
-miles landuse schools --seeds 5                 # every year of every seed
+ABIT_ATTENDANCE_FILE=work_at_home_2024.csv JAVA_TOOL_OPTIONS="-Dabit.seed=1" \
+  python pipeline/run_chain.py --threads 12 --xmx 32g --sample 0.1 daymap 2024 --silo-scen <scenario> --skims base
 ```
 
-## 6. Activities (DAYMAP, 2024)
+The run reads its own copy of the coefficient set, written into the run folder. Two runs with the same inputs and
+seed give the same plans. (`abit.seed` and the `ABIT_` variables keep the names of the code base DAYMAP is built on.)
 
-DAYMAP (Daily Activity Model for Agent Plans) is the activity model of MILES.
+## 6. MATSim plans
 
 ```bash
-miles activity replications --seeds 1-10        # ten replications on 10 % of households; picks the one closest to the mean
-miles activity run --seed 1 --sample 0.1        # one run
+python pipeline/activities_to_matsim.py --activities activities.csv --legs legs.csv --pp pp_2024.csv --hh hh_2024.csv \
+       --out population_2024_raw.xml.gz --pt-submodes --no-gateways --cut activity --through --edge-attach
+python pipeline/snap_to_network.py network_2024.xml.gz population_2024_raw.xml.gz population_2024.xml.gz
 ```
+
+`miles assignment plans --activities … --legs … --pp … --hh … --out population_2024.xml.gz` runs both.
+
+| Option | Meaning |
+|---|---|
+| `--pt-submodes` | transit legs keep the bus or train choice of DAYMAP |
+| `--no-gateways` | no synthetic or count-based traffic at the boundary; every model person with a tour in the study area is kept |
+| `--cut activity` | a person is kept when any activity of the day is in the study area |
+| `--through` | persons whose car trip between two zones outside crosses the study area are kept |
+| `--edge-attach` | activities outside the study area go to a street of their zone or, beyond the network, to the boundary crossing of a major road |
 
 ## 7. Traffic assignment (MATSim, 2024)
 
 ```bash
-miles assignment plans --activities activities.csv --legs legs.csv --pp pp_2024.csv --hh hh_2024.csv --out population_2024.xml.gz
-miles assignment seeds                          # seeds 1–5, 100 iterations, 10 % sample
-miles assignment run --seed 1 --toll assignment/network/roadpricing_HARB_2024.xml --plans population_2024.xml.gz
+MATSIM_PT=berlin MATSIM_PT_LIT=1 MATSIM_PT_SUB=1 MATSIM_PT_CAP=1 MATSIM_PT_WW=1 MATSIM_PT_RADIUS=1600 MATSIM_PT_CAPNOISE=0.975 \
+  python pipeline/run_chain.py --threads 12 --xmx 32g matsim 2024 2024 1 --iterations 100 --sample 0.1 \
+         --toll assignment/network/roadpricing_HARB_2024.xml --plans population_2024.xml.gz
+python assignment/validation/extract_link_hours.py output_events.xml.gz output_transitVehicles.xml.gz link_hours_s1.csv.gz
 miles assignment validate
 ```
 
+| Switch | Meaning |
+|---|---|
+| `MATSIM_PT=berlin` | transit vehicles on their own links and on schedule; stuck vehicles kept; boarding by alighting stop; car access to rail stations |
+| `MATSIM_PT_LIT=1` | transfer penalty of about 10 in-vehicle minutes; transfer walks up to 300 m |
+| `MATSIM_PT_SUB=1` | bus trips routed on bus routes, train trips on the full schedule |
+| `MATSIM_PT_CAP=1` | the router skips departures that were full in the last iteration |
+| `MATSIM_PT_WW=1` | waiting and walking count as two in-vehicle minutes |
+| `MATSIM_PT_RADIUS=1600` | walk search radius for transit stops, in metres |
+| `MATSIM_PT_CAPNOISE=0.975` | capacity of sampled transit vehicles: 97.5 % Poisson quantile |
+
+The settings are explained on [Traffic assignment](../model-design/assignment.md) and
+[Public transit](../model-design/transit.md).
+
 ## The pipeline
 
-`miles chain` runs the orchestrator with resumable bookkeeping (a marker per stage, a registry of completed stages and
-one log per stage):
+`miles chain` runs the orchestrator (`pipeline/run_chain.py`) with resumable bookkeeping (a marker per stage, a
+registry of completed stages and one log per stage):
 
 | Stage | Command |
 |---|---|
 | Land-use step | `miles chain silo-step Y0 Y1 [--skims TAG]` |
-| Activities | `miles chain abit Y [--skims TAG]` |
-| MATSim plans | `miles chain matsim-pop Y [--residents-only] [--no-gateways]` |
+| Activities | `miles chain daymap Y [--skims TAG] [--silo-scen NAME]` |
+| MATSim plans | `miles chain matsim-pop Y [--no-gateways]` |
 | Assignment | `miles chain matsim Y NETWORK SEED [--toll FILE] [--plans FILE]` |
 | Skims from MATSim | `miles chain skims Y [--seeds a,b]` |
 | Full loop with feedback | `miles chain loop [--max-inner 3]` |
@@ -87,13 +130,13 @@ one log per stage):
 Global options: `--sample --iterations --threads --xmx --silo-xmx --seed --dry-run --force`.
 
 !!! note "Feedback loop"
-    `miles chain loop` feeds MATSim travel times back to land use and activities in two-year steps. The results in
-    Calibration and validation use fixed skims.
+    `miles chain loop` feeds MATSim travel times back to land use and activities in two-year steps. The validation
+    runs use fixed skims.
 
 ## Re-estimate a model
 
 ```bash
 miles estimate list
-miles estimate car_ownership --check    # log-likelihood at the published estimates
-miles estimate car_ownership            # full Biogeme estimation and comparison
+miles estimate residential_puma --check   # log-likelihood at the published estimates
+miles estimate residential_puma           # full estimation and comparison with the published estimates
 ```

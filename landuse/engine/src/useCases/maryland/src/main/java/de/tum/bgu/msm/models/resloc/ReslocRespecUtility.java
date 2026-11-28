@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * Baltimore 2026 (2026-11-09, resloc.spec = respec): utilities of the re-specified residential location model
- * (side_experiments/respec_2026-11/step_by_step/residential), as pure functions of the household and alternative variables, so
+ * (scenarios/validation_2026/experiments/respec_2026-11/step_by_step/residential), as pure functions of the household and alternative variables, so
  * that the engine (ReslocModel) and the verification harness (ReslocRespecVerify) use the same code.
  *
  * Household variables (Hh): income in 2016 $ at least $5,000, lninc = ln(income / 50,000); size = persons; need = 1 for one person,

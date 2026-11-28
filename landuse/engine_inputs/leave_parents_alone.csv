@@ -1,0 +1,9 @@
+age_from,age_to,employed,licence,persons,share_alone,source
+18,24,0,0,35361,0.0134,"2016 base population, singles 18-34"
+18,24,0,1,80952,0.0625,"2016 base population, singles 18-34"
+18,24,1,0,32869,0.0815,"2016 base population, singles 18-34"
+18,24,1,1,174516,0.1338,"2016 base population, singles 18-34"
+25,34,0,0,17132,0.0459,"2016 base population, singles 18-34"
+25,34,0,1,96102,0.1595,"2016 base population, singles 18-34"
+25,34,1,0,48860,0.2704,"2016 base population, singles 18-34"
+25,34,1,1,487209,0.2718,"2016 base population, singles 18-34"

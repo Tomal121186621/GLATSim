@@ -52,7 +52,10 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
     // 2026-11-15c: optional column "fewer" of the region constants file = delta_region, added (respec) to the utility of a = 1, 2, 3+ cars
     // when 1 <= a < persons 16+ of the household (3+ counts as 3); the 0-car alternative untouched; column absent = 0 (runs of record unchanged)
     private final Map<Integer, Double> regionFewer = new HashMap<>();
-    private final Map<Integer, long[]> lastState = new HashMap<>();             // hhId -> [size, workers]
+    private final Map<Integer, long[]> lastState = new HashMap<>();             // hhId -> [size, workers, licensed persons 16+ (0 without licence terms)]
+    // 2026-11-26: true when the coefficient file has licence terms (lic0, lic2, lic3p, unlic16; CarOwnershipRespec): the licensed persons
+    // 16+ of the household enter the utility, and a household is also re-drawn at the end of a year in which their number changed
+    private boolean licenceTerms = false;
     private int updatedThisYear, createdThisYear;
 
     // Baltimore 2026 (2026-11-09): car.ownership.spec = respec selects the re-specified model (CarOwnershipRespec); record (default)
@@ -85,6 +88,8 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
             if (!coef.containsKey(0) || !coef.get(0).containsKey("ln_density_centre"))
                 throw new RuntimeException("car.ownership.spec = respec: the coefficient file needs alternative 0, variable ln_density_centre");
             densityCentre = coef.get(0).get("ln_density_centre");
+            for (int a = 1; a <= 3; a++) for (String v : new String[]{"lic0", "lic2", "lic3p", "unlic16"}) if (coef.getOrDefault(a, Map.of()).containsKey(v)) licenceTerms = true;
+            if (licenceTerms) logger.info("car ownership: licence terms on (licensed persons 16+ of the household; re-draw also when their number changes)");
             readPumaFile(de.tum.bgu.msm.models.resloc.ReslocProperties.path("car.ownership.respec.location.file", "input/car_ownership_puma_respec.csv"));
             pumaStockBase = pumaStock();
             updateLocation();
@@ -208,15 +213,15 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
     }
 
     private double[] respecProbabilities(Household hh, Dwelling dd) {
-        int p16 = 0, children = 0, amax = 0;
+        int p16 = 0, children = 0, amax = 0, lic16 = 0;
         for (de.tum.bgu.msm.data.person.Person p : hh.getPersons().values()) {
-            if (p.getAge() >= 16) p16++; else children++;
+            if (p.getAge() >= 16) { p16++; if (p.hasDriverLicense()) lic16++; } else children++;
             amax = Math.max(amax, p.getAge());
         }
         final String gname = hh.getHouseholdType().getIncomeCategory().name();
         int g = 0; for (int k = 0; k < 4; k++) if (GROUPS[k].equals(gname)) g = k;
         final double[] x = CarOwnershipRespec.vars(HouseholdUtil.getNumberOfWorkers(hh), p16, children, hh.getHhSize(), HouseholdUtil.getAnnualHhIncome(hh), amax,
-                dd.getType().toString(), dd.getBedrooms(), zoneLnDensity.getOrDefault(dd.getZoneId(), 0.), zoneGain.getOrDefault(dd.getZoneId() + "|" + g, 0.), densityCentre);
+                dd.getType().toString(), dd.getBedrooms(), zoneLnDensity.getOrDefault(dd.getZoneId(), 0.), zoneGain.getOrDefault(dd.getZoneId() + "|" + g, 0.), densityCentre, licenceTerms ? lic16 : -1);
         final double[] u = CarOwnershipRespec.utilities(coef, x);
         final int region = dataContainer.getGeoData().getZones().get(dd.getZoneId()).getRegion().getId();
         final double[] rAsc = regionAsc.getOrDefault(region, new double[]{0, 0, 0});
@@ -266,7 +271,7 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
     @Override
     public void simulateCarOwnership(Household hh) {
         hh.setAutos(SiloUtil.select(probabilities(hh), random));
-        lastState.put(hh.getId(), new long[]{hh.getHhSize(), HouseholdUtil.getNumberOfWorkers(hh)});
+        lastState.put(hh.getId(), new long[]{hh.getHhSize(), HouseholdUtil.getNumberOfWorkers(hh), licensed16(hh)});
         createdThisYear++;
     }
 
@@ -275,10 +280,18 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
         for (Household hh : dataContainer.getHouseholdDataManager().getHouseholds()) simulateCarOwnership(hh);
     }
 
+    /** licensed persons 16+ of the household; 0 when the coefficient file has no licence terms (state comparison unchanged) */
+    private long licensed16(Household hh) {
+        if (!licenceTerms) return 0;
+        long n = 0;
+        for (de.tum.bgu.msm.data.person.Person p : hh.getPersons().values()) if (p.getAge() >= 16 && p.hasDriverLicense()) n++;
+        return n;
+    }
+
     private void rememberState() {
         lastState.clear();
         for (Household hh : dataContainer.getHouseholdDataManager().getHouseholds()) {
-            lastState.put(hh.getId(), new long[]{hh.getHhSize(), HouseholdUtil.getNumberOfWorkers(hh)});
+            lastState.put(hh.getId(), new long[]{hh.getHhSize(), HouseholdUtil.getNumberOfWorkers(hh), licensed16(hh)});
         }
     }
 
@@ -292,14 +305,14 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
     public void endYear(int year) {
         for (Household hh : dataContainer.getHouseholdDataManager().getHouseholds()) {
             final long[] prev = lastState.get(hh.getId());
-            final long size = hh.getHhSize(), workers = HouseholdUtil.getNumberOfWorkers(hh);
-            if (prev == null || prev[0] != size || prev[1] != workers) {
+            final long size = hh.getHhSize(), workers = HouseholdUtil.getNumberOfWorkers(hh), lic = licensed16(hh);
+            if (prev == null || prev[0] != size || prev[1] != workers || prev[2] != lic) {
                 hh.setAutos(SiloUtil.select(probabilities(hh), random));
                 updatedThisYear++;
             }
         }
         rememberState();
-        logger.info("Car ownership " + year + ": re-drawn for " + updatedThisYear + " households with changed size or workers; " + createdThisYear + " new households");
+        logger.info("Car ownership " + year + ": re-drawn for " + updatedThisYear + " households with changed size or workers" + (licenceTerms ? " or licensed persons" : "") + "; " + createdThisYear + " new households");
     }
 
     @Override

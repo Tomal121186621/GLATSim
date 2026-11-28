@@ -194,7 +194,7 @@ def cmd_assignment(a):
             sys.exit("miles assignment plans --activities A --legs L --pp pp_2024.csv --hh hh_2024.csv --out population.xml.gz")
         raw = a.out.replace(".xml.gz", "_raw.xml.gz")
         run([PY, p("pipeline", "activities_to_matsim.py"), "--activities", a.activities, "--legs", a.legs, "--pp", a.pp, "--hh", a.hh,
-             "--out", raw, "--no-gateways"])
+             "--out", raw, "--pt-submodes", "--no-gateways", "--cut", "activity", "--through", "--edge-attach"])
         run([PY, p("pipeline", "snap_to_network.py"), a.network, raw, a.out])
     elif a.step == "run":
         cmd = [PY, p("pipeline", "run_chain.py"), "--sample", a.sample, "--iterations", a.iterations, "--threads",
@@ -218,10 +218,10 @@ def cmd_chain(a):
 
 def cmd_estimate(a):
     pkg = p("estimation", "package")
-    hits = [os.path.join(st, m) for st in ("SILO", "ABIT") for m in sorted(os.listdir(os.path.join(pkg, st)))
+    hits = [os.path.join(st, m) for st in ("SILO", "DAYMAP") for m in sorted(os.listdir(os.path.join(pkg, st)))
             if os.path.isdir(os.path.join(pkg, st, m)) and a.model in m]
     if a.model == "list" or not hits:
-        for st in ("SILO", "ABIT"):
+        for st in ("SILO", "DAYMAP"):
             for m in sorted(os.listdir(os.path.join(pkg, st))):
                 if m[:2].isdigit():
                     print(f"{st}/{m}")
@@ -259,7 +259,7 @@ def main(argv=None):
     s = sub.add_parser("landuse", help="land use (SILO) and school location")
     s.add_argument("step", choices=["coefficients", "check", "base-workplaces", "calibrate", "run", "seeds", "schools", "validate"])
     s.add_argument("--start", default="2016"); s.add_argument("--end", default="2024"); s.add_argument("--seed", default="1")
-    s.add_argument("--name"); s.add_argument("--seeds", default="5"); s.add_argument("--parallel", default="2")
+    s.add_argument("--name"); s.add_argument("--seeds", default="3"); s.add_argument("--parallel", default="1")
     s.add_argument("--rounds", default="4"); s.add_argument("--start-round", default="1"); s.add_argument("--tag", default="miles")
     s.add_argument("--heap"); s.add_argument("args", nargs=argparse.REMAINDER); s.set_defaults(f=cmd_landuse)
 

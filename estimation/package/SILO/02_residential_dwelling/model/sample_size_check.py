@@ -7,7 +7,7 @@
 import os, sys
 ARGS = list(sys.argv)   # r14 replaces sys.argv on import
 import numpy as np, pandas as pd
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.realpath(__file__)); sys.path.insert(0, HERE)
 import r22_city_bias as B   # noqa: E402
 import r22_final as RF      # noqa: E402
 F, R = B.F, B.R

@@ -7,7 +7,7 @@ import java.nio.file.Paths;
 import java.util.Properties;
 
 /**
- * Baltimore 2026 (residential location model estimated on Baltimore-region data, 2_silo/resloc/ESTIMATION_REPORT.md):
+ * Baltimore 2026 (residential location model estimated on Baltimore-region data, SILO/resloc/ESTIMATION_REPORT.md):
  * the properties of the estimated model, read from the run's properties file (SiloMstm passes its path), so that siloCore's
  * property modules stay unchanged.
  *

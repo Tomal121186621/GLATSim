@@ -51,6 +51,16 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration 
     private int outMigrationPPCounter;
     // Baltimore 2026-11-16: out-migration propensity by age of the householder (oldest member) for the regional control
     private int[] owFrom, owTo; private double[] owWeight; private double owMax = 0;
+    /**
+     * Baltimore 2026-11-26i: age structure of the regional control (population.control.age.by.region.file: Year,Region,age_from,age_to,
+     * Population; Census county estimates by age). Before, the households leaving and arriving in the end-of-year pass were a uniform
+     * draw of the region's own households, so migration could not change the age structure (Maryland 2024: ages 30-39 11.8 % against
+     * 13.95 %, ages 70-79 9.15 % against 7.38 %). Now, for a region with age targets, r_g = target share / current share of age band g
+     * (limited to 0.2 ... 5); an arriving household is drawn in proportion to the mean r_g of its members, a leaving household in
+     * proportion to the mean 1 / r_g. The totals, the gross exchange and the rule that arrivals are copies of residents are unchanged.
+     */
+    private int[] acFrom, acTo;
+    private final Map<Integer, Map<Integer, double[]>> ageTargets = new HashMap<>();   // year -> region -> population by age band
     private int inMigrationPPCounter;
     // Baltimore 2026-11-17: persons arriving from outside per person and year by region (gross control of the end-of-year pass)
     private final Map<Integer, Double> inmigrationRate = new HashMap<>();
@@ -80,6 +90,21 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration 
                 owWeight[i] = w.getValueAt(i + 1, "weight"); owMax = Math.max(owMax, owWeight[i]);
             }
             logger.info("Out-migration of the regional control weighted by the householder's age: " + n + " age bands from " + properties.moves.outmigrationAgeWeightsFile);
+        }
+        if (!properties.moves.populationControlAgeFile.isEmpty()) {   // 2026-11-26i
+            final TableDataSet w = SiloUtil.readCSVfile(properties.main.baseDirectory + properties.moves.populationControlAgeFile);
+            final java.util.TreeSet<Integer> from = new java.util.TreeSet<>();
+            final Map<Integer, Integer> to = new HashMap<>();
+            for (int i = 1; i <= w.getRowCount(); i++) { from.add((int) w.getValueAt(i, "age_from")); to.put((int) w.getValueAt(i, "age_from"), (int) w.getValueAt(i, "age_to")); }
+            acFrom = new int[from.size()]; acTo = new int[from.size()];
+            int k = 0;
+            for (int a : from) { acFrom[k] = a; acTo[k++] = to.get(a); }
+            for (int i = 1; i <= w.getRowCount(); i++) {
+                final int g = java.util.Arrays.binarySearch(acFrom, (int) w.getValueAt(i, "age_from"));
+                ageTargets.computeIfAbsent((int) w.getValueAt(i, "Year"), y -> new HashMap<>())
+                        .computeIfAbsent((int) w.getValueAt(i, "Region"), r -> new double[acFrom.length])[g] = w.getValueAt(i, "Population");
+            }
+            logger.info("Regional control with age structure: " + acFrom.length + " age bands, " + ageTargets.size() + " years from " + properties.moves.populationControlAgeFile);
         }
         if (!properties.moves.populationControlInmigrationRateFile.isEmpty()) {
             final TableDataSet r = SiloUtil.readCSVfile(properties.main.baseDirectory + properties.moves.populationControlInmigrationRateFile);
@@ -166,6 +191,40 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration 
         return hhs.get((int) (hhs.size() * random.nextDouble()));
     }
 
+    private int ageBand(int age) {
+        for (int g = 0; g < acFrom.length; g++) if (age >= acFrom[g] && age <= acTo[g]) return g;
+        return age < acFrom[0] ? 0 : acFrom.length - 1;
+    }
+
+    /** 2026-11-26i: r_g = target share / current share of the region's age bands (null = no age targets for the region and year) */
+    private double[] ageRatios(int year, int region, List<Household> hhs) {
+        if (acFrom == null) return null;
+        final Map<Integer, double[]> byRegion = ageTargets.getOrDefault(year + 1, ageTargets.get(year));
+        final double[] target = byRegion == null ? null : byRegion.get(region);
+        if (target == null) return null;
+        final double[] current = new double[acFrom.length];
+        double ct = 0, tt = 0;
+        for (Household hh : hhs) for (Person p : hh.getPersons().values()) { current[ageBand(p.getAge())]++; ct++; }
+        for (double v : target) tt += v;
+        if (ct <= 0 || tt <= 0) return null;
+        final double[] r = new double[acFrom.length];
+        for (int g = 0; g < r.length; g++) r[g] = current[g] <= 0 ? 5 : Math.max(0.2, Math.min(5, (target[g] / tt) / (current[g] / ct)));
+        return r;
+    }
+
+    /** 2026-11-26i: a household drawn in proportion to the mean r_g (arriving) or the mean 1 / r_g (leaving) of its members */
+    private Household drawByAge(List<Household> hhs, double[] r, boolean leaving) {
+        double max = 0;
+        for (double v : r) max = Math.max(max, leaving ? 1 / v : v);
+        for (int k = 0; k < 10000; k++) {
+            final Household h = hhs.get((int) (hhs.size() * random.nextDouble()));
+            double w = 0; int n = 0;
+            for (Person p : h.getPersons().values()) { final double v = r[ageBand(p.getAge())]; w += leaving ? 1 / v : v; n++; }
+            if (n > 0 && random.nextDouble() * max < w / n) return h;
+        }
+        return hhs.get((int) (hhs.size() * random.nextDouble()));
+    }
+
     /** Baltimore 2026: households grouped by the region of their dwelling */
     private Map<Integer, List<Household>> householdsByRegion() {
         final Map<Integer, List<Household>> byRegion = new HashMap<>();
@@ -241,8 +300,9 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration 
             gross += exchange;
             int attempts = 0, removed = 0;
             final int toRemove = exchange + Math.max(current - target, 0);
+            final double[] ageR = ageRatios(year, region, hhs);   // 2026-11-26i
             while (removed < toRemove && attempts++ < 5 * hhs.size()) {
-                final Household h = drawLeavingHousehold(hhs);
+                final Household h = ageR != null ? drawByAge(hhs, ageR, true) : drawLeavingHousehold(hhs);
                 if (householdDataManager.getHouseholdFromId(h.getId()) == null) continue;   // already out-migrated
                 final int size = h.getHhSize();
                 if (outMigrateHh(h.getId(), true)) removed += size;
@@ -253,7 +313,7 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration 
             final boolean untilNoVac = properties.moves.populationControlUntilNoVacancy;   // 2026-11-19a
             while (added < toAdd && (untilNoVac ? consecutiveFailures < 10000 && dataContainer.getRealEstateDataManager().getNumberOfVacantDDinRegion(region) > 0
                     : consecutiveFailures < 20)) {   // a region without vacant dwellings cannot grow further this year
-                final Household h = hhs.get((int) (hhs.size() * random.nextDouble()));
+                final Household h = ageR != null ? drawByAge(hhs, ageR, false) : hhs.get((int) (hhs.size() * random.nextDouble()));
                 if (householdDataManager.getHouseholdFromId(h.getId()) == null) continue;   // out-migrated households are not copied
                 final Household clone = householdDataManager.duplicateHousehold(h);
                 targetRegionOfInmigrant.put(clone.getId(), region);

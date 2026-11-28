@@ -7,7 +7,7 @@
 | Python | 3.10 or later | every step |
 | Java (JDK) | 21 | SILO, DAYMAP (Daily Activity Model for Agent Plans), MATSim |
 | Maven | 3.9 or later | building the Java engines |
-| Memory | 32 GB or more | SILO (24–28 GB heap), DAYMAP (13 GB), MATSim (32 GB) |
+| Memory | 48 GB or more | SILO (24 GB heap), DAYMAP (32 GB), MATSim (32 GB) |
 
 ## 1. Get the code and the `miles` command
 
@@ -28,7 +28,7 @@ cp miles.example.toml miles.toml
 ```
 
 Set `paths.workspace` to the folder that holds the data and receives the runs, and the locations of the external
-checkouts (ABIT resources, MATSim inputs). Then check:
+checkouts (the zone resources of the ABIT code base, MATSim inputs). Then check:
 
 ```bash
 miles config
@@ -59,11 +59,11 @@ Set `python.biogeme` in `miles.toml` to this interpreter.
 === "DAYMAP"
 
     ```bash
-    cd activity/engine/ABIT
+    cd activity/engine/DAYMAP
     mvn compile                     # main class abm.RunAbitMarylandLos
     ```
 
-    The engine reads its zone resources from the ABIT checkout set as `paths.abit_home`.
+    The engine is built on the ABIT code base and reads its zone resources from the checkout set as `paths.abit_home`.
 
 === "MATSim runner"
 

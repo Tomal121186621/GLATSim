@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 
 /**
- * Baltimore 2026: the residential location choice model estimated on Baltimore-region data (2_silo/resloc,
+ * Baltimore 2026: the residential location choice model estimated on Baltimore-region data (SILO/resloc,
  * ESTIMATION_REPORT.md), a three-level nested logit estimated sequentially:
  *   level 1  region r (44 SILO regions), ACS PUMS 2014-2018 movers:
  *            U_r = lam_B IV_B + lam_A IV_A + distance (piecewise, to other regions) + same region + same state

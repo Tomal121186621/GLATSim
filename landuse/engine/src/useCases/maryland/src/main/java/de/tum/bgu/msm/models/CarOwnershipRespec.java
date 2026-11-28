@@ -8,7 +8,7 @@ import java.util.*;
 
 /**
  * Baltimore 2026 (2026-11-09, car.ownership.spec = respec): utilities of the re-specified car-ownership MNL
- * (side_experiments/respec_2026-11/step_by_step/car_ownership, s07_sequence.py final model; reference 0 cars), as a pure function
+ * (scenarios/validation_2026/experiments/respec_2026-11/step_by_step/car_ownership, s07_sequence.py final model; reference 0 cars), as a pure function
  * shared by CarOwnershipModelMd and the verification main().
  *
  * U_a = asc_a + b_a' x for a = 1, 2, 3+, x:
@@ -28,6 +28,9 @@ import java.util.*;
  *                      variable ln_density_centre)
  *   p16_2, p16_3, p16_4p   (2026-11-16a) persons 16+ = 2, 3, 4+ (reference 0-1), alternative-specific dummies replacing nonworking_adults in
  *                      car_ownership_coefficients_respec7.csv; a coefficient file without them (respec) scores as before
+ *   lic0, lic2, lic3p, unlic16   (2026-11-26, car_ownership_coefficients_licence1126.csv; SILO/estimation/04_car_ownership_rts) licensed persons
+ *                      16+ in the household = 0, 2, 3 or more (reference 1) and persons 16+ without a licence; terms estimated on the
+ *                      RTS 2017/18 on top of the ACS model (scaled by 0.833, no bedrooms); a coefficient file without them scores as before
  * Coefficient file: alternative,variable,value (alternative 1, 2, 3 = 3+ cars; 0 = constants of the specification).
  */
 public final class CarOwnershipRespec {
@@ -36,12 +39,19 @@ public final class CarOwnershipRespec {
 
     public static final String[] VARS = {"workers", "nonworking_adults", "children", "single_person", "sfd", "multifamily", "bedrooms",
             "ln_density", "acc_gain", "inc_lt25", "inc_25_50", "inc_50_100", "inc_gt100", "age10", "age10_sq", "inc_x_dens",
-            "p16_2", "p16_3", "p16_4p"};   // 2026-11-16a: persons 16+ = 2, 3, 4+ (reference 0-1); absent in a coefficient file = 0
+            "p16_2", "p16_3", "p16_4p", "lic0", "lic2", "lic3p", "unlic16"};   // 2026-11-16a: persons 16+ = 2, 3, 4+ (reference 0-1); absent in a coefficient file = 0
     private static final double K0 = Math.log(0.5), K1 = 0, K2 = Math.log(2.0);
 
     /** variable vector in the order of VARS */
     public static double[] vars(int workers, int persons16, int children, int size, double income, int age, String dwellingType, int bedrooms,
                                 double lnDensity, double accGain, double densityCentre) {
+        return vars(workers, persons16, children, size, income, age, dwellingType, bedrooms, lnDensity, accGain, densityCentre, -1);
+    }
+
+    /** as above with the licensed persons 16+ of the household (2026-11-26); licensed16 < 0 = not given, the licence variables are 0 */
+    public static double[] vars(int workers, int persons16, int children, int size, double income, int age, String dwellingType, int bedrooms,
+                                double lnDensity, double accGain, double densityCentre, int licensed16) {
+        final boolean lk = licensed16 >= 0;
         final double w = Math.min(workers, 6), na = Math.min(persons16 - Math.min(workers, persons16), 6), ch = Math.min(children, 6);
         final double x = Math.log(Math.max(income, 5000) / 50000.);
         final double a10 = (age - 45) / 10.;
@@ -49,7 +59,8 @@ public final class CarOwnershipRespec {
                 ("MF234".equals(dwellingType) || "MF5plus".equals(dwellingType)) ? 1 : 0, Math.min(bedrooms, 5), lnDensity, accGain,
                 Math.min(x, K0), Math.min(Math.max(x - K0, 0), K1 - K0), Math.min(Math.max(x - K1, 0), K2 - K1), Math.max(x - K2, 0),
                 a10, a10 * a10, x * (lnDensity - densityCentre),
-                persons16 == 2 ? 1 : 0, persons16 == 3 ? 1 : 0, persons16 >= 4 ? 1 : 0};
+                persons16 == 2 ? 1 : 0, persons16 == 3 ? 1 : 0, persons16 >= 4 ? 1 : 0,
+                lk && licensed16 == 0 ? 1 : 0, lk && licensed16 == 2 ? 1 : 0, lk && licensed16 >= 3 ? 1 : 0, lk ? Math.max(persons16 - licensed16, 0) : 0};
     }
 
     /** utilities of 1, 2, 3+ cars (0 cars = 0) */

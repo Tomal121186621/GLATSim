@@ -31,9 +31,9 @@ from biogeme.expressions import Beta, Variable, WeightedLogSumExp, exp, log
 from biogeme.parameters import Parameters
 from biogeme.results_processing import get_pandas_estimated_parameters
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = f"{HERE}/../input/data/estimation/school_hs_estimation"
-OUT = os.path.abspath(f"{HERE}/../output")
+HERE = os.path.dirname(os.path.realpath(__file__))
+DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../input/data/estimation/school_hs_estimation")) + "/"
+OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../output"))
 
 START = {
     'MU_size': 0.6637,

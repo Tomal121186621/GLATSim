@@ -19,12 +19,12 @@ MILES/
 │   ├── coefficients/        write_residential_location, write_car_ownership, write_workplace_choice, write_school_location, write_zone_attributes
 │   ├── checks/              check_* : engine utilities against the Biogeme estimates
 │   ├── calibration/         calibrate.py, calibrated_parameters.json
-│   ├── run/                 write_properties, run_silo.sh, run_seeds, choose_seed
+│   ├── run/                 adopted_settings.sh, write_properties, run_silo.sh, run_seeds, choose_seed
 │   ├── schools/             school inventory, school-choice estimation, assign_schools, assign_all_seeds
 │   ├── lib/                 residential-location and workplace libraries
 │   └── validation/          validate_landuse, aggregate_seeds, final_tables
 ├── activity/                Activities (DAYMAP, Daily Activity Model for Agent Plans)
-│   ├── engine/ABIT/         engine source (package abm.models.maryland); abit_changes.patch
+│   ├── engine/DAYMAP/       engine source (package abm.models.maryland), built on the ABIT code base
 │   ├── parameters/          coefficients and survey distributions of the current models
 │   ├── build_parameters.py  writes parameters/ from the estimation results
 │   ├── write_properties.py, run_activity_model.py, run_replications.py, choose_replication.py
@@ -37,12 +37,13 @@ MILES/
 │   ├── engine/matsim-run/   RunBaltimoreToll; engine/transit-mapping/ (pt2matsim)
 │   ├── network/             OpenStreetMap network, speeds and capacities, count matching, tolls
 │   ├── transit/             GTFS merge and mapping
-│   ├── run_seeds.sh         five seeds of the 2024 assignment
+│   ├── run_seeds.sh         several seeds of the 2024 assignment
 │   └── validation/          counts, screenlines, continuous counters, regional checks, validation map
 ├── pipeline/                run_chain.py, activities_to_matsim, snap_to_network, skims_from_matsim, transit_skim, accessibility
 ├── estimation/
 │   ├── development/         specification search by model family
-│   └── package/             one folder per model: Biogeme script, notebook, instructions
+│   ├── package/             SILO/ and DAYMAP/: one folder per model with its estimation script, notebook, instructions
+│   └── website/             builds the estimation tables of this website from the published estimates
 ├── reports/                 validation reports and figures
 └── docs/                    this website
 ```

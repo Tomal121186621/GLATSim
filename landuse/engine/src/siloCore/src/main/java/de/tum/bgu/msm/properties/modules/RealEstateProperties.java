@@ -29,6 +29,7 @@ public class RealEstateProperties {
     public final String constructionRegionPermitsFile;
     public final boolean pricingAfterEventModels;   // Baltimore 2026-11-17: see Simulator.finishYear
     public final String structuralVacancyFile;   // Baltimore 2026-11-17: region,rate (StructuralVacancy); empty = the dwelling-type defaults
+    public final String pricingIndexFile;   // Baltimore 2026-11-26e: year,type,factor (PricingModelImpl); empty = the vacancy rule in every year
 
     public RealEstateProperties(ResourceBundle bundle) {
         PropertiesUtil.newPropertySubmodule("Real state properties");
@@ -53,6 +54,7 @@ public class RealEstateProperties {
         constructionRegionSharesFile = PropertiesUtil.getStringProperty(bundle, "construct.dwelling.region.shares.file", "");
         constructionRegionPermitsFile = PropertiesUtil.getStringProperty(bundle, "construct.dwelling.region.permits.file", "");
         structuralVacancyFile = PropertiesUtil.getStringProperty(bundle, "structural.vacancy.file", "");
+        pricingIndexFile = PropertiesUtil.getStringProperty(bundle, "pricing.observed.index.file", "");
         pricingAfterEventModels = PropertiesUtil.getBooleanProperty(bundle, "pricing.after.population.control", false);
     }
 }

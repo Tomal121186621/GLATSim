@@ -9,7 +9,7 @@
     | **Router** | SwissRailRaptor, walk access to every stop, car access to rail stations with park-and-ride |
     | **Boarding** | any vehicle that serves the traveller's alighting stop |
     | **Stuck vehicles** | kept in the simulation |
-    | **Mode** | fixed by DAYMAP (Daily Activity Model for Agent Plans); MATSim chooses the access, the stops, the lines and the departure |
+    | **Mode** | fixed by DAYMAP (Daily Activity Model for Agent Plans), bus or train included; MATSim chooses the access, the stops, the lines and the departure |
 
 DAYMAP decides who travels by transit. MATSim finds each transit trip a route through the timetable and
 simulates the vehicles and their passengers. This page describes the transit network, how it is simulated, and why
@@ -60,15 +60,18 @@ The set-up follows published MATSim practice (Table 2).
 | Transit vehicles | Every route runs on its own links between consecutive stops. Link speeds are set so that no trip is late, with 30 s at every stop for boarding and alighting; stops with the same scheduled minute are spread evenly. Vehicles wait at each stop for the scheduled departure. | Open Berlin scenario: MATSim's GTFS tool with its pseudo network and its speed rule [1, 2] |
 | Stuck vehicles | Kept; a vehicle blocked for 120 s is pushed on, not removed. | MATSim default, Open Berlin scenario [2] |
 | Boarding | A traveller boards any vehicle that serves the stop where they plan to get off. | Recommendation of the MATSim developers for travellers stranded after a missed vehicle [3] |
-| Walk access and egress | Every stop; search from 4 km, widened in 2 km steps until a stop is found. | SwissRailRaptor default |
+| Walk access and egress | Every stop; search from 1,600 m, widened in 200 m steps until a stop is found. | The one-mile walk access of the transit skims on which DAYMAP's bus and train alternatives are estimated |
+| Bus or train | The choice of DAYMAP is kept: a bus trip is routed on the bus routes with walk access, a train trip on the full schedule. | — |
+| Waiting and walking | A minute of waiting, or of walking to, from and between stops, counts as two in-vehicle minutes. | Meta-analyses of values of time: 1.5 to 2.5 [6, 7] |
+| Vehicle capacity | The router skips departures that were full in the last iteration. Capacity of a sampled vehicle: 97.5 % quantile of a Poisson count with mean 0.1 × the nominal capacity. | — |
 | Car access and egress | Only for persons whose household owns a car and who hold a licence; only to rail, Metro and Light RailLink stations with park-and-ride (Section 3), and only when the trip rides rail; search up to 25 km. Car access only from home, car egress only to home. | SBB's intermodal SwissRailRaptor (person and stop filters) [4]; the park-and-ride tour rule of the eqasim Paris study [5] |
 | Car access traffic | Drives to and from the station are routed and simulated on the road network like any car trip. | — |
-| Scoring of travel | Every travel minute is valued alike (car, car passenger, transit door to door, drive access); money at the traveller's value of time (half the household income per working hour); car operating cost \$0.1112/km (AAA 2017); transit fares are flat per ride and so do not affect the route. | The generalised cost of the DAYMAP work tour-mode model, so that MATSim routes travellers with the trade-offs DAYMAP was estimated with |
+| Scoring of travel | Every in-vehicle minute is valued alike (car, car passenger, transit, drive access); waiting and walking as in the row above; money at the traveller's value of time (half the household income per working hour); car operating cost \$0.1112/km (AAA 2017); transit fares are flat per ride and so do not affect the route. | The generalised cost of the DAYMAP work tour-mode model, so that MATSim routes travellers with the trade-offs DAYMAP was estimated with |
 | Transfer penalty | −0.13 utils per transfer, about 10 in-vehicle minutes | Open Berlin scenario, about 9 min [2] |
 | Transfer walk | Walks between stops for a transfer up to 300 m | Open Berlin and the other VSP scenarios [2]; MATSim default 100 m |
 | Walk instead of transit | Not allowed while a transit route exists. | Modes are fixed by DAYMAP |
 
-Mode choice stays off: a transit trip of DAYMAP remains a transit trip. Each iteration, 15 % of agents reroute
+Mode choice stays off: a bus trip of DAYMAP remains a bus trip and a train trip a train trip. Each iteration, 15 % of agents reroute
 (which may change the stops, the lines and the access mode) and 10 % shift departure times; plans are no longer changed
 after iteration 90.
 
@@ -118,3 +121,6 @@ counts.
    ([matsim-sbb-extensions](https://github.com/SchweizerischeBundesbahnen/matsim-sbb-extensions)).
 5. Yin et al. (2022). Evaluation of low traffic neighborhoods: the Paris case study. MATSim User Meeting 2022
    ([slides](https://matsim.org/conferences/mum2022/presentations/Yin_EtAl_MUM_2022_Presentation.pdf)).
+6. Wardman, M. (2004). Public transport values of time. *Transport Policy* 11(4), 363–377.
+7. Abrantes, P. A. L., Wardman, M. R. (2011). Meta-analysis of UK values of travel time: an update.
+   *Transportation Research Part A* 45(1), 1–17.

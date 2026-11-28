@@ -17,7 +17,7 @@ MILES is a chain of five components. Each component's output is the next one's i
 | 1 | Synthetic population (CVAE) | Census microdata | Households, persons, dwellings, jobs and workplaces of 2016 |
 | 2 | Land use (SILO) | The 2016 base | Persons, households, dwellings and jobs of every year to 2024 |
 | 3 | School location | Students of each year | The school of every student |
-| 4 | Activities: DAYMAP (Daily Activity Model for Agent Plans) | Population, jobs and schools of 2024 | One weekday plan per person: activities, locations, times, tour modes |
+| 4 | Activities: DAYMAP (Daily Activity Model for Agent Plans) | Population, cars, jobs and schools of 2024 | One weekday plan per person: activities, locations, times, modes |
 | 5 | Traffic assignment (MATSim) | Weekday plans | Routes, departure times, link volumes, travel times |
 
 ## Time line
@@ -58,12 +58,13 @@ Estimated
   destinations, stops, tour formation and tour mode choice.
 
 Imposed
-: A quantity is set to observed data: county population and employment totals, construction, deaths, job changes,
-  incomes and school seats.
+: A quantity is set to observed data: county population totals and their age structure, employment, construction,
+  housing costs, death rates, school seats and the work-at-home shares of the simulated year.
 
 Calibrated
 : A parameter is adjusted until a model output matches a target: the moving decision, the workplaces of residents of
-  Pennsylvania, Delaware and West Virginia, and the rates of births, marriages, divorces and leaving home ([calibration](../calibration-validation/calibration.md)).
+  Pennsylvania, Delaware and West Virginia, the rates of births, marriages, divorces and leaving home, and the
+  constants of car ownership, which are shifted to the ACS car shares of the base year ([calibration](../calibration-validation/calibration.md)).
 
 Assumed
 : A value is set without estimation or calibration: the car skims, the rules for free speeds and capacities, the

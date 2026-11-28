@@ -113,11 +113,12 @@ added from the Census block counts, reduced to the share on the market.
 
 | Item | Count |
 |---|---|
-| Households | 4,704,934 |
-| Persons | 12,488,143 |
-| Employed persons | 6,453,136 |
-| Dwellings (vacant) | 4,862,410 (157,476) |
-| Jobs (vacant) | 6,722,717 (269,581) |
+| Households | 4,756,105 |
+| Persons | 12,620,150 |
+| Employed persons | 6,510,095 |
+| Dwellings (vacant) | 4,915,024 (158,919) |
+| Jobs (vacant) | 6,782,055 (271,960) |
 
-For Maryland residents, the county-to-county commuting flows correlate with the ACS 2016–2020 flows at 0.992. The fit
-of the population is reported in [validation](../calibration-validation/validation/index.md).
+Household cars follow the ACS 2014–2018 joint distribution of cars, workers and persons aged 16+, with the car
+distribution of each county kept. The fit of the population is reported in
+[validation](../calibration-validation/validation/index.md).

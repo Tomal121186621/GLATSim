@@ -27,8 +27,24 @@ index b959c5d..d718957 100644
              householdData.removePerson(pp.getId());
          }
          householdData.removeHousehold(householdId);
+diff --git a/siloCore/src/main/java/de/tum/bgu/msm/data/household/IncomeAdjustment.java b/siloCore/src/main/java/de/tum/bgu/msm/data/household/IncomeAdjustment.java
+index b8c2986..40fd4c6 100644
+--- a/siloCore/src/main/java/de/tum/bgu/msm/data/household/IncomeAdjustment.java
++++ b/siloCore/src/main/java/de/tum/bgu/msm/data/household/IncomeAdjustment.java
+@@ -64,7 +64,10 @@ public class IncomeAdjustment extends RandomizableConcurrentFunction<Void> {
+             final double grown = current * wageGrowthFactor * ageEarningsRatio();
+             return (int) Math.max(0, Math.round(grown + random.nextGaussian() * 0.05 * grown));
+         } else if (occ == Occupation.RETIREE) {
+-            return Math.max(current, retireeIncomeFloor);
++            // Baltimore 2026-11-26j: the floor is applied once, at retirement (EducationModelMd), no longer to every retiree every year.
++            // Applied yearly it also lifted the base-year retirees: non-employed persons aged 65-74 below $15,000 fell from 33 % (base)
++            // to 9 % after four years, against 35-38 % in the ACS (PUMS 2014-18 and 2020-24, Maryland).
++            return current;
+         } else if (occ == Occupation.UNEMPLOYED) {
+             // Baltimore 2026 (end of the unemployment benefit): the benefit set at job loss (half the earnings, at most $22,360) was
+             // kept for the rest of the person's life; non-employed persons aged 26-55 had a median income of $5,000-15,000 in
 diff --git a/siloCore/src/main/java/de/tum/bgu/msm/data/job/JobDataManagerImpl.java b/siloCore/src/main/java/de/tum/bgu/msm/data/job/JobDataManagerImpl.java
-index ca4179f..0e2d4d3 100644
+index ca4179f..7f61b3d 100644
 --- a/siloCore/src/main/java/de/tum/bgu/msm/data/job/JobDataManagerImpl.java
 +++ b/siloCore/src/main/java/de/tum/bgu/msm/data/job/JobDataManagerImpl.java
 @@ -88,6 +88,7 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
@@ -39,12 +55,24 @@ index ca4179f..0e2d4d3 100644
          final String verify = System.getProperty("silo.jobchoice.verify");
          if (verify != null && !verify.isBlank()) verifyRts(verify);
          calculateJobDensityByZone();
-@@ -756,11 +757,18 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
+@@ -621,7 +622,10 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
+         s.hhs = hh == null ? 1 : Math.min(8, hh.getHhSize());
+         s.w2 = workers >= 2 ? 1 : 0;
+         s.carSeg = cars <= 0 ? 0 : (cars < workers ? 1 : 2);
+-        s.incGroup = householdIncome < 40000 ? 1 : (householdIncome < 75000 ? 2 : (householdIncome < 125000 ? 3 : 4));
++        // 2026-11-28a: bounds from choice.income.group.bounds (default 40000,75000,125000 = as before; the estimation groups whole survey
++        // income classes, which gives 33856,72550,145099 in 2016 $)
++        final int[] ib = Properties.get().jobData.choiceIncomeGroupBounds;
++        s.incGroup = householdIncome < ib[0] ? 1 : (householdIncome < ib[1] ? 2 : (householdIncome < ib[2] ? 3 : 4));
+         return s;
+     }
+ 
+@@ -756,11 +760,18 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
      // 2026-10-28 (rts3, jobchoice/job_choice_rts3_spec.md): bases hiearn (share of the zone's jobs earning > $3,333 a month, fixed,
      // zone attribute file) and off_sh, ret_sh, ind_sh (office / retail / industrial share of all the zone's jobs, recomputed every year
      // from the job list); person variables lic (driving licence), hhs (household size, capped at 8), rurh (rural home zone, attribute file)
 -    private static final String[] RTS_BASE = {"t", "lt", "ls", "intra", "cs", "cc", "dc", "hiearn", "off_sh", "ret_sh", "ind_sh"};
-+    // 2026-11-09 (job.choice.model = respec, side_experiments/respec_2026-11/step_by_step/workplace w04 final): base accw = non-work
++    // 2026-11-09 (job.choice.model = respec, scenarios/validation_2026/experiments/respec_2026-11/step_by_step/workplace w04 final): base accw = non-work
 +    // logsum accessibility of the workplace zone for the seeker's segment (car segment against workers x income group, the indexing
 +    // of the estimation data w01_data.py), read from job.choice.accessibility.file; the centred person interactions of the estimation
 +    // (t x (x - mean)) are folded into b_t in the coefficient file
@@ -59,7 +87,7 @@ index ca4179f..0e2d4d3 100644
      private String[] jcRegionNames = new String[0];
      private int[] jcRegion;          // region index of a zone id, -1 = base region
      private float[][] jcLogsum;      // [carSeg * 4 + incGroup - 1][index(h) * n + index(j)]
-@@ -816,6 +824,7 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
+@@ -816,6 +827,7 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
          if (e[2] != 0) v += e[2] * jcLogsum[s.carSeg * 4 + s.incGroup - 1][jcLsIndex[hz] * jcLsN + jcLsIndex[jz]];
          if (hz == jz) v += e[3];
          if (jcRts3 && jz < jcHiearn.length) v += e[7] * jcHiearn[jz] + e[8] * jcOffSh[jz] + e[9] * jcRetSh[jz] + e[10] * jcIndSh[jz];
@@ -67,7 +95,7 @@ index ca4179f..0e2d4d3 100644
          if (hs != js) v += e[4];
          if (jcCounty[hz] != jcCounty[jz]) v += e[5];
          if (js == 11 && hs != 11) v += e[6];
-@@ -856,11 +865,12 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
+@@ -856,11 +868,12 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
                          jcState[z] = Integer.parseInt(f[iS].trim()); jcCounty[z] = Integer.parseInt(f[iC].trim());
                          if (iR >= 0) regionOf[z] = f[iR].trim();
                      }
@@ -82,7 +110,7 @@ index ca4179f..0e2d4d3 100644
                  } catch (java.io.IOException e) {
                      throw new RuntimeException("Could not read the job choice files " + file, e);
                  }
-@@ -889,6 +899,46 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
+@@ -889,6 +902,46 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
          }
          if (!Boolean.getBoolean("silo.jobchoice.verify.fileShares")) updateJobMixShares();
          logger.info("Workplace choice (rts3): zone attributes read from " + properties.jobData.jobChoiceZoneAttributesFile);
@@ -129,7 +157,7 @@ index ca4179f..0e2d4d3 100644
      }
  
      /**
-@@ -924,6 +974,8 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
+@@ -924,6 +977,8 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
                      sk.female = Double.parseDouble(x[wh.indexOf("female")].trim()); sk.young = age < 30 ? 1 : 0; sk.old = age >= 55 ? 1 : 0;
                      sk.carSeg = Integer.parseInt(x[wh.indexOf("car_segment")].trim()); sk.incGroup = Integer.parseInt(x[wh.indexOf("income_group")].trim());
                      sk.lic = Double.parseDouble(x[wh.indexOf("driving_licence")].trim()); sk.hhs = Double.parseDouble(x[wh.indexOf("hh_size_capped_8")].trim());
@@ -138,8 +166,128 @@ index ca4179f..0e2d4d3 100644
                      final int hz = Integer.parseInt(x[wh.indexOf("home_zone")].trim());
                      final double[] eff = rtsCoefficients(sk, jcState[hz], hz);
                      final double[] v = new double[nz]; double mx = Double.NEGATIVE_INFINITY;
+@@ -991,7 +1046,7 @@ public class JobDataManagerImpl implements UpdateListener, JobDataManager {
+         logger.info("Workplace choice (rts): regions " + Arrays.toString(jcRegionNames) + ", mode-choice logsums of 12 segments read from " + dir + " (" + jcLsN + " zones)");
+     }
+     /**
+-     * Baltimore 2026 (estimated workplace choice, 2_silo/jobchoice/ESTIMATION_REPORT.md): weight of one sampled vacant job =
++     * Baltimore 2026 (estimated workplace choice, SILO/jobchoice/ESTIMATION_REPORT.md): weight of one sampled vacant job =
+      * exp(V), V = g_type + b_time t + b_lntime ln(1+t) + b_time_low t low + b_time_high t high + (b_state + b_state_high high)
+      * crossState + b_county crossCounty + b_to_dc toDC, t = car peak time (min). The candidates are a uniform sample of the
+      * vacancies of the year, so a zone's number of vacancies of each type is the size term (coefficient 1, estimated 0.997).
+diff --git a/siloCore/src/main/java/de/tum/bgu/msm/models/demography/leaveParentalHousehold/LeaveParentHhModelImpl.java b/siloCore/src/main/java/de/tum/bgu/msm/models/demography/leaveParentalHousehold/LeaveParentHhModelImpl.java
+index 3d7c23f..31d5ccb 100644
+--- a/siloCore/src/main/java/de/tum/bgu/msm/models/demography/leaveParentalHousehold/LeaveParentHhModelImpl.java
++++ b/siloCore/src/main/java/de/tum/bgu/msm/models/demography/leaveParentalHousehold/LeaveParentHhModelImpl.java
+@@ -55,6 +55,10 @@ public class LeaveParentHhModelImpl extends AbstractModel implements LeaveParent
+     // Baltimore 2026 (roommate households): host households by region and the counts of the year
+     private final java.util.Map<Integer, List<Integer>> hostsByRegion = new java.util.HashMap<>();
+     private int joined, formed;
++    // Baltimore 2026 (2026-11-26d): who forms an own household - see ownShare()
++    private final List<double[]> aloneRows = new ArrayList<>();   // {age_from, age_to, employed, licence, share living alone}
++    private double[] aloneScale = new double[0];                  // per age band of the file: (1 - join share) / mean share of the year's children
++    private final List<int[]> aloneBands = new ArrayList<>();     // {age_from, age_to}
+ 
+ 
+     public LeaveParentHhModelImpl(DataContainer dataContainer, MovesModel move,
+@@ -70,6 +74,58 @@ public class LeaveParentHhModelImpl extends AbstractModel implements LeaveParent
+ 
+     @Override
+     public void setup() {
++        final String file = properties.demographics.leaveParentsAloneFile;
++        if (file != null && !file.isEmpty()) {
++            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(properties.main.baseDirectory + file))) {
++                final List<String> h = java.util.Arrays.asList(r.readLine().trim().split(","));
++                final int i0 = h.indexOf("age_from"), i1 = h.indexOf("age_to"), ie = h.indexOf("employed"), il = h.indexOf("licence"), ip = h.indexOf("share_alone");
++                if (i0 < 0 || i1 < 0 || ie < 0 || il < 0 || ip < 0) throw new RuntimeException(file + ": needs columns age_from,age_to,employed,licence,share_alone");
++                String l;
++                while ((l = r.readLine()) != null) {
++                    if (l.trim().isEmpty()) continue;
++                    final String[] c = l.split(",");
++                    final double[] row = {Double.parseDouble(c[i0].trim()), Double.parseDouble(c[i1].trim()), Double.parseDouble(c[ie].trim()), Double.parseDouble(c[il].trim()), Double.parseDouble(c[ip].trim())};
++                    aloneRows.add(row);
++                    boolean known = false;
++                    for (int[] b : aloneBands) if (b[0] == (int) row[0] && b[1] == (int) row[1]) known = true;
++                    if (!known) aloneBands.add(new int[]{(int) row[0], (int) row[1]});
++                }
++            } catch (java.io.IOException e) {
++                throw new RuntimeException("Could not read " + file, e);
++            }
++            logger.info("  Leaving the parental home: own household by employment and licence (demographics.leave.parents.alone.file = " + file + ", " + aloneRows.size() + " rows)");
++        }
++        if (properties.demographics.leaveParentsMinAge > 0) logger.info("  Leaving the parental home: from age " + properties.demographics.leaveParentsMinAge + " (demographics.leave.parents.min.age)");
++    }
++
++    private int aloneBand(int age) {
++        for (int b = 0; b < aloneBands.size(); b++) if (age >= aloneBands.get(b)[0] && age <= aloneBands.get(b)[1]) return b;
++        return -1;
++    }
++
++    /** share living alone among singles of the person's age band, employment and licence (file); -1 = age outside the file */
++    private double aloneShare(Person p) {
++        final int e = p.getOccupation() == de.tum.bgu.msm.data.person.Occupation.EMPLOYED ? 1 : 0, l = p.hasDriverLicense() ? 1 : 0;
++        for (double[] row : aloneRows) if (p.getAge() >= row[0] && p.getAge() <= row[1] && (int) row[2] == e && (int) row[3] == l) return row[4];
++        return -1;
++    }
++
++    /**
++     * Baltimore 2026 (2026-11-26d): probability that a leaver forms an own household instead of joining a roommate household.
++     * Before, it was 1 - join share for everybody, so that the new one-person households were a random draw of the children at home:
++     * of those aged 18-24 formed in 2016-2018, 61 % were employed and 70 % held a licence, against 83 % and 86 % of the one-person
++     * households of that age in the base year (and 9,500 persons aged 16-17 lived alone, 177 in the base year). With the licence terms
++     * of the car ownership model these households stay without a car (Maryland households without a car 8.7 % -> 10.1 % by 2024).
++     * Now the probability is proportional to the share living alone among the singles of the base year with the person's age band,
++     * employment and licence (file), scaled each year so that the mean over the children at home of the band stays 1 - join share.
++     * The number of leavers and the split between own and roommate households are unchanged; only who takes which changes.
++     */
++    private double ownShare(Person p) {
++        final double join = properties.demographics.leaveParentsJoinShare;
++        final int b = aloneRows.isEmpty() ? -1 : aloneBand(p.getAge());
++        final double s = b < 0 ? -1 : aloneShare(p);
++        if (s < 0 || aloneScale.length <= b || aloneScale[b] <= 0) return 1 - join;
++        return Math.min(1, aloneScale[b] * s);
+     }
+ 
+     @Override
+@@ -78,6 +134,18 @@ public class LeaveParentHhModelImpl extends AbstractModel implements LeaveParent
+         joined = formed = 0;
+         hostsByRegion.clear();
+         if (properties.demographics.leaveParentsJoinShare <= 0) return;
++        if (!aloneRows.isEmpty()) {   // 2026-11-26d: yearly scale of the own-household shares (see ownShare)
++            final double[] sum = new double[aloneBands.size()], n = new double[aloneBands.size()];
++            for (Person p : householdDataManager.getPersons()) {
++                if (p.getRole() != PersonRole.CHILD || p.getHousehold() == null || p.getHousehold().getHhSize() < 2) continue;
++                final int b = aloneBand(p.getAge());
++                if (b < 0) continue;
++                final double s = aloneShare(p);
++                if (s >= 0) { sum[b] += s; n[b]++; }
++            }
++            aloneScale = new double[aloneBands.size()];
++            for (int b = 0; b < aloneScale.length; b++) aloneScale[b] = sum[b] > 0 ? (1 - properties.demographics.leaveParentsJoinShare) * n[b] / sum[b] : 0;
++        }
+         for (Household hh : householdDataManager.getHouseholds()) {
+             if (isHost(hh)) hostsByRegion.computeIfAbsent(regionOf(hh), k -> new ArrayList<>()).add(hh.getId());
+         }
+@@ -111,7 +179,7 @@ public class LeaveParentHhModelImpl extends AbstractModel implements LeaveParent
+      * form); if no host is found among 20 draws, or otherwise, the leaver forms a one-person household as before.
+      */
+     private boolean joinHost(Person per) {
+-        if (per.getAge() < 18 || per.getAge() > 34 || random.nextDouble() >= properties.demographics.leaveParentsJoinShare) return false;
++        if (per.getAge() < 18 || per.getAge() > 34 || random.nextDouble() < ownShare(per)) return false;   // 2026-11-26d: ownShare = 1 - join share when no file is set
+         final Household parents = per.getHousehold();
+         final List<Integer> hosts = hostsByRegion.get(regionOf(parents));
+         if (hosts == null || hosts.isEmpty()) return false;
+@@ -146,7 +214,7 @@ public class LeaveParentHhModelImpl extends AbstractModel implements LeaveParent
+     @Override
+     public boolean handleEvent(LeaveParentsEvent event) {
+         final Person per = householdDataManager.getPersonFromId(event.getPersonId());
+-        if (per != null && qualifiesForParentalHHLeave(per)) {
++        if (per != null && qualifiesForParentalHHLeave(per) && per.getAge() >= properties.demographics.leaveParentsMinAge) {   // 2026-11-26d: minimum age
+             final double prob = strategy.calculateLeaveParentsProbability(per) * properties.demographics.localLeaveParentsAdjuster;   // Baltimore 2026: calibrated to the share of adults 18-34 living with parents
+             if (random.nextDouble() < prob) {
+                 return leaveHousehold(per);
 diff --git a/siloCore/src/main/java/de/tum/bgu/msm/models/realEstate/pricing/PricingModelImpl.java b/siloCore/src/main/java/de/tum/bgu/msm/models/realEstate/pricing/PricingModelImpl.java
-index 99defa7..2486d86 100644
+index 99defa7..22605e5 100644
 --- a/siloCore/src/main/java/de/tum/bgu/msm/models/realEstate/pricing/PricingModelImpl.java
 +++ b/siloCore/src/main/java/de/tum/bgu/msm/models/realEstate/pricing/PricingModelImpl.java
 @@ -3,6 +3,7 @@ package de.tum.bgu.msm.models.realEstate.pricing;
@@ -150,7 +298,7 @@ index 99defa7..2486d86 100644
  import de.tum.bgu.msm.models.AbstractModel;
  import de.tum.bgu.msm.properties.Properties;
  import de.tum.bgu.msm.utils.SiloUtil;
-@@ -22,9 +23,11 @@ public final class PricingModelImpl extends AbstractModel implements PricingMode
+@@ -22,14 +23,26 @@ public final class PricingModelImpl extends AbstractModel implements PricingMode
  
      private final static Logger logger = LogManager.getLogger(PricingModelImpl.class);
      private final PricingStrategy strategy;
@@ -162,7 +310,46 @@ index 99defa7..2486d86 100644
          this.strategy = strategy;
      }
  
-@@ -63,6 +66,9 @@ public final class PricingModelImpl extends AbstractModel implements PricingMode
+     private Map<DwellingType, Map<Integer, Integer>> changeRateDistribution;
+     private PrintWriter priceWriter;
++    /**
++     * Baltimore 2026-11-26e: observed yearly change of the real monthly housing cost by dwelling type (pricing.observed.index.file:
++     * year,type,factor). In the years of the file the price of every dwelling of the type is multiplied by the factor instead of the
++     * vacancy rule. Why: the rule's slopes are the stock ones (-10 / -1 / -0.1 around the structural vacancy, cap 10 % a year); with the
++     * vacant stock falling from 3.2 % to 1.3 % they raised real prices by 4-8 % a year (SFD +59 % 2016-2023, 74 % of the dwellings at
++     * the cap in 2023; Maryland dwellings of $3,000 or more a month in 2024: 30 % against 6.7 % in the ACS), while the observed real
++     * cost was flat (ACS PUMS five-year files 2013-17 to 2020-24, Maryland, 2016 $: mean 1,588 -> 1,515). Years outside the file use
++     * the vacancy rule as before.
++     */
++    private final Map<String, Double> observedIndex = new java.util.HashMap<>();   // "year|type" -> factor
+ 
+     @Override
+     public void setup() {
+@@ -40,6 +53,23 @@ public final class PricingModelImpl extends AbstractModel implements PricingMode
+                 "/pricingModel.csv", false);
+ 
+         priceWriter.println("year,type,rate_bin,count");
++        final String file = properties.realEstate.pricingIndexFile;
++        if (file != null && !file.isEmpty()) {
++            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(properties.main.baseDirectory + file))) {
++                final List<String> h = java.util.Arrays.asList(r.readLine().trim().split(","));
++                final int iy = h.indexOf("year"), it = h.indexOf("type"), ifa = h.indexOf("factor");
++                if (iy < 0 || it < 0 || ifa < 0) throw new RuntimeException(file + ": needs columns year,type,factor");
++                String l;
++                while ((l = r.readLine()) != null) {
++                    if (l.trim().isEmpty()) continue;
++                    final String[] c = l.split(",");
++                    observedIndex.put(c[iy].trim() + "|" + c[it].trim(), Double.parseDouble(c[ifa].trim()));
++                }
++            } catch (java.io.IOException e) {
++                throw new RuntimeException("Could not read " + file, e);
++            }
++            logger.info("  Pricing: observed real cost index by year and dwelling type (pricing.observed.index.file = " + file + ", " + observedIndex.size() + " rows); vacancy rule in other years");
++        }
+ 
+     }
+ 
+@@ -63,6 +93,9 @@ public final class PricingModelImpl extends AbstractModel implements PricingMode
          priceWriter.flush();
      }
  
@@ -172,32 +359,47 @@ index 99defa7..2486d86 100644
      @Override
      public void endSimulation() {
          priceWriter.close();
-@@ -88,7 +94,7 @@ public final class PricingModelImpl extends AbstractModel implements PricingMode
+@@ -88,8 +121,12 @@ public final class PricingModelImpl extends AbstractModel implements PricingMode
              int currentPrice = dd.getPrice();
              int region = dataContainer.getGeoData().getZones().get(dd.getZoneId()).getRegion().getId();
              double vacancyRateAtThisRegion = vacRate[dto][region];
 -            float structuralVacancyRate = dd.getType().getStructuralVacancyRate();
 +            float structuralVacancyRate = StructuralVacancy.rate(region, dd.getType());   // Baltimore 2026-11-17: by region when structural.vacancy.file is set
              double changeRate;
++            final Double observed = observedIndex.isEmpty() ? null : observedIndex.get(year + "|" + dd.getType().toString());   // 2026-11-26e
++            if (observed != null) {
++                changeRate = observed;
++            } else
              if (vacancyRateAtThisRegion == 0) {
                  changeRate = strategy.getPriceChangeRate(globalVacRate[dto], structuralVacancyRate);
+             } else {
 diff --git a/siloCore/src/main/java/de/tum/bgu/msm/models/relocation/migration/InOutMigrationImpl.java b/siloCore/src/main/java/de/tum/bgu/msm/models/relocation/migration/InOutMigrationImpl.java
-index 19af4e0..2f3b5eb 100644
+index 19af4e0..9dd359d 100644
 --- a/siloCore/src/main/java/de/tum/bgu/msm/models/relocation/migration/InOutMigrationImpl.java
 +++ b/siloCore/src/main/java/de/tum/bgu/msm/models/relocation/migration/InOutMigrationImpl.java
-@@ -49,7 +49,11 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
+@@ -49,7 +49,21 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
      private final Map<Integer, Map<Integer, Integer>> targetByYearByRegion = new HashMap<>();   // year -> region -> persons
      private final Map<Integer, Integer> targetRegionOfInmigrant = new HashMap<>();              // clone household id -> region
      private int outMigrationPPCounter;
 +    // Baltimore 2026-11-16: out-migration propensity by age of the householder (oldest member) for the regional control
 +    private int[] owFrom, owTo; private double[] owWeight; private double owMax = 0;
++    /**
++     * Baltimore 2026-11-26i: age structure of the regional control (population.control.age.by.region.file: Year,Region,age_from,age_to,
++     * Population; Census county estimates by age). Before, the households leaving and arriving in the end-of-year pass were a uniform
++     * draw of the region's own households, so migration could not change the age structure (Maryland 2024: ages 30-39 11.8 % against
++     * 13.95 %, ages 70-79 9.15 % against 7.38 %). Now, for a region with age targets, r_g = target share / current share of age band g
++     * (limited to 0.2 ... 5); an arriving household is drawn in proportion to the mean r_g of its members, a leaving household in
++     * proportion to the mean 1 / r_g. The totals, the gross exchange and the rule that arrivals are copies of residents are unchanged.
++     */
++    private int[] acFrom, acTo;
++    private final Map<Integer, Map<Integer, double[]>> ageTargets = new HashMap<>();   // year -> region -> population by age band
      private int inMigrationPPCounter;
 +    // Baltimore 2026-11-17: persons arriving from outside per person and year by region (gross control of the end-of-year pass)
 +    private final Map<Integer, Double> inmigrationRate = new HashMap<>();
      private int lackOfDwellingFailedInmigration;
      private final java.util.TreeMap<Integer, Integer> failedByRegion = new java.util.TreeMap<>();   // Baltimore 2026 (2026-10-29): unplaced in-migrants by target region
  
-@@ -68,6 +72,20 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
+@@ -68,6 +82,35 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
      @Override
      public void setup() {
          populationControlMethod = properties.moves.populationControlTotal;
@@ -210,6 +412,21 @@ index 19af4e0..2f3b5eb 100644
 +            }
 +            logger.info("Out-migration of the regional control weighted by the householder's age: " + n + " age bands from " + properties.moves.outmigrationAgeWeightsFile);
 +        }
++        if (!properties.moves.populationControlAgeFile.isEmpty()) {   // 2026-11-26i
++            final TableDataSet w = SiloUtil.readCSVfile(properties.main.baseDirectory + properties.moves.populationControlAgeFile);
++            final java.util.TreeSet<Integer> from = new java.util.TreeSet<>();
++            final Map<Integer, Integer> to = new HashMap<>();
++            for (int i = 1; i <= w.getRowCount(); i++) { from.add((int) w.getValueAt(i, "age_from")); to.put((int) w.getValueAt(i, "age_from"), (int) w.getValueAt(i, "age_to")); }
++            acFrom = new int[from.size()]; acTo = new int[from.size()];
++            int k = 0;
++            for (int a : from) { acFrom[k] = a; acTo[k++] = to.get(a); }
++            for (int i = 1; i <= w.getRowCount(); i++) {
++                final int g = java.util.Arrays.binarySearch(acFrom, (int) w.getValueAt(i, "age_from"));
++                ageTargets.computeIfAbsent((int) w.getValueAt(i, "Year"), y -> new HashMap<>())
++                        .computeIfAbsent((int) w.getValueAt(i, "Region"), r -> new double[acFrom.length])[g] = w.getValueAt(i, "Population");
++            }
++            logger.info("Regional control with age structure: " + acFrom.length + " age bands, " + ageTargets.size() + " years from " + properties.moves.populationControlAgeFile);
++        }
 +        if (!properties.moves.populationControlInmigrationRateFile.isEmpty()) {
 +            final TableDataSet r = SiloUtil.readCSVfile(properties.main.baseDirectory + properties.moves.populationControlInmigrationRateFile);
 +            for (int i = 1; i <= r.getRowCount(); i++) inmigrationRate.put((int) r.getValueAt(i, "region"), (double) r.getValueAt(i, "rate"));
@@ -218,7 +435,7 @@ index 19af4e0..2f3b5eb 100644
          double scaleFactor = properties.main.scaleFactor;
          if (populationControlMethod.equals(MovesProperties.PopulationControlTotalMethod.POPULATION)) {
              String fileName = properties.main.baseDirectory + properties.moves.populationCOntrolTotalFile;
-@@ -132,6 +150,22 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
+@@ -132,6 +175,56 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
          failedByRegion.clear();
      }
  
@@ -238,10 +455,44 @@ index 19af4e0..2f3b5eb 100644
 +        return hhs.get((int) (hhs.size() * random.nextDouble()));
 +    }
 +
++    private int ageBand(int age) {
++        for (int g = 0; g < acFrom.length; g++) if (age >= acFrom[g] && age <= acTo[g]) return g;
++        return age < acFrom[0] ? 0 : acFrom.length - 1;
++    }
++
++    /** 2026-11-26i: r_g = target share / current share of the region's age bands (null = no age targets for the region and year) */
++    private double[] ageRatios(int year, int region, List<Household> hhs) {
++        if (acFrom == null) return null;
++        final Map<Integer, double[]> byRegion = ageTargets.getOrDefault(year + 1, ageTargets.get(year));
++        final double[] target = byRegion == null ? null : byRegion.get(region);
++        if (target == null) return null;
++        final double[] current = new double[acFrom.length];
++        double ct = 0, tt = 0;
++        for (Household hh : hhs) for (Person p : hh.getPersons().values()) { current[ageBand(p.getAge())]++; ct++; }
++        for (double v : target) tt += v;
++        if (ct <= 0 || tt <= 0) return null;
++        final double[] r = new double[acFrom.length];
++        for (int g = 0; g < r.length; g++) r[g] = current[g] <= 0 ? 5 : Math.max(0.2, Math.min(5, (target[g] / tt) / (current[g] / ct)));
++        return r;
++    }
++
++    /** 2026-11-26i: a household drawn in proportion to the mean r_g (arriving) or the mean 1 / r_g (leaving) of its members */
++    private Household drawByAge(List<Household> hhs, double[] r, boolean leaving) {
++        double max = 0;
++        for (double v : r) max = Math.max(max, leaving ? 1 / v : v);
++        for (int k = 0; k < 10000; k++) {
++            final Household h = hhs.get((int) (hhs.size() * random.nextDouble()));
++            double w = 0; int n = 0;
++            for (Person p : h.getPersons().values()) { final double v = r[ageBand(p.getAge())]; w += leaving ? 1 / v : v; n++; }
++            if (n > 0 && random.nextDouble() * max < w / n) return h;
++        }
++        return hhs.get((int) (hhs.size() * random.nextDouble()));
++    }
++
      /** Baltimore 2026: households grouped by the region of their dwelling */
      private Map<Integer, List<Household>> householdsByRegion() {
          final Map<Integer, List<Household>> byRegion = new HashMap<>();
-@@ -164,7 +198,7 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
+@@ -164,7 +257,7 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
              if (target < current) {
                  int created = 0;
                  while (created < current - target) {
@@ -250,7 +501,7 @@ index 19af4e0..2f3b5eb 100644
                      events.add(new MigrationEvent(h, MigrationEvent.Type.OUT));
                      created += h.getHhSize();
                  }
-@@ -186,42 +220,49 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
+@@ -186,42 +279,50 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
  
      /** Baltimore 2026, second pass of the regional control: after all events of the year (residential moves between regions
       *  included) the remaining gap of every region to its target is closed by out-migrating or in-migrating (cloning) randomly
@@ -297,8 +548,9 @@ index 19af4e0..2f3b5eb 100644
 +            gross += exchange;
 +            int attempts = 0, removed = 0;
 +            final int toRemove = exchange + Math.max(current - target, 0);
++            final double[] ageR = ageRatios(year, region, hhs);   // 2026-11-26i
 +            while (removed < toRemove && attempts++ < 5 * hhs.size()) {
-+                final Household h = drawLeavingHousehold(hhs);
++                final Household h = ageR != null ? drawByAge(hhs, ageR, true) : drawLeavingHousehold(hhs);
 +                if (householdDataManager.getHouseholdFromId(h.getId()) == null) continue;   // already out-migrated
 +                final int size = h.getHhSize();
 +                if (outMigrateHh(h.getId(), true)) removed += size;
@@ -309,7 +561,7 @@ index 19af4e0..2f3b5eb 100644
 +            final boolean untilNoVac = properties.moves.populationControlUntilNoVacancy;   // 2026-11-19a
 +            while (added < toAdd && (untilNoVac ? consecutiveFailures < 10000 && dataContainer.getRealEstateDataManager().getNumberOfVacantDDinRegion(region) > 0
 +                    : consecutiveFailures < 20)) {   // a region without vacant dwellings cannot grow further this year
-+                final Household h = hhs.get((int) (hhs.size() * random.nextDouble()));
++                final Household h = ageR != null ? drawByAge(hhs, ageR, false) : hhs.get((int) (hhs.size() * random.nextDouble()));
 +                if (householdDataManager.getHouseholdFromId(h.getId()) == null) continue;   // out-migrated households are not copied
 +                final Household clone = householdDataManager.duplicateHousehold(h);
 +                targetRegionOfInmigrant.put(clone.getId(), region);
@@ -323,7 +575,7 @@ index 19af4e0..2f3b5eb 100644
      }
  
      private void createInmigrants(int year, List<MigrationEvent> events, Household[] hhs) {
-@@ -277,7 +318,10 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
+@@ -277,7 +378,10 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
          if (populationControlMethod.equals(MovesProperties.PopulationControlTotalMethod.REGION)) {
              // Baltimore 2026: per-region targets replace the single regional total
              targetRegionOfInmigrant.clear();
@@ -335,7 +587,7 @@ index 19af4e0..2f3b5eb 100644
              outMigrationPPCounter = 0;
              inMigrationPPCounter = 0;
              return events;
-@@ -317,7 +361,10 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
+@@ -317,7 +421,10 @@ public class InOutMigrationImpl extends AbstractModel implements InOutMigration
          // persons are set up.
          // Baltimore 2026: under the regional control an in-migrant is placed inside its target region; the dwelling is searched
          // first, so that a household that finds no dwelling takes no job (its persons are discarded with it)
@@ -347,50 +599,93 @@ index 19af4e0..2f3b5eb 100644
          final int newDdId = targetRegion == null ? movesModel.searchForNewDwelling(hh)
                  : movesModel.searchForNewDwelling(hh, dataContainer.getGeoData().getRegions().get(targetRegion));
          if (newDdId > 0) {
+diff --git a/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/DemographicsProperties.java b/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/DemographicsProperties.java
+index 53bf2af..34c8666 100644
+--- a/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/DemographicsProperties.java
++++ b/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/DemographicsProperties.java
+@@ -27,6 +27,10 @@ public class DemographicsProperties {
+     public final float localLeaveParentsAdjuster;
+     /** Baltimore 2026: share of persons 18-34 leaving the parental home who join an existing non-family household (roommates) */
+     public final float leaveParentsJoinShare;
++    /** Baltimore 2026 (2026-11-26d): youngest age at which a child leaves the parental home (0 = no limit, as before) */
++    public final int leaveParentsMinAge;
++    /** Baltimore 2026 (2026-11-26d): share living alone among young singles by age band, employment and licence (file; "" = off) */
++    public final String leaveParentsAloneFile;
+     public final float onePersonHhMarriageBias;
+     public final double marryAbsAgeDiff;
+     public final double marryAgeSpreadFac;
+@@ -55,6 +59,8 @@ public class DemographicsProperties {
+         laborParticipationAdjustersFile = PropertiesUtil.getStringProperty(bundle, "demographics.labor.participation.adjusters.file", "");
+         localLeaveParentsAdjuster = (float) PropertiesUtil.getDoubleProperty(bundle, "demographics.local.leave.parents.adjuster", 1.0);
+         leaveParentsJoinShare = (float) PropertiesUtil.getDoubleProperty(bundle, "demographics.leave.parents.join.share", 0.0);
++        leaveParentsMinAge = PropertiesUtil.getIntProperty(bundle, "demographics.leave.parents.min.age", 0);
++        leaveParentsAloneFile = PropertiesUtil.getStringProperty(bundle, "demographics.leave.parents.alone.file", "");
+         onePersonHhMarriageBias = (float) PropertiesUtil.getDoubleProperty(bundle, "demographics.single.pers.hh.marriage.bias", 2);
+         marryAbsAgeDiff = PropertiesUtil.getDoubleProperty(bundle, "demographics.age.diff.of.partners.absolute", 2.3);
+         marryAgeSpreadFac = PropertiesUtil.getDoubleProperty(bundle, "demographics.age.diff.of.partners.spreadfc", 0.5);
 diff --git a/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/JobDataProperties.java b/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/JobDataProperties.java
-index 4efbb79..064e8c9 100644
+index 4efbb79..e8fedb0 100644
 --- a/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/JobDataProperties.java
 +++ b/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/JobDataProperties.java
-@@ -35,6 +35,9 @@ public final class JobDataProperties {
+@@ -21,7 +21,7 @@ public final class JobDataProperties {
+     public final String jobDurationDistributionFile;
+     /** Baltimore 2026: impedance of the vacant-job choice by car travel time (minutes,weight); blank = commute-time distribution */
+     public final String jobSearchImpedanceFile;
+-    /** Baltimore 2026: estimated workplace-choice MNL (2_silo/jobchoice): coefficients (parameter,estimate) and zone attributes
++    /** Baltimore 2026: estimated workplace-choice MNL (SILO/jobchoice): coefficients (parameter,estimate) and zone attributes
+      * (zone,state,county); when the coefficient file is set it replaces the impedance in the vacant-job choice */
+     public final String jobChoiceCoefficientsFile;
+     public final String jobChoiceZonesFile;
+@@ -35,6 +35,14 @@ public final class JobDataProperties {
      public final String jobChoiceSize;
      /** Baltimore 2026 (2026-10-28, job.choice.model = rts3): zone attributes (zone, hiearn, off_sh, ret_sh, ind_sh, rural) */
      public final String jobChoiceZoneAttributesFile;
 +    /** Baltimore 2026 (2026-11-09, job.choice.model = respec): logsum accessibility file (zone,segment,purpose,A; pattern with {year},
 +     * absolute or relative to base.directory) for the non-work accessibility of the workplace zone (base accw) */
 +    public final String jobChoiceAccessibilityFile;
++    /** Baltimore 2026 (2026-11-28a): bounds of the four household income groups of the workplace and school location choices (g1 below the
++     * first, g2, g3, g4 from the third), in the dollars of the simulated incomes (2016 $). Key choice.income.group.bounds, also read by
++     * SchoolChoiceMd. Default 40000,75000,125000 = as before. The estimation puts each whole survey income class in one group (classes
++     * below $35k | $35-75k | $75-150k | $150k+ in survey dollars), so the bounds consistent with it are 33856,72550,145099. */
++    public final int[] choiceIncomeGroupBounds;
      /** Baltimore 2026 (2026-10-28): yearly job-to-job change probability of a worker (JOLTS Maryland quits rate); 0 = off */
      public final double jobChangeRate;
      public final int jobChangeOffers;   // vacancies drawn (offers) per job-to-job search
-@@ -77,6 +80,7 @@ public final class JobDataProperties {
+@@ -77,6 +85,10 @@ public final class JobDataProperties {
          jobChoiceLogsumDir = PropertiesUtil.getStringProperty(bundle, "job.choice.logsum.dir", "input/job_choice_logsums_rts");
          jobChoiceSize = PropertiesUtil.getStringProperty(bundle, "job.choice.size", "vacancies").trim().toLowerCase();
          jobChoiceZoneAttributesFile = PropertiesUtil.getStringProperty(bundle, "job.choice.zone.attributes.file", "input/job_choice_zone_attributes_rts3.csv");
 +        jobChoiceAccessibilityFile = PropertiesUtil.getStringProperty(bundle, "job.choice.accessibility.file", "");
++        choiceIncomeGroupBounds = PropertiesUtil.getIntPropertyArray(bundle, "choice.income.group.bounds", new int[]{40000, 75000, 125000});   // 2026-11-28a
++        if (choiceIncomeGroupBounds.length != 3 || choiceIncomeGroupBounds[0] >= choiceIncomeGroupBounds[1] || choiceIncomeGroupBounds[1] >= choiceIncomeGroupBounds[2])
++            throw new RuntimeException("choice.income.group.bounds needs three increasing values, e.g. 40000,75000,125000");
          jobChangeRate = PropertiesUtil.getDoubleProperty(bundle, "job.change.rate", 0.);
          jobChangeOffers = PropertiesUtil.getIntProperty(bundle, "job.change.offers", 1);
      }
 diff --git a/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/MovesProperties.java b/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/MovesProperties.java
-index 2bfcc23..b87f890 100644
+index 2bfcc23..50c2194 100644
 --- a/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/MovesProperties.java
 +++ b/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/MovesProperties.java
-@@ -14,6 +14,10 @@ public final class MovesProperties {
+@@ -14,6 +14,11 @@ public final class MovesProperties {
      public final String populationCOntrolTotalFile;
      public final String migrationFile;
      public final String populationControlTotalByRegionFile;
 +    public final String outmigrationAgeWeightsFile;
++    public final String populationControlAgeFile;   // Baltimore 2026-11-26i: Year,Region,age_from,age_to,Population (InOutMigrationImpl); empty = off
 +    public final boolean populationControlEndOfYearOnly;
 +    public final String populationControlInmigrationRateFile;
 +    public final boolean populationControlUntilNoVacancy;
      public final double populationGrowthRateInPercentage;
  
      public final boolean trackRelocations;
-@@ -37,6 +41,21 @@ public final class MovesProperties {
+@@ -37,6 +42,22 @@ public final class MovesProperties {
          migrationFile = PropertiesUtil.getStringProperty(bundle, "inmigration.outmigration.file", "input/assumptions/inOutMigration.csv");
          // Baltimore 2026: population control per region (regions = counties in Maryland); long format Year,Region,Population
          populationControlTotalByRegionFile = PropertiesUtil.getStringProperty(bundle, "population.control.total.by.region.file", "input/assumptions/populationControlTotalByRegion.csv");
 +        // Baltimore 2026-11-16: leaving households of the regional control drawn by the out-migration propensity of the householder's
 +        // age (CSV age_from,age_to,weight); empty = uniform draw (the behaviour before)
 +        outmigrationAgeWeightsFile = PropertiesUtil.getStringProperty(bundle, "outmigration.age.weights.file", "");
++        populationControlAgeFile = PropertiesUtil.getStringProperty(bundle, "population.control.age.by.region.file", "");
 +        // Baltimore 2026-11-17: regional control only in the end-of-year pass (after births, deaths and moves); false = the start-of-year
 +        // proposal (gap to next year's target before the natural change of the year) plus the end-of-year pass (the behaviour before)
 +        populationControlEndOfYearOnly = PropertiesUtil.getBooleanProperty(bundle, "population.control.end.of.year.only", false);
@@ -407,23 +702,25 @@ index 2bfcc23..b87f890 100644
  
          PropertiesUtil.newPropertySubmodule("Relocation properties - social security parameters MSTM");
 diff --git a/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/RealEstateProperties.java b/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/RealEstateProperties.java
-index 9e0607f..fba1cbb 100644
+index 9e0607f..a24642f 100644
 --- a/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/RealEstateProperties.java
 +++ b/siloCore/src/main/java/de/tum/bgu/msm/properties/modules/RealEstateProperties.java
-@@ -27,6 +27,8 @@ public class RealEstateProperties {
+@@ -27,6 +27,9 @@ public class RealEstateProperties {
      /** Baltimore 2026 (2026-10-29): observed permits by year and region (year, region, units_1, units_2_4, units_5plus); the listed
       * regions build exactly these units each year (1-unit split over SFD, SFA, MH by the engine's demand); replaces the shares file */
      public final String constructionRegionPermitsFile;
 +    public final boolean pricingAfterEventModels;   // Baltimore 2026-11-17: see Simulator.finishYear
 +    public final String structuralVacancyFile;   // Baltimore 2026-11-17: region,rate (StructuralVacancy); empty = the dwelling-type defaults
++    public final String pricingIndexFile;   // Baltimore 2026-11-26e: year,type,factor (PricingModelImpl); empty = the vacancy rule in every year
  
      public RealEstateProperties(ResourceBundle bundle) {
          PropertiesUtil.newPropertySubmodule("Real state properties");
-@@ -50,5 +52,7 @@ public class RealEstateProperties {
+@@ -50,5 +53,8 @@ public class RealEstateProperties {
          constructionReallocateUnrealized = PropertiesUtil.getBooleanProperty(bundle, "construct.dwelling.reallocate.unrealized", true);
          constructionRegionSharesFile = PropertiesUtil.getStringProperty(bundle, "construct.dwelling.region.shares.file", "");
          constructionRegionPermitsFile = PropertiesUtil.getStringProperty(bundle, "construct.dwelling.region.permits.file", "");
 +        structuralVacancyFile = PropertiesUtil.getStringProperty(bundle, "structural.vacancy.file", "");
++        pricingIndexFile = PropertiesUtil.getStringProperty(bundle, "pricing.observed.index.file", "");
 +        pricingAfterEventModels = PropertiesUtil.getBooleanProperty(bundle, "pricing.after.population.control", false);
      }
  }
@@ -519,11 +816,46 @@ index 7daa75f..451c64d 100644
      @Override
      public int getId() {
          return delegate.getId();
+diff --git a/useCases/maryland/src/main/java/de/tum/bgu/msm/data/person/PersonfactoryMstm.java b/useCases/maryland/src/main/java/de/tum/bgu/msm/data/person/PersonfactoryMstm.java
+index 305f5dc..c3e5199 100644
+--- a/useCases/maryland/src/main/java/de/tum/bgu/msm/data/person/PersonfactoryMstm.java
++++ b/useCases/maryland/src/main/java/de/tum/bgu/msm/data/person/PersonfactoryMstm.java
+@@ -31,7 +31,11 @@ public class PersonfactoryMstm implements PersonFactory {
+         // Baltimore 2026: the copy holds no seat in the original's school; a student copy (in-migrant clone) is marked
+         // -2 (student without a school record) and gets a school where the household settles (MovesModelMd)
+         duplicate.setSchoolType(((PersonMstm) originalPerson).getSchoolType());
+-        duplicate.setSchoolId(originalPerson.getOccupation() == Occupation.STUDENT ? -2 : -1);
++        // 2026-11-22a (education.working.students): the copy of a seat holder of any occupation also looks for a seat
++        final int sid = ((PersonMstm) originalPerson).getSchoolId();
++        final boolean enrolled = originalPerson.getOccupation() == Occupation.STUDENT
++                || (de.tum.bgu.msm.data.school.SchoolDataMd.WORKING_STUDENTS && originalPerson.getOccupation() != Occupation.TODDLER && (sid > 0 || sid == -2));
++        duplicate.setSchoolId(enrolled ? -2 : -1);
+         return duplicate;
+     }
+ }
 diff --git a/useCases/maryland/src/main/java/de/tum/bgu/msm/data/school/SchoolDataMd.java b/useCases/maryland/src/main/java/de/tum/bgu/msm/data/school/SchoolDataMd.java
-index d663bd1..7a1b21f 100644
+index d663bd1..8370a90 100644
 --- a/useCases/maryland/src/main/java/de/tum/bgu/msm/data/school/SchoolDataMd.java
 +++ b/useCases/maryland/src/main/java/de/tum/bgu/msm/data/school/SchoolDataMd.java
-@@ -81,6 +81,17 @@ public class SchoolDataMd implements SchoolData {
+@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
+ /**
+  * School data of the Maryland study (Baltimore 2026, stage 2b).
+  *
+- * The school file (2_silo/input/schools_2016.csv, built by 2_silo/schools/build_schools.py) has one record per school
++ * The school file (SILO/input/schools_2016.csv, built by SILO/schools/build_schools.py) has one record per school
+  * and grade band: SILO type 1 elementary (K-5), 2 middle and high (6-12), 3 post-secondary, and a finer band column
+  * (elementary, middle, high, postsec); capacity = enrollment of the band, occupancy = synthetic students assigned
+  * (counted up when a student takes a seat, down when the student leaves).
+@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
+  * equivalent of 30 km/h; the ranking is cached per zone and band and rebuilt every year (skims may be updated in loop
+  * years). The student takes the first school of the ranking with a free seat (occupancy < capacity); when every school
+  * of the band is full the nearest school is taken anyway, so a student always gets a school. The offline assignment
+- * of the 2016 base year (2_silo/schools/assign_students.py) applies the same rule to all students at once.
++ * of the 2016 base year (SILO/schools/assign_students.py) applies the same rule to all students at once.
+  *
+  * Occupancy is recounted from the persons' schoolId at setup and at the start of every year, so seats of students who
+  * died or out-migrated during a year are released at the latest at the year change.
+@@ -81,6 +81,40 @@ public class SchoolDataMd implements SchoolData {
      private int noSkimValueCount = 0;
      private int fullTypeCount = 0;
  
@@ -536,12 +868,35 @@ index d663bd1..7a1b21f 100644
 +    // band with the age the student reaches during the year (EducationModelMd), and the live occupancy is compared with a recount from
 +    // the persons at the end of every year (checkOccupancy)
 +    public static final boolean SEAT_RELEASE = Boolean.parseBoolean(de.tum.bgu.msm.models.resloc.ReslocProperties.get("school.seat.release", "false"));
++    // Baltimore 2026 (2026-11-22a, school.seat.release.yearstart = true; default false = as before; needs school.seat.release = true):
++    // at the start of the year, before any event runs, EducationModelMd frees the seats of every student who leaves the band or school
++    // this year (band change at the age reached during the year, school exit drawn up front with the same expected rate as before).
++    // Those students are in pendingYearStart until their education event assigns the new seat (or confirms the exit).
++    public static final boolean SEAT_RELEASE_YEARSTART = SEAT_RELEASE
++            && Boolean.parseBoolean(de.tum.bgu.msm.models.resloc.ReslocProperties.get("school.seat.release.yearstart", "false"));
++    // Baltimore 2026 (2026-11-22a, education.working.students = true; default false = as before; needs school.seat.release = true):
++    // enrolment = holding a seat, whatever the occupation. A student who takes a job keeps the seat (working student, as in the base
++    // population); the education model applies the band changes and the exit hazards to every seat holder; movers with a seat are
++    // re-assigned like students; in-migrant copies of a seat holder look for a seat.
++    public static final boolean WORKING_STUDENTS = SEAT_RELEASE
++            && Boolean.parseBoolean(de.tum.bgu.msm.models.resloc.ReslocProperties.get("education.working.students", "false"));
++    /** persons whose seat was freed at the start of the year and whose education event has not run yet (2026-11-22a) */
++    public static final Set<Integer> pendingYearStart = ConcurrentHashMap.newKeySet();
++
++    /** enrolled = student, or (education.working.students) a seat holder / seat seeker (-2) of any other occupation (2026-11-22a) */
++    public static boolean isEnrolled(Person person) {
++        if (!(person instanceof PersonWithSchool)) return false;
++        if (person.getOccupation() == Occupation.STUDENT) return true;
++        if (!WORKING_STUDENTS || person.getOccupation() == Occupation.TODDLER) return false;
++        final int sid = ((PersonWithSchool) person).getSchoolId();
++        return sid > 0 || sid == -2 || pendingYearStart.contains(person.getId());   // pending: seat freed at the start of the year
++    }
 +    private Random choiceRandom;
 +
      public SchoolDataMd(GeoData geoData, DwellingData dwellingData, HouseholdData householdData,
                          TravelTimes travelTimes, Properties properties) {
          this.geoData = geoData;
-@@ -186,7 +197,7 @@ public class SchoolDataMd implements SchoolData {
+@@ -186,7 +220,7 @@ public class SchoolDataMd implements SchoolData {
       */
      public School assignSchool(PersonWithSchool person, int band) {
          releaseSchool(person);
@@ -550,7 +905,7 @@ index d663bd1..7a1b21f 100644
          person.setSchoolType(typeForBand(band));
          if (school == null) {
              person.setSchoolId(-2);
-@@ -264,6 +275,48 @@ public class SchoolDataMd implements SchoolData {
+@@ -264,6 +298,48 @@ public class SchoolDataMd implements SchoolData {
          return ranking[0];
      }
  
@@ -599,7 +954,7 @@ index d663bd1..7a1b21f 100644
      @Override
      public void removeSchool(int id) {
          School removed = schools.remove(id);
-@@ -373,28 +426,88 @@ public class SchoolDataMd implements SchoolData {
+@@ -373,28 +449,100 @@ public class SchoolDataMd implements SchoolData {
                  + " persons with a school, " + withoutRecord + " students without a school record");
      }
  
@@ -637,8 +992,14 @@ index d663bd1..7a1b21f 100644
      public void setup() {
 +        if (SEAT_RELEASE) {
 +            de.tum.bgu.msm.data.household.HouseholdDataManagerImpl.personRemovalListener = p -> { if (p instanceof PersonWithSchool) releaseSchool((PersonWithSchool) p); };
-+            de.tum.bgu.msm.data.person.PersonMstm.studentExitListener = p -> { releaseSchool(p); p.setSchoolType(0); };
++            de.tum.bgu.msm.data.person.PersonMstm.studentExitListener = p -> {
++                // 2026-11-22a (education.working.students): a student who takes a job keeps the seat (working student)
++                if (WORKING_STUDENTS && p.getOccupation() == Occupation.EMPLOYED) return;
++                releaseSchool(p); p.setSchoolType(0);
++            };
 +            logger.info("Schools: seats are released when a person leaves the population or school (school.seat.release)");
++            if (SEAT_RELEASE_YEARSTART) logger.info("Schools: seats of this year's band changers and school leavers are released at the start of the year (school.seat.release.yearstart)");
++            if (WORKING_STUDENTS) logger.info("Schools: students who take a job keep their seat; enrolment = holding a seat (education.working.students)");
 +        }
          logger.info("Setup of Maryland school data (zone-based search over " + schools.size() + " school records)");
          recountOccupancy();
@@ -675,6 +1036,12 @@ index d663bd1..7a1b21f 100644
      @Override
      public void endYear(int year) {
 +        if (SEAT_RELEASE) checkOccupancy("end of " + year);
++        if (SEAT_RELEASE_YEARSTART) {
++            int left = 0;
++            for (Integer id : pendingYearStart) if (householdData.getPerson(id) != null) left++;
++            if (left > 0) logger.warn("Schools " + year + ": " + left + " persons released at the start of the year still without their education event");
++            else logger.info("Schools " + year + ": every seat released at the start of the year was re-assigned or confirmed as an exit");
++        }
          if (noSkimValueCount > 0) {
              logger.info("School search " + year + ": " + noSkimValueCount + " zone-school pairs ranked by straight-line distance (no skim value)");
          }
@@ -688,8 +1055,21 @@ index d663bd1..7a1b21f 100644
      }
  
      @Override
+diff --git a/useCases/maryland/src/main/java/de/tum/bgu/msm/io/SchoolReaderMd.java b/useCases/maryland/src/main/java/de/tum/bgu/msm/io/SchoolReaderMd.java
+index 0f5bd2e..3e5719a 100644
+--- a/useCases/maryland/src/main/java/de/tum/bgu/msm/io/SchoolReaderMd.java
++++ b/useCases/maryland/src/main/java/de/tum/bgu/msm/io/SchoolReaderMd.java
+@@ -15,7 +15,7 @@ import java.io.FileReader;
+ import java.io.IOException;
+ 
+ /**
+- * Reads the Maryland school file (Baltimore 2026, stage 2b; built by 2_silo/schools/build_schools.py).
++ * Reads the Maryland school file (Baltimore 2026, stage 2b; built by SILO/schools/build_schools.py).
+  * Columns used: id, zone, type, capacity, occupancy, coordX, coordY, startTime, duration (header names
+  * case-insensitive; further columns are ignored). Unlike SchoolReaderImpl of the schools extension, the capacity
+  * column fills the capacity field and the occupancy column the occupancy field (occupancy = students assigned,
 diff --git a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/CarOwnershipModelMd.java b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/CarOwnershipModelMd.java
-index ef030b2..dcefd05 100644
+index ef030b2..160acdc 100644
 --- a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/CarOwnershipModelMd.java
 +++ b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/CarOwnershipModelMd.java
 @@ -14,7 +14,9 @@ import org.apache.logging.log4j.Logger;
@@ -712,14 +1092,18 @@ index ef030b2..dcefd05 100644
   * Income classes: < 10k, 10-15k, 15-30k, 30-40k, 40-50k, 50-60k, 60-75k, 75-100k, 100-125k, 125-150k, 150-200k, 200k+ (2016 $).
   *
   * Two uses:
-@@ -46,9 +49,26 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
+@@ -46,9 +49,29 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
      private final Accessibility accessibility;
      private final Map<Integer, Map<String, Double>> coef = new HashMap<>();     // alternative -> variable -> value
      private final Map<Integer, double[]> regionAsc = new HashMap<>();           // region -> [asc1, asc2, asc3]
+-    private final Map<Integer, long[]> lastState = new HashMap<>();             // hhId -> [size, workers]
 +    // 2026-11-15c: optional column "fewer" of the region constants file = delta_region, added (respec) to the utility of a = 1, 2, 3+ cars
 +    // when 1 <= a < persons 16+ of the household (3+ counts as 3); the 0-car alternative untouched; column absent = 0 (runs of record unchanged)
 +    private final Map<Integer, Double> regionFewer = new HashMap<>();
-     private final Map<Integer, long[]> lastState = new HashMap<>();             // hhId -> [size, workers]
++    private final Map<Integer, long[]> lastState = new HashMap<>();             // hhId -> [size, workers, licensed persons 16+ (0 without licence terms)]
++    // 2026-11-26: true when the coefficient file has licence terms (lic0, lic2, lic3p, unlic16; CarOwnershipRespec): the licensed persons
++    // 16+ of the household enter the utility, and a household is also re-drawn at the end of a year in which their number changed
++    private boolean licenceTerms = false;
      private int updatedThisYear, createdThisYear;
  
 +    // Baltimore 2026 (2026-11-09): car.ownership.spec = respec selects the re-specified model (CarOwnershipRespec); record (default)
@@ -739,7 +1123,7 @@ index ef030b2..dcefd05 100644
      public CarOwnershipModelMd(DataContainer dataContainer, Accessibility accessibility, Properties properties, Random rnd) {
          super(dataContainer, properties, rnd);
          this.accessibility = accessibility;
-@@ -61,6 +81,15 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
+@@ -61,6 +84,17 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
          if (properties.householdData.carOwnershipRegionConstantsFile != null && !properties.householdData.carOwnershipRegionConstantsFile.isBlank()) {
              readRegionConstants(base + properties.householdData.carOwnershipRegionConstantsFile);
          }
@@ -747,6 +1131,8 @@ index ef030b2..dcefd05 100644
 +            if (!coef.containsKey(0) || !coef.get(0).containsKey("ln_density_centre"))
 +                throw new RuntimeException("car.ownership.spec = respec: the coefficient file needs alternative 0, variable ln_density_centre");
 +            densityCentre = coef.get(0).get("ln_density_centre");
++            for (int a = 1; a <= 3; a++) for (String v : new String[]{"lic0", "lic2", "lic3p", "unlic16"}) if (coef.getOrDefault(a, Map.of()).containsKey(v)) licenceTerms = true;
++            if (licenceTerms) logger.info("car ownership: licence terms on (licensed persons 16+ of the household; re-draw also when their number changes)");
 +            readPumaFile(de.tum.bgu.msm.models.resloc.ReslocProperties.path("car.ownership.respec.location.file", "input/car_ownership_puma_respec.csv"));
 +            pumaStockBase = pumaStock();
 +            updateLocation();
@@ -755,7 +1141,7 @@ index ef030b2..dcefd05 100644
          rememberState();
          logger.info("Car ownership model: coefficients for " + coef.size() + " alternatives, region constants for " + regionAsc.size() + " regions");
      }
-@@ -80,10 +109,12 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
+@@ -80,10 +114,12 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
      private void readRegionConstants(String file) {
          try (BufferedReader r = new BufferedReader(new FileReader(file))) {
              String[] h = r.readLine().split(","); int iR = col(h, "region"), i1 = col(h, "asc1"), i2 = col(h, "asc2"), i3 = col(h, "asc3");
@@ -768,7 +1154,7 @@ index ef030b2..dcefd05 100644
                  regionAsc.put(Integer.parseInt(x[iR].trim()), new double[]{Double.parseDouble(x[i1].trim()), Double.parseDouble(x[i2].trim()), Double.parseDouble(x[i3].trim())});
              }
          } catch (IOException e) { throw new RuntimeException("Could not read car ownership region constants " + file, e); }
-@@ -94,6 +125,108 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
+@@ -94,6 +130,108 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
          throw new RuntimeException("Column " + n + " missing in car ownership file");
      }
  
@@ -855,15 +1241,15 @@ index ef030b2..dcefd05 100644
 +    }
 +
 +    private double[] respecProbabilities(Household hh, Dwelling dd) {
-+        int p16 = 0, children = 0, amax = 0;
++        int p16 = 0, children = 0, amax = 0, lic16 = 0;
 +        for (de.tum.bgu.msm.data.person.Person p : hh.getPersons().values()) {
-+            if (p.getAge() >= 16) p16++; else children++;
++            if (p.getAge() >= 16) { p16++; if (p.hasDriverLicense()) lic16++; } else children++;
 +            amax = Math.max(amax, p.getAge());
 +        }
 +        final String gname = hh.getHouseholdType().getIncomeCategory().name();
 +        int g = 0; for (int k = 0; k < 4; k++) if (GROUPS[k].equals(gname)) g = k;
 +        final double[] x = CarOwnershipRespec.vars(HouseholdUtil.getNumberOfWorkers(hh), p16, children, hh.getHhSize(), HouseholdUtil.getAnnualHhIncome(hh), amax,
-+                dd.getType().toString(), dd.getBedrooms(), zoneLnDensity.getOrDefault(dd.getZoneId(), 0.), zoneGain.getOrDefault(dd.getZoneId() + "|" + g, 0.), densityCentre);
++                dd.getType().toString(), dd.getBedrooms(), zoneLnDensity.getOrDefault(dd.getZoneId(), 0.), zoneGain.getOrDefault(dd.getZoneId() + "|" + g, 0.), densityCentre, licenceTerms ? lic16 : -1);
 +        final double[] u = CarOwnershipRespec.utilities(coef, x);
 +        final int region = dataContainer.getGeoData().getZones().get(dd.getZoneId()).getRegion().getId();
 +        final double[] rAsc = regionAsc.getOrDefault(region, new double[]{0, 0, 0});
@@ -877,7 +1263,7 @@ index ef030b2..dcefd05 100644
      private static int incomeClass(int income) {
          for (int i = 0; i < INCOME_BOUNDS.length; i++) if (income < INCOME_BOUNDS[i]) return i + 1;
          return INCOME_BOUNDS.length + 1;
-@@ -103,6 +236,7 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
+@@ -103,6 +241,7 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
      double[] probabilities(Household hh) {
          final Dwelling dd = dataContainer.getRealEstateDataManager().getDwelling(hh.getDwellingId());
          if (dd == null) return new double[]{1, 0, 0, 0};
@@ -885,7 +1271,33 @@ index ef030b2..dcefd05 100644
          final int size = hh.getHhSize();
          final int workers = HouseholdUtil.getNumberOfWorkers(hh);
          final int inc = incomeClass(HouseholdUtil.getAnnualHhIncome(hh));
-@@ -149,7 +283,10 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
+@@ -132,7 +271,7 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
+     @Override
+     public void simulateCarOwnership(Household hh) {
+         hh.setAutos(SiloUtil.select(probabilities(hh), random));
+-        lastState.put(hh.getId(), new long[]{hh.getHhSize(), HouseholdUtil.getNumberOfWorkers(hh)});
++        lastState.put(hh.getId(), new long[]{hh.getHhSize(), HouseholdUtil.getNumberOfWorkers(hh), licensed16(hh)});
+         createdThisYear++;
+     }
+ 
+@@ -141,28 +280,39 @@ public class CarOwnershipModelMd extends AbstractModel implements CreateCarOwner
+         for (Household hh : dataContainer.getHouseholdDataManager().getHouseholds()) simulateCarOwnership(hh);
+     }
+ 
++    /** licensed persons 16+ of the household; 0 when the coefficient file has no licence terms (state comparison unchanged) */
++    private long licensed16(Household hh) {
++        if (!licenceTerms) return 0;
++        long n = 0;
++        for (de.tum.bgu.msm.data.person.Person p : hh.getPersons().values()) if (p.getAge() >= 16 && p.hasDriverLicense()) n++;
++        return n;
++    }
++
+     private void rememberState() {
+         lastState.clear();
+         for (Household hh : dataContainer.getHouseholdDataManager().getHouseholds()) {
+-            lastState.put(hh.getId(), new long[]{hh.getHhSize(), HouseholdUtil.getNumberOfWorkers(hh)});
++            lastState.put(hh.getId(), new long[]{hh.getHhSize(), HouseholdUtil.getNumberOfWorkers(hh), licensed16(hh)});
+         }
      }
  
      @Override
@@ -897,37 +1309,145 @@ index ef030b2..dcefd05 100644
  
      @Override
      public void endYear(int year) {
+         for (Household hh : dataContainer.getHouseholdDataManager().getHouseholds()) {
+             final long[] prev = lastState.get(hh.getId());
+-            final long size = hh.getHhSize(), workers = HouseholdUtil.getNumberOfWorkers(hh);
+-            if (prev == null || prev[0] != size || prev[1] != workers) {
++            final long size = hh.getHhSize(), workers = HouseholdUtil.getNumberOfWorkers(hh), lic = licensed16(hh);
++            if (prev == null || prev[0] != size || prev[1] != workers || prev[2] != lic) {
+                 hh.setAutos(SiloUtil.select(probabilities(hh), random));
+                 updatedThisYear++;
+             }
+         }
+         rememberState();
+-        logger.info("Car ownership " + year + ": re-drawn for " + updatedThisYear + " households with changed size or workers; " + createdThisYear + " new households");
++        logger.info("Car ownership " + year + ": re-drawn for " + updatedThisYear + " households with changed size or workers" + (licenceTerms ? " or licensed persons" : "") + "; " + createdThisYear + " new households");
+     }
+ 
+     @Override
 diff --git a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/EducationModelMd.java b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/EducationModelMd.java
-index a9bde28..42041b0 100644
+index a9bde28..78578e8 100644
 --- a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/EducationModelMd.java
 +++ b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/EducationModelMd.java
-@@ -58,6 +58,8 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
+@@ -58,6 +58,11 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
      private final int retireeFloor;
      private final SchoolDataMd schoolData;
      private int noSchoolWarnings = 0;
 +    // 2026-11-19d (school.seat.release): age of each student at the start of the year; the band follows the age reached during the year
 +    private final java.util.Map<Integer, Integer> startAge = new java.util.HashMap<>();
++    // 2026-11-22a (school.seat.release.yearstart): school exits of this year drawn at the start of the year (person id -> exit)
++    private final java.util.Map<Integer, Boolean> preExit = new java.util.HashMap<>();
++    private int releasedAtYearStart = 0, workingStudentExits = 0, workingStudentBandChanges = 0;
  
      public EducationModelMd(DataContainer dataContainer, Properties properties, Random rnd) {
          super(dataContainer, properties, rnd);
-@@ -98,11 +100,16 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
+@@ -98,21 +103,92 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
      @Override
      public Collection<EducationEvent> getEventsForCurrentYear(int year) {
          final List<EducationEvent> events = new ArrayList<>();
 +        startAge.clear();
++        preExit.clear();
++        SchoolDataMd.pendingYearStart.clear();
++        releasedAtYearStart = 0; workingStudentExits = 0; workingStudentBandChanges = 0;
++        final boolean yearStart = SchoolDataMd.SEAT_RELEASE_YEARSTART && schoolData != null;
          for (Person person : dataContainer.getHouseholdDataManager().getPersons()) {
              final Occupation occ = person.getOccupation();
              final int age = person.getAge();
++            final boolean retirementDue = (occ == Occupation.EMPLOYED || occ == Occupation.UNEMPLOYED)
++                    && (retireEmployed[Math.min(age, MAX_AGE)] > 0 || retireUnemployed[Math.min(age, MAX_AGE)] > 0);
              if (occ == Occupation.TODDLER && age >= SCHOOL_ENTRY_AGE) {
                  events.add(new EducationEvent(person.getId()));
 +            } else if (occ == Occupation.STUDENT && SchoolDataMd.SEAT_RELEASE && schoolData != null && person instanceof PersonWithSchool
 +                    && schoolData.bandChangeDue((PersonWithSchool) person, age + 1)) {
 +                startAge.put(person.getId(), age);   // the band of the age at the end of the year (after this year's birthday)
 +                events.add(new EducationEvent(person.getId()));
++                if (yearStart) releaseAtYearStart(person, age, true);
              } else if (occ == Occupation.STUDENT && (age > lastSchoolAge || schoolExit[Math.min(age, MAX_AGE)] > 0
                      || schoolChangeDue(person))) {
                  events.add(new EducationEvent(person.getId()));
-@@ -152,6 +159,15 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
+-            } else if ((occ == Occupation.EMPLOYED || occ == Occupation.UNEMPLOYED) && (retireEmployed[Math.min(age, MAX_AGE)] > 0 || retireUnemployed[Math.min(age, MAX_AGE)] > 0)) {
++                if (yearStart) releaseAtYearStart(person, age, false);
++            } else if (occ != Occupation.STUDENT && SchoolDataMd.WORKING_STUDENTS && schoolData != null && SchoolDataMd.isEnrolled(person)) {
++                // 2026-11-22a (education.working.students): a seat holder of another occupation follows the same band and exit rules
++                final boolean bandChange = schoolData.bandChangeDue((PersonWithSchool) person, age + 1);
++                final boolean exitDue = age > lastSchoolAge || schoolExit[Math.min(age, MAX_AGE)] > 0;
++                if (bandChange || exitDue || retirementDue) {
++                    if (bandChange) startAge.put(person.getId(), age);
++                    events.add(new EducationEvent(person.getId()));
++                    if (yearStart && (bandChange || exitDue)) releaseAtYearStart(person, age, bandChange);
++                }
++            } else if (retirementDue) {
+                 events.add(new EducationEvent(person.getId()));
+             }
+         }
++        if (yearStart) logger.info("Education " + year + ": " + releasedAtYearStart + " seats released at the start of the year (band changers and school leavers, "
++                + SchoolDataMd.pendingYearStart.size() + " persons waiting for their education event)");
+         return events;
+     }
+ 
++    /** exit probability at an age: the table value, 1 above the last school age */
++    private double exitProb(int age) {
++        return age > lastSchoolAge ? 1.0 : schoolExit[Math.max(0, Math.min(age, MAX_AGE))];
++    }
++
++    /**
++     * 2026-11-22a (school.seat.release.yearstart): draws this year's school exit now, with the expected rate of the event-time draw
++     * (the birthday event comes before the education event in half of the shuffled orders, so the age at the draw is age or age + 1
++     * with equal chance), and frees the seat of a school leaver or band changer before any event of the year runs.
++     */
++    private void releaseAtYearStart(Person person, int age, boolean bandChange) {
++        final double p = 0.5 * (exitProb(age) + exitProb(age + 1));
++        final boolean exit = p >= 1 || (p > 0 && random.nextDouble() < p);
++        preExit.put(person.getId(), exit);
++        if (exit || bandChange) {
++            final PersonWithSchool pp = (PersonWithSchool) person;
++            if (pp.getSchoolId() > 0) {
++                schoolData.releaseSchool(pp);   // schoolId -1 until the education event (school type kept)
++                releasedAtYearStart++;
++            }
++            SchoolDataMd.pendingYearStart.add(person.getId());
++        }
++    }
++
++    /** 2026-11-22a (education.working.students): band change or school exit of a seat holder who is not a student; keeps the occupation */
++    private boolean handleWorkingStudent(Person person, int age) {
++        final PersonWithSchool pp = (PersonWithSchool) person;
++        final Boolean pre = preExit.remove(person.getId());
++        SchoolDataMd.pendingYearStart.remove(person.getId());
++        final boolean exit = pre != null ? pre
++                : !SchoolDataMd.SEAT_RELEASE_YEARSTART && (age > lastSchoolAge || (schoolExit[age] > 0 && random.nextDouble() < schoolExit[age]));
++        if (exit) {
++            schoolData.releaseSchool(pp);
++            pp.setSchoolType(0);
++            workingStudentExits++;
++            return true;
++        }
++        final Integer a0 = startAge.get(person.getId());
++        final int band = SchoolDataMd.bandForAge(a0 != null ? a0 + 1 : age);
++        if (a0 != null ? schoolData.bandChangeDue(pp, a0 + 1) : schoolData.bandChangeDue(pp)) {
++            schoolData.assignSchool(pp, band);
++            workingStudentBandChanges++;
++            return true;
++        }
++        return false;
++    }
++
+     /** A student needs a (new) school: no school record, or the age reached the next grade band. */
+     private boolean schoolChangeDue(Person person) {
+         if (schoolData == null || !(person instanceof PersonWithSchool)) return false;
+@@ -142,7 +218,10 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
+                 assignSchool(person);
+                 return true;
+             case STUDENT:
+-                if (age > lastSchoolAge || random.nextDouble() < schoolExit[age]) {
++                // 2026-11-22a (school.seat.release.yearstart): the exit drawn at the start of the year, else the draw as before
++                final Boolean pre = SchoolDataMd.SEAT_RELEASE_YEARSTART ? preExit.remove(person.getId()) : null;
++                SchoolDataMd.pendingYearStart.remove(person.getId());
++                if (pre != null ? pre : (age > lastSchoolAge || random.nextDouble() < schoolExit[age])) {
+                     person.setOccupation(Occupation.UNEMPLOYED);
+                     person.setWorkplace(-1);
+                     if (schoolData != null && person instanceof PersonWithSchool) {
+@@ -152,6 +231,15 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
                      if (person.getId() == SiloUtil.trackPp) SiloUtil.trackWriter.println("Person " + person.getId() + " left school at age " + age);
                      return true;
                  }
@@ -943,6 +1463,50 @@ index a9bde28..42041b0 100644
                  if (schoolChangeDue(person)) {
                      assignSchool(person);
                      return true;
+@@ -159,6 +247,11 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
+                 return false;
+             case EMPLOYED:
+             case UNEMPLOYED:
++                // 2026-11-22a (education.working.students): band change / exit of a working student first, then the retirement draw
++                final boolean schoolChanged = SchoolDataMd.WORKING_STUDENTS && schoolData != null && SchoolDataMd.isEnrolled(person)
++                        && handleWorkingStudent(person, age);
++                // a pending student who took a job before this event (seat already given up without education.working.students)
++                if (!SchoolDataMd.WORKING_STUDENTS && SchoolDataMd.pendingYearStart.remove(person.getId())) preExit.remove(person.getId());
+                 final boolean unemployed = person.getOccupation() == Occupation.UNEMPLOYED;
+                 final double p = unemployed ? retireUnemployed[age] : retireEmployed[age];
+                 if (random.nextDouble() < p) {
+@@ -169,10 +262,18 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
+                     person.setOccupation(Occupation.RETIREE);
+                     person.setWorkplace(-1);
+                     person.setIncome(Math.max((int) Math.round(last * replacement), retireeFloor));
++                    if (SchoolDataMd.WORKING_STUDENTS && schoolData != null && person instanceof PersonWithSchool
++                            && ((PersonWithSchool) person).getSchoolId() > 0) {   // 2026-11-22a: a retiree keeps no seat
++                        schoolData.releaseSchool((PersonWithSchool) person);
++                        ((PersonWithSchool) person).setSchoolType(0);
++                    }
+                     if (person.getId() == SiloUtil.trackPp) SiloUtil.trackWriter.println("Person " + person.getId() + " retired at age " + age);
+                     return true;
+                 }
+-                return false;
++                return schoolChanged;
++            case RETIREE:
++                // 2026-11-22a (education.working.students): a retiree holding a seat (base population) follows the exit and band rules
++                return SchoolDataMd.WORKING_STUDENTS && schoolData != null && SchoolDataMd.isEnrolled(person) && handleWorkingStudent(person, age);
+             default:
+                 return false;
+         }
+@@ -182,7 +283,10 @@ public class EducationModelMd extends AbstractModel implements EducationModel {
+     public void prepareYear(int year) {}
+ 
+     @Override
+-    public void endYear(int year) {}
++    public void endYear(int year) {
++        if (SchoolDataMd.WORKING_STUDENTS) logger.info("Education " + year + ": working students (seat holders not in occupation student): "
++                + workingStudentExits + " left school, " + workingStudentBandChanges + " changed school band");
++    }
+ 
+     @Override
+     public void endSimulation() {}
 diff --git a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/HousingStrategyMstm.java b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/HousingStrategyMstm.java
 index 67c93f5..0010ff9 100644
 --- a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/HousingStrategyMstm.java
@@ -1025,7 +1589,7 @@ index 67c93f5..0010ff9 100644
      }
  
 diff --git a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/MovesModelMd.java b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/MovesModelMd.java
-index a4b7fe8..3fa336f 100644
+index a4b7fe8..193be93 100644
 --- a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/MovesModelMd.java
 +++ b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/MovesModelMd.java
 @@ -25,11 +25,40 @@ import java.util.Random;
@@ -1069,7 +1633,7 @@ index a4b7fe8..3fa336f 100644
      }
  
      /** Baltimore 2026 (resloc): the simulation year for the dwelling-age term of the estimated dwelling choice */
-@@ -45,6 +74,7 @@ public class MovesModelMd extends MovesModelImpl {
+@@ -45,13 +74,20 @@ public class MovesModelMd extends MovesModelImpl {
          final int oldZone = oldDwelling == null ? -1 : oldDwelling.getZoneId();
          super.moveHousehold(hh, idOldDD, idNewDD);
          de.tum.bgu.msm.models.resloc.ReslocModel.recordMove(hh.getId());   // Baltimore 2026: years in the dwelling (move-or-not)
@@ -1077,8 +1641,22 @@ index a4b7fe8..3fa336f 100644
          final Dwelling newDwelling = dataContainer.getRealEstateDataManager().getDwelling(idNewDD);
          final int newZone = newDwelling == null ? -1 : newDwelling.getZoneId();
          if (newZone < 0) {
+             return;
+         }
+         for (Person person : hh.getPersons().values()) {
+-            if (person.getOccupation() != Occupation.STUDENT || !(person instanceof PersonWithSchool)) {
++            // 2026-11-22a: with education.working.students a seat holder of any occupation is re-assigned like a student
++            if (!(person instanceof PersonWithSchool) || !(person.getOccupation() == Occupation.STUDENT
++                    || (de.tum.bgu.msm.data.school.SchoolDataMd.WORKING_STUDENTS && de.tum.bgu.msm.data.school.SchoolDataMd.isEnrolled(person)))) {
++                continue;
++            }
++            // 2026-11-22a (school.seat.release.yearstart): seat freed at the start of the year; the education event assigns it from the new home
++            if (de.tum.bgu.msm.data.school.SchoolDataMd.pendingYearStart.contains(person.getId())) {
+                 continue;
+             }
+             PersonWithSchool pp = (PersonWithSchool) person;
 diff --git a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/resloc/ReslocModel.java b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/resloc/ReslocModel.java
-index a4beed1..d4bb714 100644
+index a4beed1..1bda405 100644
 --- a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/resloc/ReslocModel.java
 +++ b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/resloc/ReslocModel.java
 @@ -1,5 +1,6 @@
@@ -1088,6 +1666,15 @@ index a4beed1..d4bb714 100644
  import de.tum.bgu.msm.container.DataContainer;
  import de.tum.bgu.msm.data.Region;
  import de.tum.bgu.msm.data.Zone;
+@@ -25,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
+ import java.util.zip.GZIPInputStream;
+ 
+ /**
+- * Baltimore 2026: the residential location choice model estimated on Baltimore-region data (2_silo/resloc,
++ * Baltimore 2026: the residential location choice model estimated on Baltimore-region data (SILO/resloc,
+  * ESTIMATION_REPORT.md), a three-level nested logit estimated sequentially:
+  *   level 1  region r (44 SILO regions), ACS PUMS 2014-2018 movers:
+  *            U_r = lam_B IV_B + lam_A IV_A + distance (piecewise, to other regions) + same region + same state
 @@ -90,6 +91,17 @@ public class ReslocModel {
      private final Map<String, double[]> cacheIvB = new ConcurrentHashMap<>(), cacheIvA = new ConcurrentHashMap<>();
      private final Random random = new Random(20261022);
@@ -1467,10 +2054,18 @@ index a4beed1..d4bb714 100644
          return rIdx.get(region.getId());
      }
 diff --git a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/resloc/ReslocProperties.java b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/resloc/ReslocProperties.java
-index c322247..d5a647b 100644
+index c322247..74a51a1 100644
 --- a/useCases/maryland/src/main/java/de/tum/bgu/msm/models/resloc/ReslocProperties.java
 +++ b/useCases/maryland/src/main/java/de/tum/bgu/msm/models/resloc/ReslocProperties.java
-@@ -14,7 +14,12 @@ import java.util.Properties;
+@@ -7,14 +7,19 @@ import java.nio.file.Paths;
+ import java.util.Properties;
+ 
+ /**
+- * Baltimore 2026 (residential location model estimated on Baltimore-region data, 2_silo/resloc/ESTIMATION_REPORT.md):
++ * Baltimore 2026 (residential location model estimated on Baltimore-region data, SILO/resloc/ESTIMATION_REPORT.md):
+  * the properties of the estimated model, read from the run's properties file (SiloMstm passes its path), so that siloCore's
+  * property modules stay unchanged.
+  *
   *   resloc.model                  mstm (default: the inherited MSTM utility scripts) | mnl (the estimated nested model)
   *   resloc.region.coefficients    input/resloc_region_mnl.csv     (parameter,estimate[,robust_se])
   *   resloc.dwelling.coefficients  input/resloc_dwelling_mnl.csv   (level,parameter,estimate[,robust_se]); level = zone | dwelling
@@ -1495,10 +2090,22 @@ index c322247..d5a647b 100644
   *   accessibility.logsum.file     path of the logsum accessibility file with {year} for the skim year, e.g.
   *                                 ../../../data/accessibility_{year}.csv (relative paths are relative to base.directory)
 diff --git a/useCases/maryland/src/main/java/de/tum/bgu/msm/run/ModelBuilderMstm.java b/useCases/maryland/src/main/java/de/tum/bgu/msm/run/ModelBuilderMstm.java
-index 0e26e2e..4b7c3e2 100644
+index 0e26e2e..9eddd9b 100644
 --- a/useCases/maryland/src/main/java/de/tum/bgu/msm/run/ModelBuilderMstm.java
 +++ b/useCases/maryland/src/main/java/de/tum/bgu/msm/run/ModelBuilderMstm.java
-@@ -96,7 +96,12 @@ public class ModelBuilderMstm {
+@@ -76,7 +76,10 @@ public class ModelBuilderMstm {
+ 
+         BirthdayModel birthdayModel = new BirthdayModelImpl(dataContainer, properties, SiloUtil.provideNewRandom());
+ 
+-        DeathModel deathModel = new DeathModelImpl(dataContainer, properties, new DefaultDeathStrategy(), SiloUtil.provideNewRandom());
++        DeathModel deathModel = new DeathModelImpl(dataContainer, properties,
++                de.tum.bgu.msm.models.resloc.ReslocProperties.path("demographics.death.table.file", null) != null   // 2026-11-26h: US life table from a file
++                        ? new de.tum.bgu.msm.models.DeathStrategyMd(de.tum.bgu.msm.models.resloc.ReslocProperties.path("demographics.death.table.file", null))
++                        : new DefaultDeathStrategy(), SiloUtil.provideNewRandom());
+ 
+         final HousingStrategyMstm housingStrategy = new HousingStrategyMstm(
+                 properties,
+@@ -96,7 +99,12 @@ public class ModelBuilderMstm {
                  dataContainer, movesModel, carOwnership, hhFactory,
                  properties, new DefaultDivorceStrategy(), SiloUtil.provideNewRandom());
  
@@ -1512,7 +2119,7 @@ index 0e26e2e..4b7c3e2 100644
  
          // Baltimore 2026: age-triggered school entry, school exit and retirement from a data file (EducationModelMd)
          EducationModel educationModel = new EducationModelMd(dataContainer, properties, SiloUtil.provideNewRandom());
-@@ -112,6 +117,10 @@ public class ModelBuilderMstm {
+@@ -112,6 +120,10 @@ public class ModelBuilderMstm {
                  properties, new DefaultConstructionLocationStrategy(), new ScaledConstructionDemandStrategy(properties.realEstate.constructionDemandScaler, properties.realEstate.constructionDemandScalersFile.isBlank() ? null : properties.main.baseDirectory + properties.realEstate.constructionDemandScalersFile), SiloUtil.provideNewRandom());   // Baltimore 2026: calibrated to building permits
  
  

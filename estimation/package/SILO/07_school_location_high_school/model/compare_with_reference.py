@@ -5,8 +5,8 @@
 import glob, os
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.abspath(f"{HERE}/../output")
-f = [x for x in glob.glob(f"{OUT}/*_estimates.csv") if "check" not in x]
+HERE = os.path.dirname(os.path.realpath(__file__)); OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../output"))
+f = [x for x in glob.glob(f"{OUT}*_estimates.csv") if "check" not in x]
 assert f, "no ../output/*_estimates.csv: run the estimate_*.py script first"
 est = pd.read_csv(f[0]).set_index("Name")
 val = est[[c for c in est.columns if c.lower().startswith("value")][0]]

@@ -19,23 +19,22 @@ changes its route or departure time. After 100 iterations the link volumes are r
 
 **Table 1.** Demand passed to MATSim (2024, 10 % sample).
 
-| Item | Value |
+| Item | Rule |
 |---|---|
-| Persons | 262,842 |
-| — residents working in the study area | 209,401 |
-| — residents working outside | 25,290 |
-| — in-commuters | 28,151 |
-| Legs | 1,032,562 |
-| Modes | car, ride, transit, walk, bike (fixed) |
-| Not modelled | trucks, commercial vehicles, visitors, through traffic |
+| Persons | Synthetic persons of the model area with an activity in the study area on the simulated weekday: residents, in-commuters and persons who stop in the region |
+| Persons crossing the region | Synthetic persons without an activity in the study area whose car trip between two zones outside crosses it |
+| Plans | One weekday per person, from DAYMAP |
+| Modes | Car, ride, bus, train, walk, bike; fixed, the bus or train choice of DAYMAP is kept |
+| Not modelled | Trucks, commercial vehicles, visitors, and traffic from outside the model area |
 
 **Table 2.** Activity locations.
 
-| Activity | Location | Activities |
-|---|---|---:|
-| Home | OSM residential building in the home zone<sup>a</sup> | all |
-| Other, inside the study area | OSM point of interest of the matching category in the chosen zone<sup>b</sup> | 590,509 |
-| Outside the study area | Coordinate from DAYMAP | 82,891 |
+| Activity | Location |
+|---|---|
+| Home | OSM residential building in the home zone<sup>a</sup> |
+| Other, inside the study area | OSM point of interest of the matching category in the chosen zone<sup>b</sup> |
+| Outside the study area, zone with roads of the network | Random point on a local street of the zone |
+| Outside the study area, zone beyond the network | The boundary crossing of a major road<sup>c</sup> |
 
 <div class="tnote" markdown>
 
@@ -43,10 +42,12 @@ changes its route or departure time. After 100 iterations the link volumes are r
 
 <sup>b</sup> Drawn at random. Categories: work → work; school, escort → education; shopping → shopping; recreation → recreation; other → other. Fallback: other, then any POI of the zone.
 
+<sup>c</sup> Crossings are the links where a motorway, trunk or primary road of the network ends near the zones beyond it. A person takes the crossing with the shortest free-flow time between the study area and the outside zone. A crossing takes car trips in an hour and direction up to 0.8 of its capacity; a person whose best crossing is full takes the next best. No count is used.
+
 </div>
 
-MATSim attaches each activity to its nearest car link. The 1,036 activities (0.08 %) nearest to one of seven
-unreachable dead-end links are attached to the nearest connected link (`pipeline/snap_to_network.py`).
+MATSim attaches each activity to its nearest car link. Activities nearest to an unreachable dead-end link are attached
+to the nearest connected link (`pipeline/snap_to_network.py`).
 
 ## 2. Road network
 
@@ -218,7 +219,9 @@ Metrorail and ferries on artificial links.
 | Intercity rail | Amtrak | 550 | 0 | 200 | 27.1 |
 | Ferry | Harbor Connector | 50 | 0 | 15 | 1.0 |
 
-Capacity and PCE are multiplied by the sample rate (0.1) in each run.
+In a 10 % run the PCE is multiplied by the sample rate. The passenger capacity is the 97.5 % quantile of a Poisson count
+with mean 0.1 × the nominal capacity (13 places for a local bus of 70), so that the sampling noise of a 10 % run does
+not turn travellers away from a vehicle that has room for them in the whole population.
 
 ## 4. Simulation set-up
 
@@ -247,11 +250,12 @@ Values of the final 2024 runs.
 | Bike speed | 3.1 m/s (beeline × 1.3) |
 | Routing randomness | 3.0 |
 | Transit router | SwissRailRaptor |
-| Stop search radius | 4,000 m |
-| Extension radius | 2,000 m |
+| Stop search radius | 1,600 m, the walk access of the transit skims |
+| Extension radius | 200 m |
 | Transfer walk, max. | 300 m |
 | Transfer penalty | −0.13 utils (about 10 in-vehicle minutes) |
-| Capacity constraints | off |
+| Capacity constraints | on: the router skips departures that were full in the last iteration |
+| Transit sub-mode | from DAYMAP: bus trips on the bus routes with walk access; train trips on the full schedule, with car access to rail |
 
 <div class="tnote" markdown>
 
@@ -275,7 +279,8 @@ Plans kept per agent: 5. Innovation off after iteration 90. No mode choice.
 |---|---:|---|
 | Performing | 0.78 | utils/h |
 | Late arrival | −1.872 | utils/h |
-| Waiting for transit | 0 | utils/h |
+| Waiting for transit | −0.78 | utils/h |
+| Walking to, from and between transit stops | −0.78 | utils/h |
 | Transfer (line switch) | −0.13 | utils |
 | Marginal utility of money | 0.78 / VOT<sup>a</sup> | utils/$ |
 
@@ -292,11 +297,13 @@ Plans kept per agent: 5. Innovation off after iteration 90. No mode choice.
 | Car | 0 | 0.1112 |
 | Ride | 0 | 0 |
 | Transit | 0 | 0 |
+| Walk to, from and between transit stops | −0.78 | — |
 | Walk | 0 | — |
 | Bike | 0 | — |
 
-Every travel minute loses only the performing rate (0.78 utils/h), so all minutes are valued alike, as in the
-generalised cost of the DAYMAP work tour-mode model. Car operating cost: AAA 2017; the car passenger does not pay;
+Every travel minute loses the performing rate (0.78 utils/h). Waiting for transit and walking to, from and between
+stops lose a further 0.78 utils/h, so that a minute of waiting or walking counts as two in-vehicle minutes
+(range of the meta-analyses: 1.5 to 2.5; [sources](transit.md#sources)). The weights are taken from the literature and are not fitted. Car operating cost: AAA 2017; the car passenger does not pay;
 transit fares are flat per ride and do not affect the route. Mode constants are 0 (no mode choice).
 
 **Table 16.** Activity types.
@@ -333,8 +340,7 @@ Home, work, shopping and other are split into 162 duration classes of 10 min.
 | Transit boardings by line | National Transit Database |
 | Congested travel times | analysis; not fed back (skims are fixed) |
 
-Validation: [Traffic](../calibration-validation/validation/traffic.md),
-[Interstates by station](../calibration-validation/validation/interstates.md).
+Validation: [Calibration and validation](../calibration-validation/validation/index.md).
 
 ## Running
 

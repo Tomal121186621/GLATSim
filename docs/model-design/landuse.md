@@ -23,8 +23,9 @@ SILO engine and replaces its behavioural models with models estimated for this r
    the ACS rates by state, age and sex. Persons who look for a job choose among vacant jobs with the workplace model.
 3. **Moving:** each household decides whether to search for a new dwelling; searching households choose a PUMA,
    then a dwelling in it.
-4. **Construction:** new dwellings in Maryland follow the county building permits.
-5. **Car ownership:** households update their cars.
+4. **Construction and prices:** new dwellings follow the building permits of each county; housing costs follow the
+   observed change of the real monthly cost by dwelling type.
+5. **Car ownership:** new households and households whose size, workers or licence holders changed choose their cars.
 6. **Control totals:** the population of every county is held to its synthetic 2016 population times its growth in
    the Census Bureau's annual county estimates.
 
@@ -49,12 +50,22 @@ rate, so it changes only with construction and demolition.
 | PUMA (14 parameters) | The 97 PUMAs of the zone-system area | Market size; car time from the previous home (no effect below 20 min); inside and bordering the previous migration area; same state; commute of the workers; crime × children; ln dwelling density, also × single-person household, × oldest member under 35 and × ln income; share of dwellings in DC or Baltimore City; own-race share |
 | Dwelling (18 parameters) | Chosen dwelling and 29 drawn from the PUMA | Cost above 30 % of income; ln monthly cost; bedroom shortfall and excess (need = household size, at most 5); built in the last five years; structure type; each also × ln income |
 
-The own-race share is the share of the PUMA's households whose householder is of the race category of the mover's
-householder (white, Black, Hispanic, other). It is recomputed every simulated year. It describes where households of
-each group move; preference, discrimination, steering and history cannot be separated with these data. Of the other
-models, only school location uses race.
+**Income and housing cost.** The dwelling utility has two cost terms. *Affordability* is the share of income spent on
+housing above 30 %, the cost-burden threshold of the U.S. Department of Housing and Urban Development:
 
-Hold-out log-likelihood per mover: −2.297 (PUMA) and −3.115 (dwelling).
+\[
+\text{burden}_d = \max\!\Big(\min\!\big(12\, c_d / \max(y, \$10{,}000),\ 3\big) - 0.3,\ 0\Big),
+\]
+
+with \(c_d\) the monthly cost and \(y\) the annual household income. *Quality* is ln monthly cost: once the burden is
+in the model, a higher cost stands for a better dwelling. Income enters every interaction as
+\(\ln(\max(y, \$10{,}000) / \$68{,}500)\); \$68,500 is the median income of the estimation movers. The income floor
+of \$10,000 is the same in estimation and in the simulation.
+
+**Race.** The own-race share is the share of the PUMA's households whose householder is of the race category of the
+mover's householder (white, Black, Hispanic, other). It is recomputed every simulated year. It describes where
+households of each group move; preference, discrimination, steering and history cannot be separated with these data.
+Of the other models, only school location uses race.
 
 **In the simulation.** The vacant dwellings of every PUMA are counted exactly. A PUMA is available while it has a
 vacant dwelling, and its weight is multiplied by \(\min(1, v_p / v_p^{2016})\), its vacancy rate relative to 2016. The
@@ -74,11 +85,25 @@ with \(g\) the expected gain in utility from a search (the PUMA log-sum minus th
 
 ## Car ownership
 
-A multinomial logit over 0, 1, 2 and 3+ cars, estimated on 91,348 Maryland PUMS households (80 % of 2014–2018; 56
-parameters). Each alternative has its own coefficients for workers, persons aged 16+ (2, 3, 4 or more), children,
-the age of the oldest member and its square, piecewise log income, dwelling type and bedrooms, dwelling density, the
-non-work accessibility gained from a car and a Baltimore City term (\(\rho^2\) 0.379; hold-out 0.375). The Baltimore
-City term is estimated with the other coefficients; no constant is calibrated.
+A multinomial logit over 0, 1, 2 and 3 or more cars, in two stages:
+
+1. **Household and location terms** come from 91,348 Maryland households of the ACS PUMS 2014–2018: workers, persons
+   aged 16+, children, single-person household, the age of the oldest member and its square, piecewise ln income,
+   dwelling type, the dwelling density of the PUMA, the non-work accessibility gained from a car and a Baltimore City
+   term. The ACS does not record driving licences.
+2. **Licence terms** come from the Maryland households of the 2017/18 Regional Travel Survey, which records cars and
+   licences. The ACS utility is kept with one scale, and the model adds constants and terms for the number of
+   licensed persons aged 16+ in the household (none, two, three or more; one is the reference) and for the persons
+   aged 16+ without a licence.
+
+\[
+U_a = \mu V_a^{\text{ACS}} + c_a + \boldsymbol\lambda_a^{\top}\,\mathbf{l}_n , \qquad a = 1, 2, 3{+}\ \text{cars}
+\]
+
+The survey has fewer households without a car than the ACS. The three constants are therefore shifted until the model
+reproduces the ACS car shares of the 2016 base population, with one shift for Maryland, one for the District of
+Columbia and one for the other states. A household chooses its cars again when its size, its workers or its number
+of licence holders changes.
 
 ## Workplace choice
 
@@ -96,28 +121,32 @@ Columbia workplace term for homes outside the District, and \(\mathbf s_{nj}\) j
 with person variables. Estimated on 9,707 workers with the chosen zone and 99 sampled zones (24 parameters):
 
 - the time slope is −0.070 per minute for the mean worker; women are 23 % more time-sensitive;
-- the preference for high-wage zones rises with income, from 0.64 below \$40,000 to 3.29 at \$125,000 or more;
+- the preference for high-wage zones rises with income, from 0.64 in the lowest income group to 3.29 in the highest;
 - the District term (0.83) is used as estimated, without a shift;
 - hold-out log-likelihood: −4.811 per worker over all 1,587 zones with jobs.
 
-From 2017 on, every job search uses this model among the vacant jobs.
+The income groups are the classes of the survey: under \$35,000, \$35,000–75,000, \$75,000–150,000 and \$150,000 or
+more (survey dollars); the simulation uses the same bounds in 2016 dollars. From 2017 on, every job search uses this
+model. In the simulation the choice set of a job seeker is the zones with a vacant job; in estimation it is all zones
+with jobs ([limitations](../calibration-validation/limitations.md)).
 
-## Other components
+## Demographic events and other components
 
-- **Partner matching** uses an assumed distance decay.
-- **Births, marriages, divorces, leaving home** use the SILO rates, scaled by calibrated factors.
-- **Deaths, incomes and job changes** follow the SILO engine and its inputs.
-- **Driver's licences** follow the Maryland licence rate by age and area (Baltimore City, the other five study counties, the rest
-  of Maryland) from the RTS 2017-18 estimation half. Each year, the number of new licences in an area and single year of age is the
-  number needed to move the cohort to the next age's rate. These licences go first to unlicensed persons who are employed, in random
-  order, and then to the others. In-migrants get a licence with min(1, P/e) if employed and max(0, (P − e)/(1 − e)) if not, where P is
-  the target rate and e is the employed share of their age and area. This is the same rule as an expected value. Nobody loses a licence.
-  This rule replaced an earlier draw that ignored employment. That draw lowered the licence rate of employed persons year by year,
-  while the survey shows 95 % of employed and 76 % of non-employed persons licensed.
-- **School enrolment** means holding a school seat. A student who takes a job keeps the seat. Each year, every seat holder can leave
-  school at the exit rate of their age. These rates come from ACS 2014-18 enrolment by age, extended to age 63; everyone leaves after
-  age 64, which is an assumption. Seats of students who change band (for example, middle to high school) or leave school are freed at
-  the start of the year, so that students who choose a school that year see the seats that will become free.
+| Component | Rule | Source |
+|---|---|---|
+| Births, marriages, divorces | SILO rates by age, scaled by calibrated factors | Census components of change; ACS |
+| Deaths | Life table by age and sex | United States life table 2017 (NCHS) |
+| Leaving the parental home | From age 18; rate scaled by a calibrated factor. A leaver forms an own household in proportion to the share living alone among base-year singles of the same age band, employment and licence | ACS PUMS; 2016 base population |
+| Partner matching | Assumed distance decay | — |
+| Employment | Aligned each year to rates by state, age and sex | ACS |
+| Jobs | By zone and type | LODES; QCEW for 2024 |
+| Incomes and job changes | SILO engine and its inputs | — |
+| Construction | Dwellings added by county | Building permits, Maryland counties and the regions outside Maryland |
+| Housing costs | Yearly change of the real monthly cost by dwelling type | ACS |
+| Population control | County totals; households that arrive or leave are drawn so that the Maryland counties follow the age structure of the estimates | Census Bureau county estimates |
+| In-migrants | Copies of resident households of the region, with their licences | ACS in-migration rates 2014–18 |
+| Driving licences | Licence rate by age and area (Baltimore City, the other five study counties, the rest of Maryland). Each year the new licences of an area and single year of age move the cohort to the next age's rate; they go first to employed persons. Nobody loses a licence | Travel survey, estimation half |
+| School enrolment | Holding a school seat; a student who takes a job keeps the seat. Exit rates by age up to 63; everyone leaves after 64 (assumption). Seats of students who change band or leave are freed at the start of the year | ACS 2014–18 enrolment by age |
 
 Full estimates of all land-use models are in [Estimated models](../calibration-validation/estimates/landuse.md); the
 estimation code is in the [estimation package](../developers/estimation-package.md).

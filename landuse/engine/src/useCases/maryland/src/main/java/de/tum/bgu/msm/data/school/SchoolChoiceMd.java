@@ -13,8 +13,8 @@ import java.util.zip.GZIPInputStream;
 
 /**
  * Baltimore 2026 (2026-11-18j, school.choice.model = respec1118): the estimated school location choice of
- * side_experiments/respec_2026-11/step_by_step/locations/l10_school.py (final models K-8, high school, college; estimation engine
- * 2_silo/schoolchoice/sc_03_engine.py, full choice set), used by SchoolDataMd.assignSchool for the students assigned during the
+ * scenarios/validation_2026/experiments/respec_2026-11/step_by_step/locations/l10_school.py (final models K-8, high school, college; estimation engine
+ * SILO/schoolchoice/sc_03_engine.py, full choice set), used by SchoolDataMd.assignSchool for the students assigned during the
  * simulation (the base-year assignment of the input files is kept). Inputs (l11_export_silo.py): school_choice_coef_1118_<seg>.csv,
  * school_choice_records_1118.csv, school_choice_inboundary_1118.csv, school_choice_zone_attr_1118.csv.
  *
@@ -142,6 +142,8 @@ public final class SchoolChoiceMd {
     /** reads coefficient files (index 0 K-8, 1 high school, 2 college), the record components, SABS shares, zone attributes, zone system */
     public SchoolChoiceMd(String[] coefFiles, String recordsFile, String inBoundaryFile, String zoneAttrFile, String zoneSystemFile) {
         for (int s = 0; s < 3; s++) if (coefFiles[s] != null) coef[s] = readCoef(coefFiles[s], s);
+        org.apache.logging.log4j.LogManager.getLogger(SchoolChoiceMd.class).info("School location choice: income groups g1 < " + INC_BOUNDS[0] + ", g4 >= " + INC_BOUNDS[2] + " (choice.income.group.bounds)");   // 2026-11-28a
+        if (!COLLEGE_HARD) org.apache.logging.log4j.LogManager.getLogger(SchoolChoiceMd.class).info("School location choice: college capacity is not a hard limit; full college records stay in the choice set (school.college.capacity.hard=false)");   // 2026-11-23g
         try {
             List<String[]> l = csv(recordsFile); String[] h = l.get(0);
             int iI = col(h, "id"), iC = col(h, "component");
@@ -249,14 +251,37 @@ public final class SchoolChoiceMd {
      * Simulation: chooses a school record of the band for a student at home zone home (see the class comment); null when the band has
      * no records. car0 = household without a car, income = household income (2016 $), race 0-3 (-1 unknown).
      */
+    // 2026-11-22c: school.capacity.slack (default 1 = as before): a record counts as having a free seat while occupancy < slack x capacity.
+    // Used only by the seat filter of choose(); capacities (sizes, output files) are unchanged. Assumption: published enrolment is a lower bound of seats.
+    private static final double SLACK = Double.parseDouble(de.tum.bgu.msm.models.resloc.ReslocProperties.get("school.capacity.slack", "1"));
+    private static boolean hasSeat(School s) { return s.getOccupancy() < SLACK * s.getCapacity(); }
+    // 2026-11-23g: school.college.capacity.hard (default true = as before). false: college (postsecondary) records are never filtered out when
+    // full, so every college zone and record stays in the choice set (filter only; utilities and record weights unchanged). K-12 keeps the
+    // seat filter. Occupancy is still counted, so output occupancy can exceed capacity for colleges.
+    private static final boolean COLLEGE_HARD = Boolean.parseBoolean(de.tum.bgu.msm.models.resloc.ReslocProperties.get("school.college.capacity.hard", "true").trim());
+    // 2026-11-28a: choice.income.group.bounds (default 40000,75000,125000 = as before; the same key as the workplace choice, JobDataProperties):
+    // g1 = household income below the first bound, g4 = from the third bound. The estimation puts whole survey income classes in a group
+    // (g1 = classes below $35k, g4 = $150k and more, survey dollars), so the consistent bounds in 2016 $ are 33856,72550,145099.
+    private static final double[] INC_BOUNDS = incomeBounds();
+    private static double[] incomeBounds() {
+        final String[] x = de.tum.bgu.msm.models.resloc.ReslocProperties.get("choice.income.group.bounds", "40000,75000,125000").replace(" ", "").split(",");
+        if (x.length != 3) throw new RuntimeException("choice.income.group.bounds needs three increasing values, e.g. 40000,75000,125000");
+        final double[] b = new double[3];
+        for (int i = 0; i < 3; i++) b[i] = Double.parseDouble(x[i]);
+        if (b[0] >= b[1] || b[1] >= b[2]) throw new RuntimeException("choice.income.group.bounds needs three increasing values, e.g. 40000,75000,125000");
+        return b;
+    }
+
     public School choose(int home, int band, boolean car0, double income, int race, Time tt, Random rnd) {
         final BandSet b = bands.get(band);
         if (b == null || b.zones.length == 0) { noZone++; return null; }
         final Map<Integer, Double> ain = inBoundary.get(key(home, band));
-        final double[] v = utilities(home, band, car0, income < 40000, income >= 125000, race, tt, b, ain);
+        final double[] v = utilities(home, band, car0, income < INC_BOUNDS[0], income >= INC_BOUNDS[2], race, tt, b, ain);   // 2026-11-28a
+        final boolean filter = COLLEGE_HARD || segment(band) != 2;   // 2026-11-23g
         final boolean[] free = new boolean[b.zones.length]; boolean any = false;
         for (int i = 0; i < free.length; i++) {
-            for (Rec r : b.recs[i]) if (r.school.getOccupancy() < r.school.getCapacity()) { free[i] = true; break; }
+            if (!filter) free[i] = true; else
+            for (Rec r : b.recs[i]) if (hasSeat(r.school)) { free[i] = true; break; }
             any |= free[i] && v[i] > Double.NEGATIVE_INFINITY;
         }
         if (!any) { fallbackFull++; Arrays.fill(free, true); }
@@ -271,7 +296,7 @@ public final class SchoolChoiceMd {
         final Rec[] rs = b.recs[zi]; final double[] rw = new double[rs.length]; double rsum = 0;
         for (int k = 0; k < rs.length; k++) {
             final Rec r = rs[k];
-            if (any && r.school.getOccupancy() >= r.school.getCapacity()) continue;
+            if (any && filter && !hasSeat(r.school)) continue;
             double x = r.cap * Math.exp(c.g[r.comp]);
             if (k12 && r.comp == 0) { final Double a = ain == null ? null : ain.get(r.id); x = r.cap * (1 + (Math.exp(c.g[1]) - 1) * (a == null ? 0 : a)); }
             rw[k] = x; rsum += x;

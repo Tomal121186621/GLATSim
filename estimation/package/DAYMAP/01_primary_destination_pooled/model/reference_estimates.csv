@@ -1,0 +1,66 @@
+parameter,project_name,article_group,article_label,coefficient,robust_se,p_value,article_coefficient,article_robust_se,article_p
+B_dist_0_1km_shared,shared|d_0_1,Distance and impedance,"distance 0--1\,km (per km)",-3.863295546366136,0.2473938032374172,5.667175707525091e-55,-3.8633,0.2474,<0.001
+B_dist_1_2km_shared,shared|d_1_2,Distance and impedance,"distance 1--2\,km",-1.0004443621059735,0.0763396581885628,3.075635870462574e-39,-1.0004,0.0763,<0.001
+B_dist_2_5km_shared,shared|d_2_5,Distance and impedance,"distance 2--5\,km",-0.5475249849864161,0.0214682362183021,1.7817333083903369e-143,-0.5475,0.0215,<0.001
+B_dist_5_10km_shared,shared|d_5_10,Distance and impedance,"distance 5--10\,km",-0.2281092461000059,0.0105813446990741,4.485324924353846e-103,-0.2281,0.0106,<0.001
+B_dist_10_20km_shared,shared|d_10_20,Distance and impedance,"distance 10--20\,km",-0.1539368359675307,0.005737607160564,1.4653801895152098e-158,-0.1539,0.0057,<0.001
+B_dist_20_50km_shared,shared|d_20_50,Distance and impedance,"distance 20--50\,km",-0.0828142731569095,0.0042946142612539,7.420973853456805e-83,-0.0828,0.0043,<0.001
+B_intrazonal_SHOPPING,SHOPPING|intra,Same zone,intrazonal (destination = home zone),-1.0335688111137284,0.0604310942707963,1.4032666766344646e-65,-1.0336,0.0604,<0.001
+B_baltimore_city_SHOPPING,SHOPPING|bc,Area,Baltimore City,-1.0854189625620727,0.1176573000664967,2.8287875889231783e-20,-1.0854,0.1177,<0.001
+B_washington_dc_SHOPPING,SHOPPING|dcz,Area,Washington DC,0.073796049650187,0.1470898447792483,0.6158734250617228,0.0738,0.1471,0.616
+B_cbd_SHOPPING,SHOPPING|cbd,Area,high job-density zone,-0.6291726417415381,0.0910838255073638,4.9284488710649716e-12,-0.6292,0.0911,<0.001
+B_virginia_SHOPPING,SHOPPING|va,Area,Virginia,0.294223375051855,0.1027107408468102,0.0041755957115565,0.2942,0.1027,0.004
+B_de_pa_wv_SHOPPING,SHOPPING|othst,Area,"Delaware, Pennsylvania, West Virginia",1.2438777513869976,0.1728825691657242,6.249343241101651e-13,1.2439,0.1729,<0.001
+B_ln_zone_area_km2_SHOPPING,SHOPPING|lnarea,Land use,"ln(zone area, km$^2$)",0.2463428512310934,0.0260498720980104,3.181620848643741e-21,0.2463,0.026,<0.001
+B_landuse_mix_SHOPPING,SHOPPING|mix,Land use,land-use mix (entropy),-0.0246837477360735,0.1154372519705603,0.8306809794928081,-0.0247,0.1154,0.831
+B_outside_home_county_shared,shared|xcounty,Boundaries,outside the origin county,-0.5354783597500123,0.0362699141328721,2.5109422650851983e-49,-0.5355,0.0363,<0.001
+B_outside_home_state_shared,shared|xstate,Boundaries,outside the origin state,-0.6317153771472709,0.0610674206788487,4.429629615935282e-25,-0.6317,0.0611,<0.001
+B_lndist_x_no_car_shared,shared|lnd_car0,Interactions with ln(distance),ln(distance) $\times$ no car,-0.3730356895979084,0.0533389235087149,2.677562205408303e-12,-0.373,0.0533,<0.001
+B_lndist_x_fewer_cars_than_drivers_shared,shared|lnd_car1,Interactions with ln(distance),ln(distance) $\times$ cars $<$ drivers,-0.1525928670125836,0.0321397863835967,2.0565422501160074e-06,-0.1526,0.0321,<0.001
+B_lndist_x_worker_shared,shared|lnd_worker,Interactions with ln(distance),ln(distance) $\times$ worker,-0.0525181539871234,0.027684890332033,0.0578283336470403,-0.0525,0.0277,0.058
+B_lndist_x_person_under18_shared,shared|lnd_kid,Interactions with ln(distance),ln(distance) $\times$ person $<$ 18,-0.0026231626604916,0.0404349341999617,0.9482745830880512,-0.0026,0.0404,0.948
+B_lndist_x_person_65plus_shared,shared|lnd_senior,Interactions with ln(distance),ln(distance) $\times$ person 65+,-0.0747854423291809,0.0298293722820007,0.0121723692882602,-0.0748,0.0298,0.012
+B_lndist_x_household_with_children_shared,shared|lnd_child,Interactions with ln(distance),ln(distance) $\times$ household with children,-0.2069386082025966,0.0295330594806692,2.4345514829662263e-12,-0.2069,0.0295,<0.001
+B_lndist_x_male_shared,shared|lnd_male,Interactions with ln(distance),ln(distance) $\times$ male,-0.007073528905742,0.0218756622485376,0.7464290312198686,-0.0071,0.0219,0.746
+B_lndist_x_one_person_household_shared,shared|lnd_hh1,Interactions with ln(distance),ln(distance) $\times$ one-person household,-0.0821884086142132,0.0319601390268684,0.0101232381857101,-0.0822,0.032,0.010
+B_lndist_x_arrival_AM_shared,shared|lnd_am,Interactions with ln(distance),ln(distance) $\times$ AM 6--9,-0.2475521550003793,0.0391769577697685,2.63567587550363e-10,-0.2476,0.0392,<0.001
+B_lndist_x_arrival_PM_shared,shared|lnd_pm,Interactions with ln(distance),ln(distance) $\times$ PM 15--19,-0.1182435800502124,0.0262552795817644,6.6808278246450535e-06,-0.1182,0.0263,<0.001
+B_lndist_x_arrival_evening_shared,shared|lnd_ev,Interactions with ln(distance),ln(distance) $\times$ evening 19--6,-0.0010952661835148,0.0348168062169201,0.9749043074609528,-0.0011,0.0348,0.975
+B_lndist_x_tour_with_stops_shared,shared|lnd_multi,Interactions with ln(distance),ln(distance) $\times$ tour with at least one stop,0.4576584014736886,0.0256777513505831,4.6729905891134185e-71,0.4577,0.0257,<0.001
+B_car_gen_time_SO,S+O|cgt,Distance and impedance,car generalised time (min),-0.0390136515632546,0.0023283684593462,5.137444296550977e-63,-0.039,0.0023,<0.001
+B_ln_retail_jobs_SHOPPING,SHOPPING|lnx_ret,Attraction,ln(1 + retail jobs),1.0496541752706994,0.0215889497971632,0.0,1.0497,0.0216,<0.001
+B_intrazonal_RECREATION,RECREATION|intra,Same zone,intrazonal (destination = home zone),-0.587031461671399,0.0713579243598721,1.926392104037584e-16,-0.587,0.0714,<0.001
+B_baltimore_city_RECREATION,RECREATION|bc,Area,Baltimore City,-0.1145647590890688,0.1446220427267166,0.428263511688454,-0.1146,0.1446,0.428
+B_washington_dc_RECREATION,RECREATION|dcz,Area,Washington DC,0.9139241883754612,0.1411630091429284,9.528592198042124e-11,0.9139,0.1412,<0.001
+B_cbd_RECREATION,RECREATION|cbd,Area,high job-density zone,0.6410685162444443,0.0983456223215334,7.100153487690183e-11,0.6411,0.0983,<0.001
+B_virginia_RECREATION,RECREATION|va,Area,Virginia,0.5958964148326185,0.1084420928483061,3.9056518672296623e-08,0.5959,0.1084,<0.001
+B_de_pa_wv_RECREATION,RECREATION|othst,Area,"Delaware, Pennsylvania, West Virginia",0.2485274726665045,0.2321688270288135,0.2844122462272465,0.2485,0.2322,0.284
+B_ln_zone_area_km2_RECREATION,RECREATION|lnarea,Land use,"ln(zone area, km$^2$)",0.4518934768394559,0.0288310115921282,2.2825454302691755e-55,0.4519,0.0288,<0.001
+B_landuse_mix_RECREATION,RECREATION|mix,Land use,land-use mix (entropy),0.7289804110819443,0.1349541828611963,6.601664386636301e-08,0.729,0.135,<0.001
+B_car_gen_time_RECREATION,RECREATION|cgt,Distance and impedance,car generalised time (min),-0.0275420405978286,0.0025369770152025,1.862539430859491e-27,-0.0275,0.0025,<0.001
+B_ln_retail_jobs_RECREATION,RECREATION|lnx_ret,Attraction,ln(1 + retail jobs),0.4879926355365857,0.0253037637431921,7.126790496255099e-83,0.488,0.0253,<0.001
+B_intrazonal_ACCOMPANY,ACCOMPANY|intra,Same zone,intrazonal (destination = home zone),-0.2921622906120498,0.1123135596957409,0.0092868722016357,-0.2922,0.1123,0.009
+B_baltimore_city_ACCOMPANY,ACCOMPANY|bc,Area,Baltimore City,-0.3441547446704754,0.2652203873803107,0.194418638842531,-0.3442,0.2652,0.194
+B_washington_dc_ACCOMPANY,ACCOMPANY|dcz,Area,Washington DC,0.7994078644825159,0.2186086072521777,0.0002553838959151,0.7994,0.2186,<0.001
+B_cbd_ACCOMPANY,ACCOMPANY|cbd,Area,high job-density zone,1.1661917726391609,0.1962615964819303,2.815184469162442e-09,1.1662,0.1963,<0.001
+B_virginia_ACCOMPANY,ACCOMPANY|va,Area,Virginia,0.8176149852245985,0.2475687750766356,0.0009580072279446,0.8176,0.2476,<0.001
+B_ln_zone_area_km2_ACCOMPANY,ACCOMPANY|lnarea,Land use,"ln(zone area, km$^2$)",0.3981785991108809,0.0563004860661504,1.5229540662374478e-12,0.3982,0.0563,<0.001
+B_landuse_mix_ACCOMPANY,ACCOMPANY|mix,Land use,land-use mix (entropy),1.216025807879785,0.1990148449402436,9.94897500080593e-10,1.216,0.199,<0.001
+B_car_gen_time_ACCOMPANY,ACCOMPANY|cgt,Distance and impedance,car generalised time (min),-0.0534383443308527,0.0089761031000349,2.626261824674638e-09,-0.0534,0.009,<0.001
+B_ln_school_enrolment_ACCOMPANY,ACCOMPANY|lnx_stu,Attraction,ln(1 + school enrolment),0.1858125538712416,0.0208175161241003,4.425722714526955e-19,0.1858,0.0208,<0.001
+B_intrazonal_OTHER,OTHER|intra,Same zone,intrazonal (destination = home zone),-0.6037744417668853,0.0834686236330679,4.705299611380457e-13,-0.6038,0.0835,<0.001
+B_baltimore_city_OTHER,OTHER|bc,Area,Baltimore City,0.1180461051927252,0.1563655581428822,0.4502869381104448,0.118,0.1564,0.450
+B_washington_dc_OTHER,OTHER|dcz,Area,Washington DC,0.5632534554261,0.1464500920183795,0.0001200403571315,0.5633,0.1465,<0.001
+B_cbd_OTHER,OTHER|cbd,Area,high job-density zone,0.5053859360145461,0.1203394029493346,2.6730274759037733e-05,0.5054,0.1203,<0.001
+B_virginia_OTHER,OTHER|va,Area,Virginia,0.9773844359986842,0.1136207054427499,7.822393829245058e-18,0.9774,0.1136,<0.001
+B_de_pa_wv_OTHER,OTHER|othst,Area,"Delaware, Pennsylvania, West Virginia",0.4920636626700697,0.2584125449043116,0.0568869153675867,0.4921,0.2584,0.057
+B_ln_zone_area_km2_OTHER,OTHER|lnarea,Land use,"ln(zone area, km$^2$)",0.301379800353367,0.0325057187214712,1.8338590298160972e-20,0.3014,0.0325,<0.001
+B_landuse_mix_OTHER,OTHER|mix,Land use,land-use mix (entropy),0.3602779524258145,0.1570662547901271,0.0218022173063014,0.3603,0.1571,0.022
+B_ln_retail_jobs_OTHER,OTHER|lnx_ret,Attraction,ln(1 + retail jobs),0.5221495781190798,0.0265331108197615,3.25290806019894e-86,0.5221,0.0265,<0.001
+SCALE_RECREATION,scale|RECREATION,Scale,scale $\mu_p$ ($p$ against 1),0.8252619257362649,0.0203867978596846,0.0,0.8253,0.0204,<0.001
+SCALE_ACCOMPANY,scale|ACCOMPANY,Scale,scale $\mu_p$ ($p$ against 1),0.8201904217639253,0.0365817348394409,2.469143138537083e-111,0.8202,0.0366,<0.001
+SCALE_OTHER,scale|OTHER,Scale,scale $\mu_p$ ($p$ against 1),0.7448734919596894,0.0113685683688103,0.0,0.7449,0.0114,<0.001
+LL0,,,LL(0): equal shares of the available alternatives (article Table 2),,,,-105696.5,,
+LL_beta,,,"LL at the estimates (article); coefficient: project output, full precision",-49427.48560126357,,,-49427.5,,
+N,,,observations,,,,14341.0,,
+K,,,estimated parameters,,,,61.0,,

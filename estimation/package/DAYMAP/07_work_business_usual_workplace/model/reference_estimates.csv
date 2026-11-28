@@ -1,0 +1,22 @@
+parameter,project_name,article_group,article_label,coefficient,robust_se,p_value,article_coefficient,article_robust_se,article_p
+B_detour_1_2km,dt_1_2,Detour and impedance,"detour 1--2\,km",-0.2592489392729117,0.1444586863334454,0.072713721840464,-0.2592,0.1445,0.073
+B_detour_2_5km,dt_2_5,Detour and impedance,"detour 2--5\,km",-0.1234938070876248,0.0602653180956333,0.040445615814798,-0.1235,0.0603,0.040
+B_detour_5_10km,dt_5_10,Detour and impedance,"detour 5--10\,km",-0.0087823193630526,0.0317790678588498,0.7822750520281445,-0.0088,0.0318,0.782
+B_detour_10_20km,dt_10_20,Detour and impedance,"detour 10--20\,km",-0.0735652081010426,0.0131525180390494,2.2286910774447353e-08,-0.0736,0.0132,<0.001
+B_detour_20km_plus,dt_20_inf,Detour and impedance,"detour $>$ 20\,km",-0.0185385365916772,0.0047238579168417,8.6928692663151e-05,-0.0185,0.0047,<0.001
+B_car_generalised_time,cgt,Detour and impedance,"car generalised time, detour (min)",-0.008003770137452,0.0041831092124193,0.0557027064194889,-0.008,0.0042,0.056
+B_home_zone,intra_a,Same zone,stop in the home zone,1.2361676264224593,0.1253560700329787,6.128126805380913e-23,1.2362,0.1254,<0.001
+B_workplace_zone,intra_b,Same zone,stop in the workplace zone,-0.4832810859387844,0.1703842462832481,0.004562257231915,-0.4833,0.1704,0.005
+B_ln_zone_area_km2,lnarea,Land use,"ln(zone area, km$^2$)",0.1628193208582627,0.0289023844940421,1.766687180887302e-08,0.1628,0.0289,<0.001
+B_land_use_mix,mix,Land use,land-use mix (entropy),0.317876128073328,0.1947429749543352,0.102619363053818,0.3179,0.1947,0.103
+B_outside_counties_of_both_anchors,xcounty,Boundaries,outside the counties of both anchors,-1.0086716241800644,0.0818541262878132,6.82857862896522e-35,-1.0087,0.0819,<0.001
+B_ln_detour_x_no_car,lndt_car0,Interactions with ln(1 + detour),ln(1 + detour) $\times$ no car,-0.1606124286785587,0.1164436933506622,0.1677979295076856,-0.1606,0.1164,0.168
+B_ln_detour_x_fewer_cars_than_drivers,lndt_car1,Interactions with ln(1 + detour),ln(1 + detour) $\times$ cars $<$ drivers,-0.2771298677607797,0.0696019378088385,6.844135514823545e-05,-0.2771,0.0696,<0.001
+B_ln_detour_x_AM,lndt_am,Interactions with ln(1 + detour),ln(1 + detour) $\times$ AM 6--9,0.0530903264461478,0.0517135698729652,0.3045981452059657,0.0531,0.0517,0.305
+B_ln_detour_x_PM,lndt_pm,Interactions with ln(1 + detour),ln(1 + detour) $\times$ PM 15--19,-0.2294965337272957,0.0568405180594568,5.401193011521938e-05,-0.2295,0.0568,<0.001
+B_ln_detour_x_evening,lndt_ev,Interactions with ln(1 + detour),ln(1 + detour) $\times$ evening 19--6,-0.2191800319806797,0.0971513823836206,0.0240664327478653,-0.2192,0.0972,0.024
+B_ln_office_jobs,lnx_off,Attraction,ln(1 + office jobs),0.5558307670383121,0.0250290796812478,2.913189389789467e-109,0.5558,0.025,<0.001
+LL0,,,LL(0): equal shares of the available alternatives (article Table 2),,,,-12240.8,,
+LL_beta,,,"LL at the estimates (article); coefficient: project output, full precision",-8442.407697095125,,,-8442.4,,
+N,,,observations,,,,1539.0,,
+K,,,estimated parameters,,,,17.0,,

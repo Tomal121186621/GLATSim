@@ -9,7 +9,7 @@ import java.util.*;
 /**
  * Baltimore 2026 (2026-11-09): verification harness of the re-specified residential location model. Evaluates the engine's
  * utility functions (ReslocRespecUtility, the code ReslocModel calls under resloc.spec = respec) on choice situations exported
- * from the estimation data, for comparison with the estimation utilities X beta (side_experiments/respec_2026-11/engine_check).
+ * from the estimation data, for comparison with the estimation utilities X beta (scenarios/validation_2026/experiments/respec_2026-11/engine_check).
  *   zone     <zone/dwelling coef file> <in.csv> <out.csv>   in: id,alt,income,size,child,age_max,nocar,lnD,aw,an,lncost,sim,comlog
  *   dwelling <zone/dwelling coef file> <in.csv> <out.csv>   in: id,alt,income,size,child,age_max,cost,bedrooms,type,new5
  *   county   <county coef file> <in.csv> <out.csv>          in: id,alt,income,size,child,age_max,ivB,ivA,t,same,adj,same_state,com,growth,crime

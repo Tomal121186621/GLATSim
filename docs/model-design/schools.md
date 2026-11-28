@@ -23,8 +23,9 @@ the student's band:
 Each model has a size term in which public enrolment inside the home's attendance boundary is a separate component,
 car time, boundary terms and the own-race share of the zone's enrolment of the band. The K–8 and high-school models add
 the share of enrolment in charter or magnet schools, and the K–8 model the test-score quality of the zone's public
-schools (with a weaker effect for incomes under \$40k). The attendance boundary dominates public K–12 choice: an
-in-boundary seat weighs about 470 times an out-of-boundary public seat in K–8 and 72 times in high school.
+schools (with a weaker effect in the lowest income group, under \$35,000). The attendance boundary dominates public
+K–12 choice: an in-boundary seat weighs about 470 times an out-of-boundary public seat in K–8 and 72 times in high
+school.
 
 | Band | Parameters | Hold-out log-likelihood per student |
 |---|---:|---:|
@@ -32,6 +33,22 @@ in-boundary seat weighs about 470 times an out-of-boundary public seat in K–8 
 | High school | 6 | −1.810 |
 | College | 9 | −2.789 |
 
-The own-race share is recomputed every year from the current students; quality and the charter-or-magnet share are
-fixed inputs. Enrolment is an upper limit, enforced by shadow prices, and student status is aligned to the ACS
-enrolment rates. Full estimates: [School location](../calibration-validation/estimates/schools.md).
+## In the simulation
+
+- The own-race share is recomputed every year from the current students; quality and the charter-or-magnet share are
+  fixed inputs.
+- **Seats.** In kindergarten to grade 12 the enrolment of a school is a hard limit: a full school leaves the choice
+  set. College capacity is not a limit. Seats of students who change band or leave school are freed at the start of
+  the year.
+- Student status is aligned to the ACS enrolment rates by age.
+- The income groups are the classes of the survey, as in workplace choice.
+
+## Data notes
+
+- The school inventory (location, enrolment by band, charter or magnet status) is of school years 2023–25: public
+  schools from the Common Core of Data 2024–25, private schools from the Private School Universe Survey 2023–24 and
+  colleges from IPEDS 2023. It is used for every simulated year from 2016.
+- The college model is estimated on the travel survey, which samples households and so has no students living in
+  dormitories.
+
+Full estimates: [School location](../calibration-validation/estimates/schools.md).
