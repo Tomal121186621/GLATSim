@@ -18,10 +18,6 @@
 
     Every stage against data it never saw.
 
--   :material-scale-balance: **[Against standard methods](baselines.md)**
-
-    CVAE vs IPF and IPU, against the original land-use and activity models.
-
 -   :material-alert-circle-outline: **[Known limitations](limitations.md)**
 
     What the model does not do, stated plainly.

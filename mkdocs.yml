@@ -147,7 +147,6 @@ nav:
           - Activities: calibration-validation/validation/activities.md
           - Traffic: calibration-validation/validation/traffic.md
           - County view: calibration-validation/validation/county.md
-      - Against standard methods: calibration-validation/baselines.md
       - Known limitations: calibration-validation/limitations.md
   - Developers:
       - developers/index.md
