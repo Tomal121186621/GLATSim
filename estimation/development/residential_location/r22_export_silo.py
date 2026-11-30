@@ -19,9 +19,9 @@ and PUMA level (every PUMA; the 200 IV dwellings per PUMA as drawn; M = turnover
 Python utilities X b + IVd; puma_hh.csv adds size, age of the oldest member (age_max) and income.
     python3 r22_export_silo.py              -> engine files + r22_verify/*
     python3 r22_export_silo.py check DIR    -> compares DIR/java_dwelling.csv, DIR/java_puma.csv -> r22_java_check_{dwelling,puma}.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 ARGS = list(sys.argv)
 import numpy as np, pandas as pd

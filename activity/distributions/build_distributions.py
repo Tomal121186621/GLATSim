@@ -8,7 +8,7 @@ wthhfin for the imputed non-travelling members; trip weight wttrdfin).  Nothing 
 
 Episodes.  One episode per trip destination of a person-day (rts_trips_clean.csv, sorted by tripno): start = arrival, duration =
 departure of the next trip minus the arrival (unknown for the last trip of the day).  Activity types (TASHA's ten, as far as the
-RTS identifies them; the 'other' categories are split by the DAYMAP purpose because location and mode choice are purpose-specific):
+RTS identifies them; the 'other' categories are split by the TOMO purpose because location and mode choice are purpose-specific):
   WB    work business            work trip (d_activity 2) not at the usual work tract (incl. every work trip of persons
                                  without a usual work tract: workplace varies / drives for a living without a tract, non-workers)
   WAHB  work-at-home business    work trip of a person whose usual workplace is home (j1_workplace_loc 3)
@@ -21,14 +21,14 @@ RTS identifies them; the 'other' categories are split by the DAYMAP purpose beca
   IO_REC, IO_ACC, IO_OTH  individual other (drop-off / pick-up is always individual: the escort's episode)
   IS    individual shopping
   (precedence of the scheduling = this order, TASHA's.)
-Joint episodes.  Trips of one household with the same DAYMAP purpose (SHOPPING, RECREATION, OTHER), the same destination tract and
+Joint episodes.  Trips of one household with the same TOMO purpose (SHOPPING, RECREATION, OTHER), the same destination tract and
 arrival times within 15 min of each other (travelers_hh >= 2 on every trip) form one joint episode if at least two members
 report it; a party trip reported by one member only stays individual.  Joint frequencies are household-level (households of 2+
 persons); participants: P(k | type, household size) and a participation propensity by person segment.
-Person segments (reproducible from the SILO person and household in DAYMAP):
+Person segments (reproducible from the SILO person and household in TOMO):
   worker_usual / worker_home / worker_none  employed, by usual workplace (fixed / varying / driving with a work tract; at home;
                                             no tract).  The RTS and SILO carry no full/part-time flag; the workplace type is a
-                                            person attribute drawn in DAYMAP from P(type | age band) of the survey workers.
+                                            person attribute drawn in TOMO from P(type | age band) of the survey workers.
   student_elementary / _middle / _high / _postsec, nonworker, retiree, toddler (under 5)
   groups for the fallback: worker, student (incl. toddler), other (nonworker, retiree)
   household class: single, multi_nochild, multi_child (a member under 16)
@@ -50,13 +50,13 @@ to the next coarser cell, the order is in tasha_params.csv):
   params      minimum at-home slack between two out-of-home episodes (10th percentile of the observed at-home durations
               between two out-of-home episodes that are not RHW), workplace-type shares by age band, scheduling constants
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np
 import pandas as pd
-sys.path.insert(0, f"{MILES_HOME}/activity/lib"); sys.path.insert(0, f"{MILES_HOME}/activity/survey")
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib"); sys.path.insert(0, f"{GLATSIM_HOME}/activity/survey")
 from rts_common import V, RTS, ACT_PURPOSE, MI_KM, load_split, band_of, DIST_BINS
 from activity_metrics import dist_matrix
 from survey_population import tract_zone, geoid

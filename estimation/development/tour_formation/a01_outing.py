@@ -23,15 +23,15 @@ child under 16 -, work duration (0-4 h, 4-7 h, linear, ln) +.  Age, gender, lice
 episode and arrival time have no clear prior and are not sign-checked.
     ~/.venvs/biogeme/bin/python estimation/development/tour_formation/a01_outing.py   -> a01_outing_fit.csv, a01_outing_coef.csv, a01_outing.log
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np
 import pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{ESTIMATION_RESULTS}/activity"   # results of this step (data); CODE = this folder
-TE = f"{MILES_HOME}/activity/lib/tasha_estimation"; sys.path.insert(0, TE); sys.path.insert(0, CODE)   # estimation code
+TE = f"{GLATSIM_HOME}/activity/lib/tasha_estimation"; sys.path.insert(0, TE); sys.path.insert(0, CODE)   # estimation code
 import estimate_subtours as ES   # noqa: E402
 import stepwise as S             # noqa: E402
 

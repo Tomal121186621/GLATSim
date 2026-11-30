@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Location-choice engine of the DAYMAP re-specification (2026-11-06): full choice set (1,588 zones), location mixture over the
+"""Location-choice engine of the TOMO re-specification (2026-11-06): full choice set (1,588 zones), location mixture over the
 survey's traffic zones (destinations) or tract-to-zone weights (other locations), chunked exact-gradient maximum likelihood,
 robust sandwich covariance, hold-out log-likelihood and trip-length distribution.  Reuses the data and utility variables of
 3_abit/tasha_estimation (records, configurations, dc_model.features), read only; adds the candidate zone attributes of
@@ -8,16 +8,16 @@ respec/abit/zone_extras.csv.
 Specification object:  Spec(lin=[...utility columns...], base=<size base component>, comps=[...other size components...])
 Parameter vector: beta (lin) + theta (comps, size weight exp(theta) relative to the base) + mu (ln size).
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, time
 import numpy as np
 import pandas as pd
 os.environ.setdefault("TAZ_THREADS", "5")
 V = f"{WORKSPACE}"
-TE = f"{V}/3_abit/tasha_estimation"; RESPEC = f"{V}/side_experiments/respec_2026-11/abit"
-sys.path.insert(0, f"{MILES_HOME}/activity/lib/tasha_estimation"); sys.path.insert(0, f"{MILES_HOME}/activity/lib")   # code (TE: data)
+TE = f"{V}/3_abit/tasha_estimation"; RESPEC = f"{V}/scenarios/validation_2026/experiments/respec_2026-11/abit"
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/tasha_estimation"); sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib")   # code (TE: data)
 import estimate_dc_taz as Z          # noqa: E402  (threads, wraps dc_model with the location mixture)
 import dc_taz_engine as X            # noqa: E402
 import dc_model as M                 # noqa: E402

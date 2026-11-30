@@ -3,18 +3,18 @@
 K, log-likelihood, likelihood-ratio test against the current model, BIC and the decision; rejected blocks stay in the table with
 the reason.  Selection on the estimation sample; the validation sample is reported once, for the final model.
 Inputs: ESTIMATION_RESULTS/*/s07_fit.csv, r03_fit.csv, r04_fit.csv, m08_fit.csv, m08_coef.csv, d01_fit.csv; the specification searches
-of 2_silo/resloc/tables and 3_abit/destination_choice/work/search_*.pkl.
+of SILO/resloc/tables and 3_abit/destination_choice/work/search_*.pkl.
 Output: build/dev/dev_*.tex and model_development.pdf (in <workspace>/side_experiments/respec_2026-11/final_tables).
 Usage: python3 estimation/development/reports/dev_tables.py"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, pickle, shutil, subprocess
 import numpy as np, pandas as pd
 
 HERE = f"{WORKSPACE}/side_experiments/respec_2026-11/final_tables"   # templates (.tex), build/ and PDFs (data)
 SBS = ESTIMATION_RESULTS
-V = f"{WORKSPACE}"; sys.path.insert(0, f"{MILES_HOME}/activity/lib/destination_choice")
+V = f"{WORKSPACE}"; sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/destination_choice")
 B = os.path.join(HERE, "build"); OUT = os.path.join(B, "dev")
 
 
@@ -83,7 +83,7 @@ OOT = pd.read_csv(f"{SBS}/residential/r09_oot.csv").set_index(["model", "version
 
 
 def dwelling():
-    s = pd.read_csv(f"{V}/2_silo/resloc/tables/dwelling_specification_search.csv").to_dict("records")
+    s = pd.read_csv(f"{V}/SILO/resloc/tables/dwelling_specification_search.csv").to_dict("records")
     lab = ["Housing burden linear, price, bedrooms, structure type", "Burden piecewise linear (bends at 30\\,\\% and 50\\,\\%)",
            "+ structure type $\\times$ household (size, children, member 65+, ln income)", "+ burden $\\times$ children",
            "Step 3 with price, bedroom and new-dwelling terms by income group", "One above-50\\,\\% burden slope for incomes \\$75k+"]

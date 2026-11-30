@@ -1,8 +1,8 @@
 #!/bin/sh
-: "${MILES_WORKSPACE:?run through the miles command, or set MILES_WORKSPACE}"
+: "${GLATSIM_WORKSPACE:?run through the miles command, or set GLATSIM_WORKSPACE}"
 # Build article and Supplementary Material with resolved cross-references (two passes).  The LaTeX sources, figures and
 # gen_labels.py are in WORKSPACE/5_reports/article.   Usage: sh reports/article/build.sh
-cd "$MILES_WORKSPACE/5_reports/article"
+cd "$GLATSIM_WORKSPACE/5_reports/article"
 for pass in 1 2; do
   tectonic -X compile -k main.tex >/dev/null 2>main.err || { cat main.err; exit 1; }
   tectonic -X compile -k supplementary.tex >/dev/null 2>supplementary.err || { cat supplementary.err; exit 1; }

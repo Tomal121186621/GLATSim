@@ -1,7 +1,7 @@
 # Developers
 
-MILES combines Python stages with three Java engines. This section documents the code: which classes and scripts
-MILES adds or changes, how they are wired, and how to extend them.
+GLATSim combines Python stages with three Java engines. This section documents the code: which classes and scripts
+GLATSim adds or changes, how they are wired, and how to extend them.
 
 <div class="grid cards" markdown>
 
@@ -13,9 +13,9 @@ MILES adds or changes, how they are wired, and how to extend them.
 
     Residential location, car ownership and workplace choice in the engine.
 
--   :material-language-java: **[DAYMAP engine](activity.md)**
+-   :material-language-java: **[TOMO engine](activity.md)**
 
-    DAYMAP (Daily Activity Model for Agent Plans), the activity model of MILES. The `abm.models.maryland` package: generation, destinations, mode choice.
+    TOMO (Tour-based Mobility Orchestrator), the activity model of GLATSim. The `abm.models.maryland` package: generation, destinations, mode choice.
 
 -   :material-language-java: **[MATSim runner](matsim.md)**
 

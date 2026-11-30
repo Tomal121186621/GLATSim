@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Car ownership, step by step. Step 1-2 data: one row per ACS PUMS 2014-2018 Maryland household with every candidate variable
 that is both in PUMS and producible by the chain.  Output: hh.parquet (small).   Usage: python3 estimation/development/car_ownership/s01_data.py"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, zipfile, hashlib
 import numpy as np, pandas as pd
 
@@ -17,11 +17,11 @@ GROUPS = ["LOW", "MEDIUM", "HIGH", "VERY_HIGH"]
 
 def puma_location():
     """PUMA-level location variables: non-work accessibility with and without a car by income group, dwelling density."""
-    pz = pd.read_csv(f"{V}/2_silo/resloc/work/geo_puma_zone.csv"); pz = pz[pz.puma7 // 100000 == 24]
-    zs = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv", usecols=["ZoneId", "AREA_SQMI", "COUNTYFIPS"])
+    pz = pd.read_csv(f"{V}/SILO/resloc/work/geo_puma_zone.csv"); pz = pz[pz.puma7 // 100000 == 24]
+    zs = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv", usecols=["ZoneId", "AREA_SQMI", "COUNTYFIPS"])
     pz = pz.merge(zs, left_on="zone", right_on="ZoneId")
     pz["km2"] = pz.AREA_SQMI * 2.58999
-    acc = pd.read_csv(f"{V}/data/accessibility_2016.csv"); acc = acc[acc.purpose == "nonwork"]
+    acc = pd.read_csv(f"{V}/scenarios/validation_2026/data/accessibility_2016.csv"); acc = acc[acc.purpose == "nonwork"]
     out = pd.DataFrame(index=sorted(pz.puma7.unique()))
     for g in GROUPS:
         for c, seg in [("car", f"{g}_carge"), ("nocar", f"{g}_nocar")]:
@@ -35,13 +35,13 @@ def puma_location():
 
 
 def main():
-    with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_hmd.zip") as zf:
+    with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_hmd.zip") as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]
         H = pd.read_csv(zf.open(n), usecols=["SERIALNO", "PUMA", "NP", "VEH", "HINCP", "WGTP", "TYPE", "ADJINC", "BLD", "BDSP"],
                         low_memory=False, dtype={"SERIALNO": str})
     H = H[(H.TYPE == 1) & (H.NP > 0) & H.VEH.notna() & (H.WGTP > 0)].copy()
     H["inc"] = H.HINCP.fillna(0) * H.ADJINC / 1e6 * 240.007 / 251.107          # 2016 $
-    with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_pmd.zip") as zf:
+    with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_pmd.zip") as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]
         P = pd.read_csv(zf.open(n), usecols=["SERIALNO", "ESR", "AGEP"], low_memory=False, dtype={"SERIALNO": str})
     g = P.groupby("SERIALNO")

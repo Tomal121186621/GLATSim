@@ -11,11 +11,11 @@ Env: CAL_SET (properties key=value;..., e.g. $ADOPTED_SET of run/adopted_setting
 SILO_XMX.  Output: landuse/calibration/calibrated_parameters.json (shift of the round closest to the target),
 landuse/calibration/calibration_log_moveshift.csv.
     python landuse/calibration/calibrate_moveshift.py [max_rounds=5]"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, re, json, subprocess, numpy as np, pandas as pd
-V = f"{WORKSPACE}"; S = f"{V}/2_silo"; R = f"{S}/run"; C = f"{MILES_HOME}/landuse/calibration"
+V = f"{WORKSPACE}"; S = f"{V}/SILO"; R = f"{S}/run"; C = f"{GLATSIM_HOME}/landuse/calibration"
 KEY = "move.or.not.binomial.log.shift.parameter"; TABLE = "persons who moved share (persons aged 1+)"; YEARS = (2017, 2020); Y1 = 2020; DAMP = 0.8; TOL = 0.005
 P0 = json.load(open(f"{C}/calibrated_parameters.json")); OUTP = f"{C}/calibrated_parameters.json"; LOGF = f"{C}/calibration_log_moveshift.csv"
 EXTRA = dict(kv.split("=", 1) for kv in os.environ.get("CAL_SET", "").split(";") if kv.strip())
@@ -26,18 +26,18 @@ shift = log[-1]["next_value"] if log else float(os.environ.get("MOVE_SHIFT_START
 for rnd in range(len(log) + 1, MAXR + 1):
     name = f"calib_moveshift_r{rnd}"
     if not os.path.exists(f"{R}/base/scenOutput/{name}/microData/futureYears/pp_{Y1}.csv"):
-        subprocess.run(["python3", f"{MILES_HOME}/landuse/run/write_properties.py", name, "2016", str(Y1), "-1", "1", "respec"], check=True, capture_output=True)
+        subprocess.run(["python3", f"{GLATSIM_HOME}/landuse/run/write_properties.py", name, "2016", str(Y1), "-1", "1", "respec"], check=True, capture_output=True)
         p = f"{R}/{name}.properties"; t = open(p).read()
         for k, v in dict(P0, **{KEY: shift}).items(): t = re.sub(rf"^{re.escape(k)}\s*=.*$", f"{k} = {v}", t, flags=re.M)
         for k, v in EXTRA.items():
             t, n = re.subn(rf"^{re.escape(k)}\s*=.*$", f"{k} = {v}", t, flags=re.M)
             if n == 0: t += f"\n{k} = {v}\n"
         open(p, "w").write(t)
-        rc = subprocess.run(["bash", f"{MILES_HOME}/landuse/run/run_silo.sh", p, os.environ.get("SILO_XMX", "24g")], env=dict(os.environ, MILES_WORKSPACE=WORKSPACE)).returncode
+        rc = subprocess.run(["bash", f"{GLATSIM_HOME}/landuse/run/run_silo.sh", p, os.environ.get("SILO_XMX", "24g")], env=dict(os.environ, GLATSIM_WORKSPACE=WORKSPACE)).returncode
         if rc != 0: sys.exit(f"SILO failed in round {rnd}")
-    vr = subprocess.run(["python3", f"{MILES_HOME}/landuse/validation/validate_landuse.py", name, "2016", str(Y1)], capture_output=True, text=True)
+    vr = subprocess.run(["python3", f"{GLATSIM_HOME}/landuse/validation/validate_landuse.py", name, "2016", str(Y1)], capture_output=True, text=True)
     if vr.returncode != 0: sys.exit(vr.stderr[-2000:])
-    Rv = pd.read_parquet(f"{V}/data/silo_validation_{name}.parquet"); d = Rv[(Rv.table == TABLE) & Rv.year.between(*YEARS)]
+    Rv = pd.read_parquet(f"{V}/scenarios/validation_2026/data/silo_validation_{name}.parquet"); d = Rv[(Rv.table == TABLE) & Rv.year.between(*YEARS)]
     assert sorted(d.year.unique()) == list(range(YEARS[0], YEARS[1] + 1)), f"window years {sorted(d.year.unique())}"
     m, o = float(d.model.mean()), float(d.observed.mean()); new = shift * (o / m) ** DAMP
     if abs(o - TARGET) > 5e-4: sys.exit(f"target {o:.5f} differs from {TARGET} (2017-2020 mean): abort")

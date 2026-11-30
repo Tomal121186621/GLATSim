@@ -32,7 +32,7 @@
    ],
    "notes": [
     "verify: landing page only; the data are MDOT-provided.",
-    "Project copies: 2_silo/input/zoneSystem.csv, ../ABIT/input/mito_los/Zonal/*.shp, 2_silo/input/skims/auto_peak_time.csv.gz; package copies in 00_shared_data/zone_system and 00_shared_data/skims (used by the package scripts)."
+    "Project copies: SILO/input/zoneSystem.csv, ../ABIT/input/mito_los/Zonal/*.shp, SILO/input/skims/auto_peak_time.csv.gz; package copies in 00_shared_data/zone_system and 00_shared_data/skims (used by the package scripts)."
    ]
   },
   {
@@ -51,9 +51,9 @@
     "pss2324_pu_csv.zip"
    ],
    "notes": [
-    "Built into 2_silo/input/schools_2016.csv by 2_silo/schools/build_schools.py (see 2_silo/schools/README.md).",
+    "Built into SILO/input/schools_2016.csv by SILO/schools/build_schools.py (see SILO/schools/README.md).",
     "Project location: data/raw/nces/.",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/nces/\" ../../../data/raw/nces (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/nces/\" ../../../data/raw/nces (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -69,7 +69,7 @@
    ],
    "notes": [
     "Project location: data/raw/ipeds/ (college sectors: public 4-year, private 4-year, 2-year).",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/ipeds/\" ../../../data/raw/ipeds (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/ipeds/\" ../../../data/raw/ipeds (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -83,7 +83,7 @@
    ],
    "notes": [
     "Project location: data/raw/sabs/ (read by sc_00_sabs.py from data/raw/sabs/ex/).",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/sabs/\" ../../../data/raw/sabs (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/sabs/\" ../../../data/raw/sabs (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -99,7 +99,7 @@
    "notes": [
     "BMC note: do not distribute layer 14 to third parties without asking BMC.",
     "Project locations: data/raw/taz_bmc/, data/raw/taz_tpb/.",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/taz/\" ../../../data/raw/taz_bmc (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/taz/\" ../../../data/raw/taz_bmc (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -116,7 +116,7 @@
    "notes": [
     "verify: URLs not documented in the project (folders of the Census site).",
     "Project locations: data/raw/census2010/, data/raw/tiger_tracts_2010/.",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/census2010/\" ../../../data/raw/census2010 (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/census2010/\" ../../../data/raw/census2010 (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -132,7 +132,7 @@
    ],
    "notes": [
     "Project location: data/raw/census2020_pl_dc_va_wv/ (school home weights).",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/census2020/\" ../../../data/raw/census2020_pl_dc_va_wv (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/census2020/\" ../../../data/raw/census2020_pl_dc_va_wv (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -148,7 +148,7 @@
    ],
    "notes": [
     "Project location: data/raw/lodes_wac/ (2016 jobs of the synthetic population; job types and high-earning shares of the workplace zones).",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/lodes_wac/\" ../../../data/raw/lodes_wac (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/lodes_wac/\" ../../../data/raw/lodes_wac (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -161,8 +161,8 @@
     "jolts_bls_api.json"
    ],
    "notes": [
-    "URL: API endpoint built from the series ids documented in 2_silo/data_sources.md: verify.",
-    "Project result: 1_vae/vacancy_rate.json."
+    "URL: API endpoint built from the series ids documented in SILO/data_sources.md: verify.",
+    "Project result: VAE/vacancy_rate.json."
    ]
   },
   {
@@ -186,7 +186,7 @@
     "csv_pwv.zip"
    ],
    "notes": [
-    "URL: the folder of the documented 2019 and 2024 5-Year files (2_silo/data_sources.md) with the year 2018: verify.",
+    "URL: the folder of the documented 2019 and 2024 5-Year files (SILO/data_sources.md) with the year 2018: verify.",
     "The package copy is 00_shared_data/acs_pums_2014_2018_5yr/ (project: ../inputs/pums_2018_5yr/). The package scripts read the package copy; replace its files by your download."
    ]
   },
@@ -255,19 +255,19 @@
   {
    "step": 2,
    "what": "Synthetic population 2016, corrections, jobs, workplaces, dwellings, vacancies (upstream project stage; output provided (redo only for a rebuild from raw data; writes into the project folders: back them up first))",
-   "cwd": "../../../1_vae",
+   "cwd": "../../../VAE",
    "command": "/opt/homebrew/anaconda3/bin/python3 zone_weights_2020.py && /opt/homebrew/anaconda3/bin/python3 zone_weights_2016.py && /opt/homebrew/anaconda3/bin/python3 rebalance_population.py && /opt/homebrew/anaconda3/bin/python3 employment_2016_lodes.py && /opt/homebrew/anaconda3/bin/python3 workplace_balanced.py && /opt/homebrew/anaconda3/bin/python3 export_silo_base.py && /opt/homebrew/anaconda3/bin/python3 zone_vacancy_2016.py && /opt/homebrew/anaconda3/bin/python3 market_vacancy_2016.py",
    "reads": [
     "census2010",
     "census2020 (Maryland 2020 block housing, data/raw/census2020/)",
     "lodes",
-    "jolts (1_vae/vacancy_rate.json)",
+    "jolts (VAE/vacancy_rate.json)",
     "rts (rts_trips_clean.csv)",
     "pums5 2013-2017 Maryland (market vacancies)"
    ],
    "creates": [
-    "1_vae/output/*",
-    "1_vae/vae_outputs/06_silo_input/{hh,pp,dd,jj}_2016.csv"
+    "VAE/output/*",
+    "VAE/vae_outputs/06_silo_input/{hh,pp,dd,jj}_2016.csv"
    ],
    "output_provided": true,
    "minutes": "not measured (not re-run for this package)",
@@ -276,13 +276,13 @@
   {
    "step": 3,
    "what": "SILO base-year microdata (upstream project stage; output provided (redo only for a rebuild from raw data; writes into the project folders: back them up first))",
-   "cwd": "../../../2_silo/input_build",
+   "cwd": "../../../SILO/input_build",
    "command": "/opt/homebrew/anaconda3/bin/python3 build_microdata.py && /opt/homebrew/anaconda3/bin/python3 build_base_v2.py",
    "reads": [
     "1_vae outputs"
    ],
    "creates": [
-    "2_silo/input/microData/{hh,pp,dd,jj}_2016*.csv; copy dd_2016.csv and hh_2016.csv to 00_shared_data/synthetic_population_2016/"
+    "SILO/input/microData/{hh,pp,dd,jj}_2016*.csv; copy dd_2016.csv and hh_2016.csv to 00_shared_data/synthetic_population_2016/"
    ],
    "output_provided": true,
    "minutes": "not measured (not re-run for this package)",
@@ -291,7 +291,7 @@
   {
    "step": 4,
    "what": "School inventory 2016 by zone and band (upstream project stage; output provided (redo only for a rebuild from raw data; writes into the project folders: back them up first))",
-   "cwd": "../../../2_silo/schools",
+   "cwd": "../../../SILO/schools",
    "command": "/opt/homebrew/anaconda3/bin/python3 -I build_schools.py",
    "reads": [
     "nces",
@@ -299,7 +299,7 @@
     "mstm zone polygons"
    ],
    "creates": [
-    "2_silo/input/schools_2016.csv"
+    "SILO/input/schools_2016.csv"
    ],
    "output_provided": true,
    "minutes": "not measured (not re-run for this package)",
@@ -336,7 +336,7 @@
     "ipeds",
     "schools_2016.csv",
     "data/taz_*_to_mstm.csv",
-    "2_silo/jobchoice/work_rts/tract_split_*.parquet"
+    "SILO/jobchoice/work_rts/tract_split_*.parquet"
    ],
    "creates": [
     "../../../00_shared_data/school_choice_work/students.parquet, loc_home.parquet, loc_school.parquet, school_points.parquet, zone_size.parquet"

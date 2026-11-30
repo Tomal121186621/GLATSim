@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""Stage-1 validation of the corrected synthetic population (SILO base-year files in 2_silo/input/microData) against observed data:
+"""Stage-1 validation of the corrected synthetic population (SILO base-year files in SILO/input/microData) against observed data:
   A. counts: persons and households by Maryland county vs Census Population Estimates 2016 and ACS households (PUMA -> county)
   B. composition by PUMA (Maryland): person age bands, sex, employment; household size, income, autos, tenure, dwelling type
      vs ACS PUMS 2014-2018; per-bin difference in percentage points, worst bins listed; acceptance ±5 pp per bin
   C. joint tables (Maryland): household size x autos, income x autos, workers x autos vs PUMS; SRMSE
   D. jobs by county vs LODES 2016 (filled jobs; vacancies excluded)
 Every number is written to data/stage1_validation.parquet (long table) and a short text summary is printed."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, numpy as np, zipfile, os, gzip
-ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; MD = f"{V}/2_silo/input/microData"
-z = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv").set_index("ZoneId"); rows = []
+ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; MD = f"{V}/SILO/input/microData"
+z = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv").set_index("ZoneId"); rows = []
 def add(section, geo, table, bin_, model, observed): rows.append(dict(section=section, geo=str(geo), table=table, bin=str(bin_), model=float(model), observed=float(observed)))
 hh = pd.read_csv(f"{MD}/hh_2016.csv"); dd = pd.read_csv(f"{MD}/dd_2016.csv", usecols=["id", "zone", "type"]); pp = pd.read_csv(f"{MD}/pp_2016.csv", usecols=["hhID", "age", "gender", "occupation", "income"])
 hh = hh.merge(dd.rename(columns={"id": "dwelling", "type": "ddType"}), on="dwelling"); hh["county"] = hh.zone.map(z.COUNTYFIPS); hh["puma"] = hh.zone.map(z.PUMA_10 % 100000); hh["st"] = hh.zone.map(z.STFIPS)
 pp = pp.merge(hh[["id", "county", "puma", "st", "zone"]].rename(columns={"id": "hhID"}), on="hhID")
 md_h, md_p = hh[hh.st == 24], pp[pp.st == 24]
 # ---- A counts by county
-pep = pd.read_csv(f"{V}/data/raw/pep/co-est2020-alldata.csv", encoding="latin-1", dtype={"STATE": str, "COUNTY": str}); pep = pep[pep.SUMLEV == 50]; pep["fips"] = (pep.STATE.str.zfill(2) + pep.COUNTY.str.zfill(3)).astype(int); pep = pep.set_index("fips").POPESTIMATE2016
+pep = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/pep/co-est2020-alldata.csv", encoding="latin-1", dtype={"STATE": str, "COUNTY": str}); pep = pep[pep.SUMLEV == 50]; pep["fips"] = (pep.STATE.str.zfill(2) + pep.COUNTY.str.zfill(3)).astype(int); pep = pep.set_index("fips").POPESTIMATE2016
 for c, n in md_p.groupby("county").size().items(): add("A counts", c, "persons vs PEP 2016 (persons in households, expected ~0.977)", "persons", n, pep.get(c, np.nan))
-with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_hmd.zip") as zf:
+with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_hmd.zip") as zf:
     n = [x for x in zf.namelist() if x.endswith(".csv")][0]; H = pd.read_csv(zf.open(n), usecols=["PUMA", "WGTP", "NP", "TYPE", "VEH", "TEN", "HINCP", "ADJINC", "BLD", "WIF"], low_memory=False)
 H = H[(H.TYPE == 1) & (H.NP > 0)].copy(); H["inc"] = H.HINCP.fillna(0) * H.ADJINC / 1e6
-with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_pmd.zip") as zf:
+with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_pmd.zip") as zf:
     n = [x for x in zf.namelist() if x.endswith(".csv")][0]; P = pd.read_csv(zf.open(n), usecols=["PUMA", "PWGTP", "RELP", "AGEP", "SEX", "ESR"], low_memory=False)
 P = P[~P.RELP.isin([16, 17])]
 for pu, n in md_h.groupby("puma").size().items(): add("A counts", f"PUMA {pu}", "households vs ACS", "households", n, H[H.PUMA == pu].WGTP.sum())
@@ -52,12 +52,12 @@ for name, fm, fo in J:
     for k in sorted(set(m.index) | set(o.index)): add("C joint", "Maryland", name, k, m.get(k, 0), o.get(k, 0))
 # ---- D jobs by county vs LODES 2016
 jj = pd.read_csv(f"{MD}/jj_2016.csv"); jj = jj[jj.personId > 0]; jj["county"] = jj.zone.map(z.COUNTYFIPS)
-xw = pd.read_csv(f"{V}/data/raw/lodes_wac/md_xwalk.csv.gz", usecols=["tabblk2020", "cty"], dtype=str)
-w = pd.read_csv(f"{V}/data/raw/lodes_wac/md_wac_S000_JT00_2016.csv.gz", dtype={"w_geocode": str}, usecols=["w_geocode", "C000"]).merge(xw, left_on="w_geocode", right_on="tabblk2020")
+xw = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/lodes_wac/md_xwalk.csv.gz", usecols=["tabblk2020", "cty"], dtype=str)
+w = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/lodes_wac/md_wac_S000_JT00_2016.csv.gz", dtype={"w_geocode": str}, usecols=["w_geocode", "C000"]).merge(xw, left_on="w_geocode", right_on="tabblk2020")
 lod = w.groupby(w.cty.astype(int)).C000.sum()
 for c, n in jj[jj.county.between(24000, 24999)].groupby("county").size().items(): add("D jobs", c, "filled jobs vs LODES 2016", "jobs", n, lod.get(c, np.nan))
 R = pd.DataFrame(rows); R["diff_pp"] = (R.model - R.observed) * 100; R["ratio"] = R.model / R.observed
-R.to_parquet(f"{V}/data/stage1_validation.parquet", index=False)
+R.to_parquet(f"{V}/scenarios/validation_2026/data/stage1_validation.parquet", index=False)
 # ---- summary
 A = R[(R.section == "A counts") & (R.table.str.startswith("persons"))]; print(f"A persons by county / PEP 2016: median {A.ratio.median():.3f}, range {A.ratio.min():.3f}-{A.ratio.max():.3f} (expected ~0.977, lower where group quarters are large)")
 A2 = R[(R.section == "A counts") & (R.table == "households vs ACS")]; print(f"A households by PUMA / ACS: median {A2.ratio.median():.3f}, range {A2.ratio.min():.3f}-{A2.ratio.max():.3f}")

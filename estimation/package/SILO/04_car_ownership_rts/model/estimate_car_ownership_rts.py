@@ -3,14 +3,14 @@
 
 Why: the ACS PUMS model (04_car_ownership) has no licence term because ACS does not ask for licences. In the forecast years cars were
 redrawn without regard to licences and the survey's licence-car association was lost (Maryland persons 16+ in zero-car households:
-57 % licensed in the 2016 base, 78 % in 2024; RTS 2017/18: 39 %), which gave DAYMAP too many unlicensed workers in car-owning households.
+57 % licensed in the 2016 base, 78 % in 2024; RTS 2017/18: 39 %), which gave TOMO too many unlicensed workers in car-owning households.
 
 Two stages:
  1. ACS PUMS 2014-18 Maryland households, estimation sample of 04_car_ownership (91,348): the multinomial logit of 04 WITHOUT bedrooms
     (the survey does not record them), 0 cars = reference, own coefficients for 1, 2, 3+ cars: workers, persons 16+ = 2 / 3 / 4+,
     children, single person, age of the oldest member and its square, ln income in four pieces, single-family detached, multifamily,
     ln dwelling density of the PUMA, accessibility gain from a car, ln income x ln density, Baltimore City.  V_a = this utility.
- 2. RTS 2017/18 Maryland households (survey-population input of DAYMAP: all members incl. imputed non-travellers; estimation half
+ 2. RTS 2017/18 Maryland households (survey-population input of TOMO: all members incl. imputed non-travellers; estimation half
     6,550, validation half 6,552 as hold-out; dwelling type and home PUMA from RTS_raw_flat_data.csv), V_a fixed:
         U_a = mu V_a + c_a + l0_a lic0 + l2_a lic2 + l3_a lic3p + u_a unlic16,     a = 1, 2, 3+ cars
     lic0 / lic2 / lic3p = 0, 2, 3 or more licensed persons 16+ in the household (reference 1; lic0 has one coefficient for 2 and 3+

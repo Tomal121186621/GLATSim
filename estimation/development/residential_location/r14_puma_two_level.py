@@ -19,14 +19,14 @@ one data source).  Sequential nested-logit estimation on the estimation half; th
            the migration PUMA (MIGPUMA, groups of PUMAs): same migration PUMA = share of the PUMA's dwellings inside the origin area.
            The location attributes enter here only (no zone level): within a PUMA the dwelling choice has no location term.
     python3 r14_puma_two_level.py   ->  r14_fit.csv, r14_coef.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, time
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); HERE = f"{ESTIMATION_RESULTS}/residential"; V = WORKSPACE   # HERE: results of this step (data); CODE: this folder; PROJECT_ROOT: folder holding Validation_2026 (data)
-sys.path.insert(0, f"{MILES_HOME}/landuse/lib/residential"); os.chdir(f"{MILES_HOME}/landuse/lib/residential")
-sys.argv = [sys.argv[0], f"{V}/data/accessibility_2016.csv", "final"]
+sys.path.insert(0, f"{GLATSIM_HOME}/landuse/lib/residential"); os.chdir(f"{GLATSIM_HOME}/landuse/lib/residential")
+sys.argv = [sys.argv[0], f"{V}/scenarios/validation_2026/data/accessibility_2016.csv", "final"]
 import s06_region as RG                                                   # noqa: E402
 from rc import WORK, MICRO, INP, RAW, ZONE_IDS, ZIDX, read_skim, SKIM_CAR, inc_group   # noqa: E402
 from mnl import MNL                                                       # noqa: E402
@@ -47,7 +47,7 @@ SUF = "_race" if RACE else ""
 DROP = [x for x in os.environ.get("DROP_TERMS", "").split(",") if x]   # sensitivity: terms left out
 if DROP: UP = [u for u in UP if u not in DROP]; SUF = SUF + "_no_" + "_".join(DROP)
 if RACE_INTER: SUF = SUF + "_" + "_".join(RACE_INTER)
-ACC = os.environ.get("RESLOC_ACC", f"{V}/side_experiments/respec_2026-11/step_by_step/accessibility_new/accessibility_2016_new_multimodal.csv")   # written by code/estimation/step_by_step/accessibility_new/accessibility_new.py
+ACC = os.environ.get("RESLOC_ACC", f"{V}/scenarios/validation_2026/experiments/respec_2026-11/step_by_step/accessibility_new/accessibility_2016_new_multimodal.csv")   # written by code/estimation/step_by_step/accessibility_new/accessibility_new.py
 MSIZE = None       # 2026-11-18k: optional pd.Series puma7 -> market size M of ln M (r19); None = PUMS movers' dwellings (WGTP sum of the pool)
 FILTER_LOG = []    # 2026-11-18k: movers before / after every filter of upper_data
 # 2026-11-18m: crosswalk files (r20 sets the corrected r20_geo_*_zone.csv: zones without a tract point added by centroid)
@@ -115,7 +115,7 @@ def geography():
     lu = pd.read_csv(f"{HERE}/zone_landuse_2016.csv").set_index("zone").reindex(ZONE_IDS); P["lnddens"] = Wn.T @ lu.lnddens.fillna(0).values
     acc = pd.read_csv(ACC); A = {s: g.set_index("zone").A.reindex(ZONE_IDS).fillna(0).values for (s, pp), g in acc.groupby(["segment", "purpose"]) if pp == "nonwork"}
     import geopandas as gpd
-    g = gpd.read_file(f"{V}/2_silo/input/zones.shp")[["id", "geometry"]]; main = pz.sort_values("f").groupby("zone").puma7.last()
+    g = gpd.read_file(f"{V}/SILO/input/zones.shp")[["id", "geometry"]]; main = pz.sort_values("f").groupby("zone").puma7.last()
     g["puma"] = g.id.map(main); c = g.dropna(subset=["puma"]).dissolve("puma").buffer(50).reindex(pumas)
     ADJ = np.array([[float(i != j and c.iloc[i] is not None and c.iloc[j] is not None and c.iloc[i].intersects(c.iloc[j])) for j in range(len(pumas))] for i in range(len(pumas))])
     return z, P, pumas, pidx, Wn, A, ADJ

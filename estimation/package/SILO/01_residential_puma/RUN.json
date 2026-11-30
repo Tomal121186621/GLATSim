@@ -30,7 +30,7 @@
     "csv_pwv.zip"
    ],
    "notes": [
-    "URL: the folder of the documented 2019 and 2024 5-Year files (2_silo/data_sources.md) with the year 2018: verify.",
+    "URL: the folder of the documented 2019 and 2024 5-Year files (SILO/data_sources.md) with the year 2018: verify.",
     "The package copy is 00_shared_data/acs_pums_2014_2018_5yr/ (project: ../inputs/pums_2018_5yr/). The package scripts read the package copy; replace its files by your download."
    ]
   },
@@ -45,7 +45,7 @@
    ],
    "notes": [
     "Project location: data/raw/resloc/ (read by s01_geography.py through RAW).",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/geo/\" ../../../data/raw/resloc (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/geo/\" ../../../data/raw/resloc (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -59,7 +59,7 @@
    ],
    "notes": [
     "Project location: data/raw/resloc/.",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/geo/\" ../../../data/raw/resloc (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/geo/\" ../../../data/raw/resloc (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -89,7 +89,7 @@
    ],
    "notes": [
     "verify: landing page only; the data are MDOT-provided.",
-    "Project copies: 2_silo/input/zoneSystem.csv, ../ABIT/input/mito_los/Zonal/*.shp, 2_silo/input/skims/auto_peak_time.csv.gz; package copies in 00_shared_data/zone_system and 00_shared_data/skims (used by the package scripts)."
+    "Project copies: SILO/input/zoneSystem.csv, ../ABIT/input/mito_los/Zonal/*.shp, SILO/input/skims/auto_peak_time.csv.gz; package copies in 00_shared_data/zone_system and 00_shared_data/skims (used by the package scripts)."
    ]
   },
   {
@@ -116,9 +116,9 @@
     "Crime-in-Delaware-2012-2016.pdf"
    ],
    "notes": [
-    "Built into crimeIndex.csv by 2_silo/input_build/build_crime_index.py (per-county source in data/crime_index_sources.csv).",
+    "Built into crimeIndex.csv by SILO/input_build/build_crime_index.py (per-county source in data/crime_index_sources.csv).",
     "Project location: data/raw/crime/.",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/crime/\" ../../../data/raw/crime (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/crime/\" ../../../data/raw/crime (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -132,7 +132,7 @@
    ],
    "notes": [
     "Project location: data/raw/pep/ (crime-rate denominators).",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/pep/\" ../../../data/raw/pep (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/pep/\" ../../../data/raw/pep (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -163,7 +163,7 @@
    ],
    "notes": [
     "Project location: data/raw/lodes_wac/ (2016 jobs of the synthetic population; job types and high-earning shares of the workplace zones).",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/lodes_wac/\" ../../../data/raw/lodes_wac (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/lodes_wac/\" ../../../data/raw/lodes_wac (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -176,8 +176,8 @@
     "jolts_bls_api.json"
    ],
    "notes": [
-    "URL: API endpoint built from the series ids documented in 2_silo/data_sources.md: verify.",
-    "Project result: 1_vae/vacancy_rate.json."
+    "URL: API endpoint built from the series ids documented in SILO/data_sources.md: verify.",
+    "Project result: VAE/vacancy_rate.json."
    ]
   },
   {
@@ -194,14 +194,14 @@
    "notes": [
     "verify: URLs not documented in the project (folders of the Census site).",
     "Project locations: data/raw/census2010/, data/raw/tiger_tracts_2010/.",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/census2010/\" ../../../data/raw/census2010 (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/census2010/\" ../../../data/raw/census2010 (run from the model folder; back up the existing folder first)."
    ]
   },
   {
    "name": "GTFS schedules: MTA Maryland and the regional operators",
    "provider": "MDOT MTA and 14 regional operators",
    "url": "https://feeds.mta.maryland.gov/gtfs/<feed>",
-   "how": "MTA feeds local bus, light rail, metro, MARC, commuter bus (4_matsim/network/data_sources.md); regional feeds by 4_matsim/transit/fetch_gtfs_regional.sh.",
+   "how": "MTA feeds local bus, light rail, metro, MARC, commuter bus (MATSim/network/data_sources.md); regional feeds by MATSim/transit/fetch_gtfs_regional.sh.",
    "place_in": "00_shared_data/raw/gtfs/",
    "files": [
     "mta_<feed>.zip",
@@ -232,19 +232,19 @@
   {
    "step": 2,
    "what": "Synthetic population 2016, corrections, jobs, workplaces, dwellings, vacancies (upstream project stage; output provided (redo only for a rebuild from raw data; writes into the project folders: back them up first))",
-   "cwd": "../../../1_vae",
+   "cwd": "../../../VAE",
    "command": "/opt/homebrew/anaconda3/bin/python3 zone_weights_2020.py && /opt/homebrew/anaconda3/bin/python3 zone_weights_2016.py && /opt/homebrew/anaconda3/bin/python3 rebalance_population.py && /opt/homebrew/anaconda3/bin/python3 employment_2016_lodes.py && /opt/homebrew/anaconda3/bin/python3 workplace_balanced.py && /opt/homebrew/anaconda3/bin/python3 export_silo_base.py && /opt/homebrew/anaconda3/bin/python3 zone_vacancy_2016.py && /opt/homebrew/anaconda3/bin/python3 market_vacancy_2016.py",
    "reads": [
     "census2010",
     "census2020 (Maryland 2020 block housing, data/raw/census2020/)",
     "lodes",
-    "jolts (1_vae/vacancy_rate.json)",
+    "jolts (VAE/vacancy_rate.json)",
     "rts (rts_trips_clean.csv)",
     "pums5 2013-2017 Maryland (market vacancies)"
    ],
    "creates": [
-    "1_vae/output/*",
-    "1_vae/vae_outputs/06_silo_input/{hh,pp,dd,jj}_2016.csv"
+    "VAE/output/*",
+    "VAE/vae_outputs/06_silo_input/{hh,pp,dd,jj}_2016.csv"
    ],
    "output_provided": true,
    "minutes": "not measured (not re-run for this package)",
@@ -253,13 +253,13 @@
   {
    "step": 3,
    "what": "SILO base-year microdata (upstream project stage; output provided (redo only for a rebuild from raw data; writes into the project folders: back them up first))",
-   "cwd": "../../../2_silo/input_build",
+   "cwd": "../../../SILO/input_build",
    "command": "/opt/homebrew/anaconda3/bin/python3 build_microdata.py && /opt/homebrew/anaconda3/bin/python3 build_base_v2.py",
    "reads": [
     "1_vae outputs"
    ],
    "creates": [
-    "2_silo/input/microData/{hh,pp,dd,jj}_2016*.csv; copy dd_2016.csv and hh_2016.csv to 00_shared_data/synthetic_population_2016/"
+    "SILO/input/microData/{hh,pp,dd,jj}_2016*.csv; copy dd_2016.csv and hh_2016.csv to 00_shared_data/synthetic_population_2016/"
    ],
    "output_provided": true,
    "minutes": "not measured (not re-run for this package)",
@@ -285,14 +285,14 @@
   {
    "step": 5,
    "what": "County crime index (upstream project stage; output provided (redo only for a rebuild from raw data; writes into the project folders: back them up first))",
-   "cwd": "../../../2_silo/input_build",
+   "cwd": "../../../SILO/input_build",
    "command": "/opt/homebrew/anaconda3/bin/python3 build_crime_index.py",
    "reads": [
     "crime",
     "pep"
    ],
    "creates": [
-    "2_silo/input/crimeIndex.csv; copy in 00_shared_data/zone_system/crimeIndex.csv"
+    "SILO/input/crimeIndex.csv; copy in 00_shared_data/zone_system/crimeIndex.csv"
    ],
    "output_provided": true,
    "minutes": "not measured (not re-run for this package)",
@@ -316,7 +316,7 @@
   },
   {
    "step": 7,
-   "what": "Geography: zone / PUMA / MIGPUMA tables (package copy; writes 00_shared_data/resloc_work/geo_*.csv). Needs jj_2016.csv in 00_shared_data/synthetic_population_2016 (copy it from 2_silo/input/microData), the tract-PUMA file in 00_shared_data/county_attributes (rc.RAW) and the Gazetteer file at rc.GAZ",
+   "what": "Geography: zone / PUMA / MIGPUMA tables (package copy; writes 00_shared_data/resloc_work/geo_*.csv). Needs jj_2016.csv in 00_shared_data/synthetic_population_2016 (copy it from SILO/input/microData), the tract-PUMA file in 00_shared_data/county_attributes (rc.RAW) and the Gazetteer file at rc.GAZ",
    "cwd": "input/code",
    "command": "/opt/homebrew/anaconda3/bin/python3 s01_geography.py",
    "reads": [

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regional traffic validation of the UPSTREAM models through the assignment (validation only: nothing is fitted or adjusted).
 
-Chain CVAE -> SILO -> DAYMAP -> MATSim, Baltimore region (24003, 24005, 24013, 24025, 24027, 24510), 2024, 10 % sample (x 10),
+Chain CVAE -> SILO -> TOMO -> MATSim, Baltimore region (24003, 24005, 24013, 24025, 24027, 24510), 2024, 10 % sample (x 10),
 one representative weekday.  Every MATSim seed under RUNS_ROOT/2024_s<N> with a .done.json is used; statistics are given per
 seed and as mean, minimum and maximum over the seeds.
 
@@ -11,7 +11,7 @@ Checks (observed sources: see SOURCES in this file and REPORT.md):
               bus shares of the region's 2024 count stations (both MDOT SHA data; no model quantity used).
  2 Commute    time and departure of the home->work commute of resident workers by home county vs ACS 2024 1-year B08303, B08302,
               and drivers alone vs ACS 2020-2024 5-year B08134 / B08136.
- 3 Skims      MATSim congested car trip times vs the fixed AM-peak car skim read by SILO and DAYMAP (no feedback), by distance band.
+ 3 Skims      MATSim congested car trip times vs the fixed AM-peak car skim read by SILO and TOMO (no feedback), by distance band.
  4 Transit    weekday boardings by MTA mode vs NTD 2024 average typical weekday, and vs its 2017/18 equivalent (x mean annual UPT
               2017-2018 / annual UPT 2024 of the mode), the period of the survey the behaviour is estimated on.
  5 Trip length car-driver trip distance and time of residents vs RTS 2017/18 (weighted) and NHTS 2022 (Baltimore MSA, weekday).
@@ -21,14 +21,14 @@ Checks (observed sources: see SOURCES in this file and REPORT.md):
 Usage: python3 assignment/validation/regional_validation.py [RUNS_ROOT] [OUT_DIR] [--seeds 1,2] [--force] [--figures-only]
 Per-seed intermediate results are cached in OUT_DIR/data/seeds/s<N>/ (small CSVs); --force recomputes them.
 Memory: the plans file is streamed line by line; trips/legs are read column-selected (< 4 GB)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, re, json, glob, gzip, argparse, time, zipfile, warnings, collections
 import numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
-V = f"{WORKSPACE}"; H = f"{V}/4_matsim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
-sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps  # noqa: E402
+V = f"{WORKSPACE}"; H = f"{V}/MATSim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
+sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps  # noqa: E402
 ps.RATIO_COLORS = ["#104281", "#4a7fc4", "#a9cbf2", "#e8e7e1", "#f0a09f", "#e34948", "#9c1d1c"]   # map classes kept distinct from the model blue of the bars
 
 EXP = 10
@@ -115,7 +115,7 @@ def links_static():
     from the network audit; else the OSM class), free-flow time."""
     if "links" in _static: return _static["links"]
     import geopandas as gpd, shapely
-    A = pd.read_parquet(f"{V}/data/network_audit_links.parquet", columns=["f", "t", "length", "freespeed", "permlanes", "xm", "ym", "x0", "y0", "x1", "y1", "mdot_fc", "mdot_route", "hwy"])
+    A = pd.read_parquet(f"{V}/scenarios/validation_2026/data/network_audit_links.parquet", columns=["f", "t", "length", "freespeed", "permlanes", "xm", "ym", "x0", "y0", "x1", "y1", "mdot_fc", "mdot_route", "hwy"])
     C = gpd.read_file(f"{MATSIM_HOME}/data/bmr_counties.gpkg").to_crs("EPSG:26985")
     A["county"] = None
     for g, geom in zip(C.GEOID, C.geometry):
@@ -132,8 +132,8 @@ def links_static():
 def zones_static():
     if "zones" in _static: return _static["zones"]
     import geopandas as gpd
-    Z = gpd.read_file(f"{V}/2_silo/input/zones.shp")[["zone_id", "geometry"]].to_crs("EPSG:26985")
-    zs = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv", usecols=["ZoneId", "COUNTYFIPS"]).set_index("ZoneId").COUNTYFIPS.astype(str)
+    Z = gpd.read_file(f"{V}/SILO/input/zones.shp")[["zone_id", "geometry"]].to_crs("EPSG:26985")
+    zs = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv", usecols=["ZoneId", "COUNTYFIPS"]).set_index("ZoneId").COUNTYFIPS.astype(str)
     _static["zones"] = (Z, zs); return Z, zs
 
 def zone_of(x, y):
@@ -323,7 +323,7 @@ def run_seed(root, s, out, force):
 # ------------------------------------------------------------------------------------------------ observed
 def obs_vmt():
     """MDOT SHA 2024 annual VMT (millions) by county x functional class (rural + urban), to weekday passenger VMT per day."""
-    txt = open(f"{V}/data/raw/mdot_vmt/m24.txt").read().splitlines()
+    txt = open(f"{V}/scenarios/validation_2026/data/raw/mdot_vmt/m24.txt").read().splitlines()
     i0 = next(i for i, l in enumerate(txt) if "FCAVMT-ALL" in l and "OFFICE OF PLANNING" in l)
     rows = []
     for l in txt[i0:]:
@@ -348,7 +348,7 @@ def obs_vmt():
 
 def acs_load():
     rows = []
-    for f in glob.glob(f"{V}/data/raw/acs_api/ACSDT*Y2024_*_*.json"):
+    for f in glob.glob(f"{V}/scenarios/validation_2026/data/raw/acs_api/ACSDT*Y2024_*_*.json"):
         ds, t, c = re.search(r"(ACSDT\dY2024)_(B\d+)_(\d+)\.json", f).groups()
         try: d = json.load(open(f))["response"]["data"]
         except Exception: continue
@@ -398,9 +398,9 @@ def obs_transit():
     of service of the mode (directly operated and purchased), report years 2023 and 2024.  2017/18 equivalent: the 2024 typical weekday
     x mean annual UPT 2017-2018 / annual UPT 2024 of the mode (NTD Complete Monthly Ridership), i.e. the weekday share of the annual
     total held at its 2024 value; a conversion of observed data only."""
-    d = pd.DataFrame(json.load(open(f"{V}/data/raw/ntd_2024/ntd_service_mode_time_30034.json")))
+    d = pd.DataFrame(json.load(open(f"{V}/scenarios/validation_2026/data/raw/ntd_2024/ntd_service_mode_time_30034.json")))
     d["upt"] = pd.to_numeric(d.unlinked_passenger_trips_upt, errors="coerce")
-    U = pd.read_csv(f"{V}/data/raw/ntd_2024/ntd_mta_annual_upt_by_mode.csv").set_index("mode")   # NTD monthly ridership, annual sums
+    U = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/ntd_2024/ntd_mta_annual_upt_by_mode.csv").set_index("mode")   # NTD monthly ridership, annual sums
     rows = []
     for g, ntd in NTD_MODE.items():
         x = d[d["mode"] == ntd]; r = dict(group=g)
@@ -421,7 +421,7 @@ def obs_triplength():
     out = dict(rts=dict(dist=hist(rd.distance * 1.609344, DIST_EDGES, rd.wttrdfin), time=hist(rt.reported_travel_time, TIME_EDGES, rt.wttrdfin),
                         n=int(len(R)), mean_km=float(np.average(rd.distance * 1.609344, weights=rd.wttrdfin)), median_km=wq(rd.distance * 1.609344, rd.wttrdfin, 0.5),
                         mean_min=float(np.average(rt.reported_travel_time, weights=rt.wttrdfin)), median_min=wq(rt.reported_travel_time, rt.wttrdfin, 0.5)))
-    z = zipfile.ZipFile(f"{V}/data/raw/nhts/2022_csv.zip")
+    z = zipfile.ZipFile(f"{V}/scenarios/validation_2026/data/raw/nhts/2022_csv.zip")
     N = pd.read_csv(z.open("tripv2pub.csv"), usecols=["CENSUS_D", "MSASIZE", "RAIL", "TDWKND", "DRVR_FLG", "TRPTRANS", "TRPMILES", "TRVLCMIN", "WTTRDFIN5D"])
     N = N[(N.CENSUS_D == 5) & (N.MSASIZE == 4) & (N.RAIL == 1) & (N.TDWKND == 2) & (N.DRVR_FLG == 1) & N.TRPTRANS.isin([1, 2, 3, 4]) & (N.TRPMILES > 0) & (N.TRVLCMIN > 0)]
     out["nhts"] = dict(dist=hist(N.TRPMILES * 1.609344, DIST_EDGES, N.WTTRDFIN5D), time=hist(N.TRVLCMIN, TIME_EDGES, N.WTTRDFIN5D), n=int(len(N)),
@@ -430,7 +430,7 @@ def obs_triplength():
     return out
 
 def obs_od():
-    X = pd.read_excel(f"{V}/data/raw/acs_commuting_flows/table1_2016_2020.xlsx", header=None, skiprows=8, dtype=str).iloc[:, [0, 1, 4, 5, 8]]
+    X = pd.read_excel(f"{V}/scenarios/validation_2026/data/raw/acs_commuting_flows/table1_2016_2020.xlsx", header=None, skiprows=8, dtype=str).iloc[:, [0, 1, 4, 5, 8]]
     X.columns = ["rs", "rc", "ws", "wc", "flow"]; X = X[(X.rs == "24") & (X.rs + X.rc).isin(CO)].copy()
     X["flow"] = pd.to_numeric(X.flow, errors="coerce"); X["homeCounty"] = X.rs + X.rc
     w = X.ws.fillna("").str.strip(); ok = w.str.isdigit() & (pd.to_numeric(w, errors="coerce") <= 56)
@@ -438,7 +438,7 @@ def obs_od():
     A = X.groupby(["homeCounty", "dest"]).flow.sum().rename("value").reset_index().assign(src="ACS 2016–2020")
     L = []
     for f in ["md_od_main_JT00_2022", "dc_od_aux_JT00_2022", "va_od_aux_JT00_2022", "pa_od_aux_JT00_2022", "de_od_aux_JT00_2022", "wv_od_aux_JT00_2022"]:
-        x = pd.read_csv(f"{V}/data/raw/lodes_od/{f}.csv.gz", usecols=["w_geocode", "h_geocode", "S000"], dtype={"w_geocode": str, "h_geocode": str})
+        x = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/lodes_od/{f}.csv.gz", usecols=["w_geocode", "h_geocode", "S000"], dtype={"w_geocode": str, "h_geocode": str})
         x["hc"] = x.h_geocode.str[:5]; x = x[x.hc.isin(CO)]; x["wc"] = x.w_geocode.str[:5]
         L.append(x.groupby(["hc", "wc"]).S000.sum().reset_index())
     L = pd.concat(L); L["dest"] = dest_class(L.wc.values)
@@ -611,7 +611,7 @@ CNAME_MDOT = {"ANNE ARUNDEL": "24003", "BALTIMORE": "24005", "CARROLL": "24013",
 def parse_fc_table(tag):
     """One county x functional-class table of the MDOT SHA 2024 Mileage Reports (rural + urban summed): FCMI-ALL (centreline miles),
     FCLM-ALL (mainline lane miles), FCAVMT-ALL / -SHA / -TOLL (annual VMT, millions)."""
-    txt = open(f"{V}/data/raw/mdot_vmt/m24.txt").read().splitlines()
+    txt = open(f"{V}/scenarios/validation_2026/data/raw/mdot_vmt/m24.txt").read().splitlines()
     i0 = next(i for i, l in enumerate(txt) if "OFFICE OF PLANNING" in l and l.strip().endswith(tag))
     rows = []
     for l in txt[i0 + 1:]:
@@ -642,7 +642,7 @@ def obs_sections(fac):
     return P[["LOCATION_ID", "county", "route", "sys", "F_SYSTEM", "MAIN_LINE", "len_mi", "AAWDT_2024", "AADT_2024", "pass_share", "wkday_pass_vmt"]]
 
 def population():
-    p24 = pd.read_csv(f"{V}/data/raw/pep/co-est2024-alldata.csv", encoding="latin-1"); p20 = pd.read_csv(f"{V}/data/raw/pep/co-est2020-alldata.csv", encoding="latin-1")
+    p24 = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/pep/co-est2024-alldata.csv", encoding="latin-1"); p20 = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/pep/co-est2020-alldata.csv", encoding="latin-1")
     f = lambda d, c: d[d.STATE == 24].assign(county=lambda x: "24" + x.COUNTY.astype(int).astype(str).str.zfill(3)).set_index("county")[c]
     return pd.DataFrame({"pop2024": f(p24, "POPESTIMATE2024"), "pop2018": f(p20, "POPESTIMATE2018")}).reindex(CO)
 
@@ -658,7 +658,7 @@ def route_coverage(A):
     """Share of the length of each route (MDOT SHA functional-class segments in the six counties, sampled every 100 m) that has a network
     link carrying the same MDOT route identifier within 30 m."""
     import geopandas as gpd, shapely
-    FC = gpd.read_file(f"{V}/data/raw/mdot_sha/functional_class.geojson", columns=["COUNTY_NAME", "ID_PREFIX", "ID_RTE_NO"])
+    FC = gpd.read_file(f"{V}/scenarios/validation_2026/data/raw/mdot_sha/functional_class.geojson", columns=["COUNTY_NAME", "ID_PREFIX", "ID_RTE_NO"])
     FC = FC[FC.COUNTY_NAME.isin(CNAME_MDOT) & FC.geometry.notna()].copy()
     FC["route"] = (FC.ID_PREFIX.fillna("") + " " + FC.ID_RTE_NO.astype("Int64").astype(str)).replace({"MD 695": "IS 695"})
     out = []
@@ -697,7 +697,7 @@ def combine_vmt_detail(D, seeds, R):
     R["vmt"]["system"] = {k_: dict(model=float(r["mean"]), observed=float(r.observed), ratio=float(r.ratio)) for k_, r in sr.iterrows()}
     R["vmt"]["gap_share_local"] = float(gap[SYSTEMS[4]] / gap.sum()); R["vmt"]["gap_share_state"] = float(gap[SYSTEMS[:3]].sum() / gap.sum())
     sha = {}
-    for l in open(f"{V}/data/raw/mdot_vmt/m24.txt").read().splitlines():      # DSD-9: SHA-maintained system, annual VMT (reference)
+    for l in open(f"{V}/scenarios/validation_2026/data/raw/mdot_vmt/m24.txt").read().splitlines():      # DSD-9: SHA-maintained system, annual VMT (reference)
         m = re.match(r"^\s*([A-Z][A-Z .']+?)\s{2,}[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d,]{9,})\s", l)
         if m and m.group(1).strip() in CNAME_MDOT: sha[CNAME_MDOT[m.group(1).strip()]] = float(m.group(2).replace(",", ""))
     R["vmt"]["sha_maintained_annual_vmt"] = sha
@@ -1299,7 +1299,7 @@ def latex(out, R):
 RUNS = None
 def main():
     global RUNS
-    ap = argparse.ArgumentParser(); ap.add_argument("runs", nargs="?", default=f"{V}/pipeline/runs/matsim"); ap.add_argument("out", nargs="?", default=f"{H}/previews/seed1_final/regional")
+    ap = argparse.ArgumentParser(); ap.add_argument("runs", nargs="?", default=f"{V}/scenarios/validation_2026/pipeline/runs/matsim"); ap.add_argument("out", nargs="?", default=f"{H}/previews/seed1_final/regional")
     ap.add_argument("--seeds"); ap.add_argument("--force", action="store_true"); ap.add_argument("--figures-only", action="store_true")
     a = ap.parse_args(); RUNS = a.runs; t0 = time.time()
     seeds = [int(x) for x in a.seeds.split(",")] if a.seeds else seeds_present(a.runs)

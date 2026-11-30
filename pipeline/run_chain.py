@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Orchestration of the integrated land-use / travel loop (see pipeline/README.md and the documentation site).
 
-    skims(2016) <- MATSim 2016 base (DAYMAP on the 2016 population, network_2024, the earliest network built)
+    skims(2016) <- MATSim 2016 base (TOMO on the 2016 population, network_2024, the earliest network built)
     for Y in 2018, 2020, 2022, 2024, 2026:
         silo-step  Y-2 -> Y   with skims(Y-2), restart from the Y-2 microdata of the previous step (hash-checked)
         abit  Y               activity plans of the Y population with skims(Y-2)
-        matsim-pop Y          DAYMAP weekly plans -> one-weekday MATSim population of the study area
+        matsim-pop Y          TOMO weekly plans -> one-weekday MATSim population of the study area
         matsim Y net seed     assignment on the network of year Y (2024 for Y <= 2024, 2026 for 2026); 5 seeds in 2024 and 2026
         skims Y               AM-peak congested zone-to-zone car times (mean over the seeds) and the transit times of the year's network
-                              (SwissRailRaptor on the pt2matsim-mapped MTA schedule, once per network year) -> 2_silo/input/skims/<Y>, 3_abit/skims/<Y>
+                              (SwissRailRaptor on the pt2matsim-mapped MTA schedule, once per network year) -> SILO/input/skims/<Y>, 3_abit/skims/<Y>
         inner iteration (2024, 2026): repeat the five stages with skims(Y) until max |d population by county| < 0.5 % and
             max |d auto accessibility by zone| < 2 % between two successive SILO results (at most --max-inner = 3 repeats)
 
@@ -19,40 +19,40 @@ pipeline/test/ on a 1 % sample with 2 MATSim iterations and never starts SILO (i
 
 Commands (run_chain.py [--test] [--force] [--dry-run] <command> ...):
   silo-step Y0 Y1 [--iter K] [--seed S] [--skims TAG] [--from-scen NAME]    SILO Y0 -> Y1 (scenario chain_<Y0>_<Y1>[_itK])
-  abit Y [--iter K] [--skims TAG] [--sample F]                                DAYMAP on the SILO population of year Y
-  matsim-pop Y [--iter K]                                                     DAYMAP plans -> MATSim population
+  abit Y [--iter K] [--skims TAG] [--sample F]                                TOMO on the SILO population of year Y
+  matsim-pop Y [--iter K]                                                     TOMO plans -> MATSim population
   matsim Y NETWORK SEED [--iter K] [--iterations N] [--sample F] [--toll F]   MATSim run (NETWORK = 2024 | 2026 | path)
   skims Y [--iter K] [--seeds a,b,c]                                          car skims from the MATSim run(s) of year Y + transit skims of its network
   loop [--skip-2016-base] [--max-inner 3] [--seeds-validation 1,2,3,4,5]      the whole chain 2016 -> 2026
   test                                                                        the 1 % smoke test (implies --test)
   status                                                                      list the completed stages
 Paths and run constants are at the top of the file; stage directories: <runs root>/{silo,abit,matsim_pop,matsim,skims}/."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, os, sys, json, subprocess, time, hashlib, re, shutil, gzip, datetime, glob
 ROOT = f"{PROJECT_ROOT}"
-V = f"{WORKSPACE}"; P = f"{V}/pipeline"; S = f"{V}/2_silo"; A3 = f"{V}/3_abit"; M4 = f"{V}/4_matsim"
+V = f"{WORKSPACE}"; P = f"{V}/scenarios/validation_2026/pipeline"; S = f"{V}/SILO"; A3 = f"{V}/3_abit"; M4 = f"{V}/MATSim"
 ABIT = f"{ABIT_HOME}"; MAT = f"{MATSIM_HOME}"; LOGS = f"{P}/logs"
 JAVA_HOME = subprocess.run(["/usr/libexec/java_home", "-v", "21"], capture_output=True, text=True).stdout.strip(); JAVA = f"{JAVA_HOME}/bin/java"
 # MATSim: the runner of the I-695 study (Updated MATSim/code/matsim-run, class RunBaltimoreToll, MATSim 2024.0), run as in
-# I695_pricing/02_run/run_matsim.sh with the constants of I695_pricing/config.py (STRAT, JVM, ASCS); mode choice stays in DAYMAP (hybrid design).
+# I695_pricing/02_run/run_matsim.sh with the constants of I695_pricing/config.py (STRAT, JVM, ASCS); mode choice stays in TOMO (hybrid design).
 MATSIM_JAR = f"{MAT}/code/matsim-run/target/baltimore-matsim-1.0.jar"; MATSIM_MAIN = "de.umd.matsim.RunBaltimoreToll"
 NETWORKS = {2024: f"{M4}/network/network_2024.xml.gz", 2026: f"{M4}/network/network_2026.xml.gz"}
 NETWORK_OF_YEAR = {2016: 2024, 2018: 2024, 2020: 2024, 2022: 2024, 2024: 2024, 2026: 2026}
-# transit of a network year (4_matsim/transit/TRANSIT_BUILD.md, 2026-10-22): the MTA GTFS feeds of 2026-10-21 (weekday 2026-10-21) converted with
+# transit of a network year (MATSim/transit/TRANSIT_BUILD.md, 2026-10-22): the MTA GTFS feeds of 2026-10-21 (weekday 2026-10-21) converted with
 # pt2matsim 24.4 and mapped onto network_<Y>; the MATSim run uses the mapper's output network (network_<Y>_pt: the car links of network_<Y>
 # unchanged plus the artificial transit links the schedule references); the transit skims of the year are routed on the same schedule.
 TRANSIT = {y: {"schedule": f"{M4}/transit/transitSchedule_{y}.xml.gz", "vehicles": f"{M4}/transit/transitVehicles_{y}.xml.gz", "network": f"{M4}/transit/network_{y}_pt.xml.gz"} for y in (2024, 2026)}
 TRANSIT_SKIM_ARGS = ["--peak", "7", "9", "--step", "15", "--radius", "1600", "--extension", "0", "--max-tt", "180"]   # transit_skim.py: AM peak, departures every 15 min, one-mile walk access/egress, 3 h cap
-# value of time (2026-11-02, author decision for the validation study): the USDOT rule of DAYMAP's tour mode choice, VOT_n = 0.5 x max(hhIncome_n, $5,000)
-# / 2,080 h ($/h; hhIncome = annual household income, person attribute written by activities_to_matsim.py as DAYMAP computes it); marginal utility of
+# value of time (2026-11-02, author decision for the validation study): the USDOT rule of TOMO's tour mode choice, VOT_n = 0.5 x max(hhIncome_n, $5,000)
+# / 2,080 h ($/h; hhIncome = annual household income, person attribute written by activities_to_matsim.py as TOMO computes it); marginal utility of
 # money = performing (0.78 utils/h) / VOT_n (RunBaltimoreToll -Dincome.vot.form=usdot).  Before: income.vot.form=power, elasticity 0.6, median 84216.
 MATSIM_STRAT = {"reroute.weight": "0.15", "tam.weight": "0.10", "tam.range": "1800", "tam.affectduration": "false", "income.vot.form": "usdot", "vot.share": "0.5", "vot.hours": "2080", "vot.income.floor": "5000"}
 MATSIM_JVM = {"modechoice": "false", "innovoff": "0.9", "plan.memory": "5", "write.outputs": "true"}
 # MATSIM_PT=berlin (final runs): transit as in the Open Berlin scenario and SBB's router: every transit vehicle on its own links and on
 # schedule (PreparePseudoPt; schedule and network in WORKSPACE/4_matsim/transit/pt_berlin), stuck vehicles kept, boarding by alighting stop
-# only, car access to park-and-ride stops for persons with a household car and a licence, travel scoring of the DAYMAP commute model
+# only, car access to park-and-ride stops for persons with a household car and a licence, travel scoring of the TOMO commute model
 # (RunBaltimoreToll -Dscoring=milesday; the property value keeps its original name). Unset = the earlier runs.
 if os.environ.get("MATSIM_PT") == "berlin":
     TRANSIT[2024] = {"schedule": f"{M4}/transit/pt_berlin/transitSchedule_2024_ptpseudo.xml.gz", "vehicles": f"{M4}/transit/transitVehicles_2024.xml.gz",
@@ -64,12 +64,12 @@ if os.environ.get("MATSIM_PT") == "berlin":
     # MATSIM_PT_LIT=1 (final runs): transfer cost of about 10 in-vehicle minutes (-0.13 utils at performing 0.78/h; Open Berlin about
     # 9 min, literature 5-20 min) and transfer walks between stops up to 300 m (Open Berlin and the other VSP scenarios; MATSim default 100)
     if os.environ.get("MATSIM_PT_LIT") == "1": MATSIM_JVM.update({"pt.lineswitch": "-0.13", "pt.beeline": "300"})
-    # MATSIM_PT_SUB=1: DAYMAP's transit sub-mode kept (population from activities_to_matsim.py --pt-submodes: legs bus / train); bus trips
+    # MATSIM_PT_SUB=1: TOMO's transit sub-mode kept (population from activities_to_matsim.py --pt-submodes: legs bus / train); bus trips
     # routed on the bus routes with walk access, train trips on the full schedule (car access to rail), again on the rail routes when that
     # rides no rail (RunBaltimoreToll -Dpt.submodes, BusOnlyRouting / TrainRouting)
     if os.environ.get("MATSIM_PT_SUB") == "1": MATSIM_JVM.update({"pt.submodes": "true"})
     # MATSIM_PT_RADIUS=<m>: initial walk search radius for transit stops (RunBaltimoreToll -Dpt.search.radius, default 4000) with an
-    # extension step of 200 m; 1600 = the one-mile walk access of the transit skims DAYMAP's bus / train alternatives are estimated on.
+    # extension step of 200 m; 1600 = the one-mile walk access of the transit skims TOMO's bus / train alternatives are estimated on.
     if os.environ.get("MATSIM_PT_RADIUS"): MATSIM_JVM.update({"pt.search.radius": os.environ["MATSIM_PT_RADIUS"], "pt.extension.radius": "200"})
     # MATSIM_PT_CAP=1: capacity-constrained transit routing (RunBaltimoreToll -Dpt.capacity.routing; the router skips departures that
     # were full in the last executed iteration and takes the next one with room).
@@ -84,10 +84,10 @@ PT_CAPNOISE = os.environ.get("MATSIM_PT_CAPNOISE")
 ASC_FILE = f"{PRICING_HOME}/02_run/ascs_frozen.json"; ASCS = {"car": "0.00", "pt": "0.75", "ride": "-0.60", "walk": "0.10", "bike": "-2.10"}
 # SILO: the rebuilt engine (landuse/run/run_silo.sh), properties from landuse/run/write_properties.py with the calibrated parameters of
 # WORKSPACE/2_silo/calibration/params.json
-SILO_RUN = f"{MILES_HOME}/landuse/run/run_silo.sh"; SILO_PARAMS = f"{S}/calibration/params.json"; ZONES = f"{S}/input/zoneSystem.csv"
-# DAYMAP: compiled with javac into WORKSPACE/3_abit/classes (compile_abit()); classpath activity/abit_classpath.txt (jar paths, $HOME expanded);
+SILO_RUN = f"{GLATSIM_HOME}/landuse/run/run_silo.sh"; SILO_PARAMS = f"{S}/calibration/params.json"; ZONES = f"{S}/input/zoneSystem.csv"
+# TOMO: compiled with javac into WORKSPACE/3_abit/classes (compile_abit()); classpath activity/abit_classpath.txt (jar paths, $HOME expanded);
 # native libs for the omx reader
-ABIT_CLASSES = f"{A3}/classes"; ABIT_CP = f"{MILES_HOME}/activity/abit_classpath.txt"; ABIT_MAIN = "abm.RunAbitMarylandLos"; ABIT_LIB = f"{ABIT}/src/main/resources/lib/macosx64"
+ABIT_CLASSES = f"{A3}/classes"; ABIT_CP = f"{GLATSIM_HOME}/activity/abit_classpath.txt"; ABIT_MAIN = "abm.RunAbitMarylandLos"; ABIT_LIB = f"{ABIT}/src/main/resources/lib/macosx64"
 # coefficient set of the abit stage (2026-10-23): the model of record, the behavioural TASHA-style set 3_abit/coef_tasha (TASHA generation,
 # estimated destination MNL, estimated anchored locations, return-home logit and work attendance; run_params.csv: tasha.generation = true,
 # dest.choice.model = mnl); ABIT_COEF_DIR overrides it (3_abit/coef_tasha_cal: calibrated variant; 3_abit/coef_calibrated: the earlier
@@ -150,8 +150,8 @@ def state_save(cfg, st): json.dump(st, open(f"{cfg.R}/state.json", "w"), indent=
 
 # ---------------------------------------------------------------- locations
 def skim_dirs(cfg, tag):
-    """(SILO skim dir, DAYMAP skim dir) of a skim tag. 'base' = the MSTM-derived 2016 skims the stages start from."""
-    # DAYMAP side of 'base' (2026-10-23): the base car skims with the 2024 door-to-door transit skims (3_abit/skims/base_transit2024),
+    """(SILO skim dir, TOMO skim dir) of a skim tag. 'base' = the MSTM-derived 2016 skims the stages start from."""
+    # TOMO side of 'base' (2026-10-23): the base car skims with the 2024 door-to-door transit skims (3_abit/skims/base_transit2024),
     # the skims the destination MNL of the model of record was estimated and validated with; ABIT_BASE_SKIM_DIR overrides it
     if tag == "base": return f"{S}/input/skims", os.environ.get("ABIT_BASE_SKIM_DIR") or f"{A3}/skims/base_transit2024"
     if cfg.test: return f"{cfg.R}/skims/{tag}/silo", f"{cfg.R}/skims/{tag}/abit"
@@ -192,7 +192,7 @@ def network_year(net):
     """2024 or 2026 for a network argument (year or a path whose name carries the year)."""
     if str(net) in ("2024", "2026"): return int(net)
     m = re.search(r"(2024|2026)", os.path.basename(str(net)))
-    if not m: raise SystemExit(f"no transit set for network {net}: TRANSIT covers network_2024 and network_2026 (4_matsim/transit/TRANSIT_BUILD.md)")
+    if not m: raise SystemExit(f"no transit set for network {net}: TRANSIT covers network_2024 and network_2026 (MATSim/transit/TRANSIT_BUILD.md)")
     return int(m.group(1))
 def link(src, dst):
     if os.path.lexists(dst): os.remove(dst)
@@ -208,12 +208,12 @@ def silo_step(cfg, y0, y1, k=0, seed=None, skims_tag=None, from_scen=None):
     transit = f"{sk_silo}/transit_peak_time.csv.gz" if os.path.exists(f"{sk_silo}/transit_peak_time.csv.gz") else f"{S}/input/skims/transit_peak_time.csv.gz"
     for f in [auto, transit]:
         if not os.path.exists(f) and not cfg.dry: raise SystemExit(f"skim missing: {f}")
-    # run base directory of this step: input -> 2_silo/input, microData/ = the restart files, skims/ = skims(y0)
+    # run base directory of this step: input -> SILO/input, microData/ = the restart files, skims/ = skims(y0)
     os.makedirs(f"{base}/microData", exist_ok=True); os.makedirs(f"{base}/skims", exist_ok=True); link(f"{S}/input", f"{base}/input")
     for kind, p in files.items(): link(p, f"{base}/microData/{kind}_{y0}.csv")
     link(auto, f"{base}/skims/auto_peak_time.csv.gz"); link(transit, f"{base}/skims/transit_peak_time.csv.gz")
-    # properties: write_properties.py (writes 2_silo/run/<scen>.properties) -> this base directory, calibrated parameters, start-year skim keys
-    subprocess.run(["python3", f"{MILES_HOME}/landuse/run/write_properties.py", scen, str(y0), str(y1), "-1", str(seed)], check=True, capture_output=True)
+    # properties: write_properties.py (writes SILO/run/<scen>.properties) -> this base directory, calibrated parameters, start-year skim keys
+    subprocess.run(["python3", f"{GLATSIM_HOME}/landuse/run/write_properties.py", scen, str(y0), str(y1), "-1", str(seed)], check=True, capture_output=True)
     src = f"{S}/run/{scen}.properties"; t = open(src).read(); os.remove(src)
     params = json.load(open(SILO_PARAMS)) if os.path.exists(SILO_PARAMS) else {}
     subs = {"base.directory": f"{base}/", "school.file.ascii": "microData/schools", "number.of.threads": str(cfg.threads), **{kk: str(vv) for kk, vv in params.items()}}
@@ -221,11 +221,11 @@ def silo_step(cfg, y0, y1, k=0, seed=None, skims_tag=None, from_scen=None):
     t = t.replace("auto.peak.sov.skim.2016 ", f"auto.peak.sov.skim.{y0} ").replace("transit.peak.time.2016 ", f"transit.peak.time.{y0} ")
     props = f"{cfg.R}/silo/{scen}.properties"; open(props, "w").write(t)
     log(f"silo-step {scen}: {y0} -> {y1}, restart from {prev or '2016 base files'}, skims '{skims_tag}', seed {seed}, params {params}")
-    if cfg.test and not cfg.dry: log(f"test mode: SILO not started. Command: bash {SILO_RUN} {props} {cfg.silo_xmx}   (engine log 2_silo/run/logs/{scen}.log)"); return scen
-    rc = run(cfg, ["bash", SILO_RUN, props, cfg.silo_xmx], f"{LOGS}/silo_{scen}.log", env={"MILES_WORKSPACE": WORKSPACE, "MILES_HOME": MILES_HOME})
+    if cfg.test and not cfg.dry: log(f"test mode: SILO not started. Command: bash {SILO_RUN} {props} {cfg.silo_xmx}   (engine log SILO/run/logs/{scen}.log)"); return scen
+    rc = run(cfg, ["bash", SILO_RUN, props, cfg.silo_xmx], f"{LOGS}/silo_{scen}.log", env={"GLATSIM_WORKSPACE": WORKSPACE, "GLATSIM_HOME": GLATSIM_HOME})
     if cfg.dry: st = state_load(cfg); st["silo"][str(y1)] = scen; state_save(cfg, st); return scen
     outs = [f"{out}/microData/futureYears/{kk}_{y1}.csv" for kk in ["hh", "pp", "dd", "jj", "schools"]]
-    if rc != 0 or not all(os.path.exists(o) for o in outs[:4]): raise SystemExit(f"SILO {scen} failed (rc {rc}); see 2_silo/run/logs/{scen}.log")
+    if rc != 0 or not all(os.path.exists(o) for o in outs[:4]): raise SystemExit(f"SILO {scen} failed (rc {rc}); see SILO/run/logs/{scen}.log")
     mark_done(cfg, "silo-step", scen, base, list(files.values()) + [auto, transit, props], outs + [f"{out}/resultFileSpatial.csv"], t0, {"y0": y0, "y1": y1, "skims": skims_tag, "seed": seed, "params": params})
     st = state_load(cfg); st["silo"][str(y1)] = scen; state_save(cfg, st); return scen
 
@@ -241,7 +241,7 @@ def acc_file(cfg, tag, year, seed=None):
     """logsum accessibility file (pipeline/accessibility.py) of a skim tag: <SILO skim dir>/accessibility_<year>[_seed<k>].csv,
     then <runs root>/skims/<tag>/, then data/accessibility_<year>.csv for the base skims; None if none exists."""
     nm = f"accessibility_{year}" + (f"_seed{seed}" if seed is not None else "") + ".csv"
-    c = [f"{skim_dirs(cfg, tag)[0]}/{nm}", f"{cfg.R}/skims/{tag}/{nm}"] + ([f"{V}/data/{nm}"] if tag == "base" else [])
+    c = [f"{skim_dirs(cfg, tag)[0]}/{nm}", f"{cfg.R}/skims/{tag}/{nm}"] + ([f"{V}/scenarios/validation_2026/data/{nm}"] if tag == "base" else [])
     return next((f for f in c if os.path.exists(f)), None)
 def acc_change(cfg, prev_tag, cur_tag, year):
     """Change of the logsum accessibility A (utils) by zone x segment x purpose between the skims of two iterations, in utils and in
@@ -286,9 +286,9 @@ def convergence(cfg, prev_scen, scen, year, prev_tag=None, cur_tag=None):
     log(f"convergence {year} {prev_scen} -> {scen}: max |dpop| by county {rec['max_rel_dpop_county']:.4%} ({rec['county_max']}), {msg} -> {'CONVERGED' if rec['converged'] else 'not converged'}")
     return rec
 
-# ---------------------------------------------------------------- stage: DAYMAP
+# ---------------------------------------------------------------- stage: TOMO
 def abit_classpath():
-    """Maven classpath of DAYMAP (activity/abit_classpath.txt); a literal $HOME in it stands for the user's home directory."""
+    """Maven classpath of TOMO (activity/abit_classpath.txt); a literal $HOME in it stands for the user's home directory."""
     return open(ABIT_CP).read().strip().replace("$HOME", os.path.expanduser("~"))
 def compile_abit(cfg):
     if os.path.exists(f"{ABIT_CLASSES}/abm/RunAbitMarylandLos.class") and not cfg.force: return
@@ -310,7 +310,7 @@ def abit(cfg, y, k=0, skims_tag=None, silo_scen=None, sample=None):
         # the mode-choice re-anchoring (RunAbitMarylandLos -> writeReanchored) rewrites modechoice_full_*.csv in modechoice.dir: give every run
         # its own copy of the coefficient directory so the shared inputs do not drift between runs (reproducibility)
         shutil.rmtree(coef, ignore_errors=True); shutil.copytree(ABIT_COEF, coef)
-        r = subprocess.run(["python3", f"{MILES_HOME}/activity/write_properties.py", name, scen or "base", str(y), str(sample), sk_abit], capture_output=True, text=True, env=dict(os.environ) | env)
+        r = subprocess.run(["python3", f"{GLATSIM_HOME}/activity/write_properties.py", name, scen or "base", str(y), str(sample), sk_abit], capture_output=True, text=True, env=dict(os.environ) | env)
         if r.returncode != 0: raise SystemExit(f"write_properties failed: {r.stdout}{r.stderr}")
         t = open(props).read()
         t = re.sub(r"^modechoice.dir\s*=.*$", f"modechoice.dir = {coef}", t, flags=re.M); t = re.sub(r"^number.of.threads\s*=.*$", f"number.of.threads = {cfg.threads}", t, flags=re.M)
@@ -327,9 +327,9 @@ def abit(cfg, y, k=0, skims_tag=None, silo_scen=None, sample=None):
     mark_done(cfg, "abit", tag, d, list(files.values()) + [props] + [f"{sk_abit}/{s}.csv.gz" for s in ["traveltime_auto"] + ABIT_BASE_SKIMS + TRANSIT_SKIMS], outs, t0, {"year": y, "skims": skims_tag, "sample": sample, "persons": persons, "silo_scen": scen})
     return d
 
-# ---------------------------------------------------------------- stage: DAYMAP plans -> MATSim population
+# ---------------------------------------------------------------- stage: TOMO plans -> MATSim population
 def matsim_pop(cfg, y, k=0, silo_scen=None, src=None, residents_only=False, no_gateways=False):
-    """src (optional, validation study 2026-11-02): {"activities", "legs", "pp", "hh"} of an DAYMAP run outside the chain (e.g. the final 2024
+    """src (optional, validation study 2026-11-02): {"activities", "legs", "pp", "hh"} of an TOMO run outside the chain (e.g. the final 2024
     replication, parquet); residents_only: activities_to_matsim.py --residents-only (BMR residents, no cordon gateways)."""
     tag = cfg.tag(y, k); d = f"{cfg.R}/matsim_pop/{tag}"; out = f"{d}/population_{tag}.xml.gz"; t0 = time.time()
     if is_done(cfg, d): log(f"matsim-pop {tag}: done, skipped"); return out
@@ -339,7 +339,7 @@ def matsim_pop(cfg, y, k=0, silo_scen=None, src=None, residents_only=False, no_g
     if src: files = {"pp": src["pp"], "hh": src["hh"]}
     else: scen, scen_dir = (find_silo_scen(cfg, y, silo_scen) if y != 2016 else (None, None)); files = microdata(cfg, y, scen_dir)
     os.makedirs(d, exist_ok=True)
-    cmd = ["python3", f"{MILES_HOME}/pipeline/activities_to_matsim.py", "--activities", acts, "--legs", legs, "--pp", files["pp"], "--hh", files["hh"], "--out", out, "--expansion", str(1.0 / cfg.sample)] + (["--residents-only"] if residents_only else []) + (["--no-gateways"] if no_gateways else [])
+    cmd = ["python3", f"{GLATSIM_HOME}/pipeline/activities_to_matsim.py", "--activities", acts, "--legs", legs, "--pp", files["pp"], "--hh", files["hh"], "--out", out, "--expansion", str(1.0 / cfg.sample)] + (["--residents-only"] if residents_only else []) + (["--no-gateways"] if no_gateways else [])
     rc = run(cfg, cmd, f"{LOGS}/matsim_pop_{tag}.log")
     if cfg.dry: return out
     if rc != 0 or not os.path.exists(out): raise SystemExit(f"population conversion failed; see logs/matsim_pop_{tag}.log")
@@ -370,10 +370,10 @@ def matsim(cfg, y, net, seed, k=0, iterations=None, sample=None, toll="NONE", pl
     tr = TRANSIT[net_year]; net = tr["network"]; SCHED, VEH_FULL = tr["schedule"], tr["vehicles"]   # the run network = the mapper's output of network_<year> (car links unchanged, transit links added)
     VEH = f"{d}/transitVehicles_scaled.xml.gz"   # vehicle capacity and PCE times the sample (assignment/transit/vehicle_types.py --scale): a bus of a 10 % run takes 10 % of a bus's road space
     for f in [MATSIM_JAR, net_base, net, plans, SCHED, VEH_FULL]:
-        if not os.path.exists(f) and not cfg.dry: raise SystemExit(f"missing: {f}" + ("" if not f.startswith(f"{M4}/transit") else " (build the transit set: 4_matsim/transit/TRANSIT_BUILD.md)"))
-    if not cfg.dry and check_transit(cfg, net, SCHED)["n_missing"]: raise SystemExit("transit schedule links missing in the network; re-map the schedule (4_matsim/transit/TRANSIT_BUILD.md)")
+        if not os.path.exists(f) and not cfg.dry: raise SystemExit(f"missing: {f}" + ("" if not f.startswith(f"{M4}/transit") else " (build the transit set: MATSim/transit/TRANSIT_BUILD.md)"))
+    if not cfg.dry and check_transit(cfg, net, SCHED)["n_missing"]: raise SystemExit("transit schedule links missing in the network; re-map the schedule (MATSim/transit/TRANSIT_BUILD.md)")
     if not cfg.dry:
-        os.makedirs(d, exist_ok=True); r = subprocess.run(["python3", "-I", f"{MILES_HOME}/assignment/transit/vehicle_types.py", SCHED, VEH, "--scale", str(sample)] + (["--noise-quantile", PT_CAPNOISE] if PT_CAPNOISE else []), capture_output=True, text=True)
+        os.makedirs(d, exist_ok=True); r = subprocess.run(["python3", "-I", f"{GLATSIM_HOME}/assignment/transit/vehicle_types.py", SCHED, VEH, "--scale", str(sample)] + (["--noise-quantile", PT_CAPNOISE] if PT_CAPNOISE else []), capture_output=True, text=True)
         if r.returncode != 0: raise SystemExit(f"vehicle_types.py failed: {r.stdout}{r.stderr}")
         log(f"transit vehicles scaled to the sample: {r.stdout.strip()}")
     asc = json.load(open(ASC_FILE)) if os.path.exists(ASC_FILE) else ASCS; flow = sample; stor = round(sample ** 0.75, 4)   # storage = flow^0.75 (I695_pricing/config.py rule)
@@ -400,14 +400,14 @@ def transit_skims(cfg, net_year):
     d = f"{cfg.R}/skims/transit_{net_year}"; t0 = time.time(); tr = TRANSIT[net_year]
     if is_done(cfg, d): return d
     os.makedirs(d, exist_ok=True)
-    cmd = ["python3", f"{MILES_HOME}/pipeline/transit_skim.py", tr["network"], tr["schedule"], tr["vehicles"], d] + TRANSIT_SKIM_ARGS + ["--threads", str(min(cfg.threads, 6)), "--xmx", "6g"]
+    cmd = ["python3", f"{GLATSIM_HOME}/pipeline/transit_skim.py", tr["network"], tr["schedule"], tr["vehicles"], d] + TRANSIT_SKIM_ARGS + ["--threads", str(min(cfg.threads, 6)), "--xmx", "6g"]
     rc = run(cfg, cmd, f"{LOGS}/skims_transit_{net_year}.log")
     if cfg.dry: return d
     outs = [f"{d}/{f}.csv.gz" for f in ["transit_peak_time"] + TRANSIT_SKIMS]
     if rc != 0 or not all(os.path.exists(o) for o in outs): raise SystemExit(f"transit_skim.py failed for network {net_year}; see logs/skims_transit_{net_year}.log")
     st = json.load(open(f"{d}/transit_skim_stats.json"))
     log(f"transit skims {net_year}: reachable on-network pairs all {st['reachable_share_on_network']['all']:.1%} / bus {st['reachable_share_on_network']['bus']:.1%}, mean {st['mean_min_reachable']['all']:.1f} min, prior {st['pairs_from_prior']:.1%}")
-    mark_done(cfg, "transit-skims", str(net_year), d, [tr["network"], tr["schedule"], tr["vehicles"], f"{MILES_HOME}/pipeline/transit_skim.py", f"{MILES_HOME}/pipeline/TransitSkim.java"], outs, t0,
+    mark_done(cfg, "transit-skims", str(net_year), d, [tr["network"], tr["schedule"], tr["vehicles"], f"{GLATSIM_HOME}/pipeline/transit_skim.py", f"{GLATSIM_HOME}/pipeline/TransitSkim.java"], outs, t0,
               {"network_year": net_year, "args": TRANSIT_SKIM_ARGS, "stats": {kk: st[kk] for kk in ["off_network_zones", "pairs_from_prior", "reachable_share_on_network", "mean_min_reachable", "compare_base_bmr_internal"]}})
     return d
 def skims(cfg, y, k=0, seeds=None, net=None):
@@ -426,7 +426,7 @@ def skims(cfg, y, k=0, seeds=None, net=None):
         s = r.rsplit("_s", 1)[1]; pre = f"{d}/seed{s}/auto_peak_time"
         if not os.path.exists(pre + ".csv.gz") or cfg.force:
             # prior for zone pairs beyond the network or without a path: the 2016 base skim (the MSTM zone system covers six states, the network the Baltimore region)
-            rc = run(cfg, ["python3", f"{MILES_HOME}/pipeline/skims_from_matsim.py", net, f"{r}/output_events.xml.gz", pre, "7", "9", f"{S}/input/skims/auto_peak_time.csv.gz"], f"{LOGS}/skims_{tag}.log")
+            rc = run(cfg, ["python3", f"{GLATSIM_HOME}/pipeline/skims_from_matsim.py", net, f"{r}/output_events.xml.gz", pre, "7", "9", f"{S}/input/skims/auto_peak_time.csv.gz"], f"{LOGS}/skims_{tag}.log")
             if cfg.dry: continue
             if rc != 0: raise SystemExit(f"matsim_to_skim failed for seed {s}; see logs/skims_{tag}.log")
         per_seed.append(pre + ".csv.gz")
@@ -452,7 +452,7 @@ def skims(cfg, y, k=0, seeds=None, net=None):
 
 # ---------------------------------------------------------------- the loop
 def year_block(cfg, y, k, seeds, skims_tag_in):
-    """DAYMAP, population, MATSim (all seeds) and skims of one year / inner iteration."""
+    """TOMO, population, MATSim (all seeds) and skims of one year / inner iteration."""
     abit(cfg, y, k, skims_tag=skims_tag_in); matsim_pop(cfg, y, k)
     for s in seeds: matsim(cfg, y, NETWORK_OF_YEAR[y], s, k)
     return skims(cfg, y, k)
@@ -509,7 +509,7 @@ def main():
     elif a.command == "skims": skims(cfg, a.y, a.iter, [int(s) for s in a.seeds.split(",")] if a.seeds else None, a.network)
     elif a.command == "loop": loop(cfg, a)
     elif a.command == "status": status(cfg)
-    elif a.command == "test":   # the smoke test of the framework: DAYMAP 1 % of the 2016 base population, MATSim 2 iterations, skims; SILO command printed
+    elif a.command == "test":   # the smoke test of the framework: TOMO 1 % of the 2016 base population, MATSim 2 iterations, skims; SILO command printed
         t0 = time.time(); abit(cfg, 2016, 0, skims_tag="base"); matsim_pop(cfg, 2016); matsim(cfg, 2016, 2024, 1); skims(cfg, 2016, net=2024)
         silo_step(cfg, 2016, 2018, 0, skims_tag="2016"); log(f"test finished in {time.time() - t0:.0f} s; stages: `run_chain.py --test status`")
 

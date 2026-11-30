@@ -34,4 +34,4 @@
 | `TRANSIT.md` | GTFS feed check (`check_transit.py`; tables in `../../data/transit_gtfs_*.csv`) |
 | `../transit/` | MATSim transit schedules, vehicles and transit networks of 2024 and 2026 built with pt2matsim from all GTFS feeds of the network area (`../transit/TRANSIT_BUILD.md`) |
 | `../../data/count_stations_matched.csv`, `../../data/count_stations_split.csv` | station-to-link match table and the seeded calibration-check / held-out split (`match_count_stations.py`) |
-| `../figures/fig_net_*.pdf/.png` | paper figures (`figures_network.py`), registered in `5_reports/figure_list.md` |
+| `../figures/fig_net_*.pdf/.png` | paper figures (`figures_network.py`), registered in `scenarios/validation_2026/reports/figure_list.md` |

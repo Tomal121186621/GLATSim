@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 """Re-specified workplace choice: (1) the DC term anchored to the ACS, (2) the 2016 base workplaces re-assigned with it (2026-11-09).
 Same rules as the earlier model (landuse/lib/jobchoice/rts_27_export_rts3.py for the anchor, base_assign_rts_v4.py for the base); new files only:
-  2_silo/input/workplace_choice_coefficients.csv   b_dc + delta, delta such that the Maryland residents' share of workplaces in DC,
+  SILO/input/workplace_choice_coefficients.csv   b_dc + delta, delta such that the Maryland residents' share of workplaces in DC,
         applied to the 2016 base workers (base_v2 homes and attributes, all jobs of base_v2 as size term, no shadow prices) = ACS 2016-20
         9.82 %; exact by cell: P_DC(delta) = e^delta p / (1 - p + e^delta p) for a non-DC home.
-  2_silo/input/microData/pp_2016_v5respec.csv, jj_2016_v5respec.csv   base_v2 with the workers of MD/DC/VA homes re-assigned by the
+  SILO/input/microData/pp_2016_v5respec.csv, jj_2016_v5respec.csv   base_v2 with the workers of MD/DC/VA homes re-assigned by the
         anchored respec model + zone shadow prices (D_j = 95.99 % of the zone's jobs minus those of PA/DE/WV residents, drawn with exact
         capacities, matched to random pool jobs of the zone; as base_assign_rts_v4.py); only the fields workplace (pp) / personId (jj) change.
-  2_silo/run/base_v5_respec/microData/{pp,jj,hh,dd}_2016.csv   links (hh, dd as base_v4)
+  SILO/run/base_v5_respec/microData/{pp,jj,hh,dd}_2016.csv   links (hh, dd as base_v4)
   WORKSPACE/side_experiments/respec_2026-11/engine_check/tables/w01_*.csv   anchor, metrics, convergence, checks
 Utility = the engine's (JobDataManagerImpl.rtsUtility, job.choice.model = respec) by cell home zone x sex x age band x car segment x income
 group x licence x household size (cap 8) x children x 2+ workers; checked against the estimation code (wdc.py) for test cells.
     python3 landuse/inputs/assign_base_workplaces.py"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, time
 import numpy as np, pandas as pd
 from scipy.optimize import brentq
-V = f"{WORKSPACE}"; S = f"{V}/2_silo"; I = f"{S}/input"; MD = f"{I}/microData"
-T = f"{V}/side_experiments/respec_2026-11/engine_check/tables"; os.makedirs(T, exist_ok=True)   # outputs (workspace)
+V = f"{WORKSPACE}"; S = f"{V}/SILO"; I = f"{S}/input"; MD = f"{I}/microData"
+T = f"{V}/scenarios/validation_2026/experiments/respec_2026-11/engine_check/tables"; os.makedirs(T, exist_ok=True)   # outputs (workspace)
 SRC = f"{S}/run/base_v2/microData"; FILL = 6453136 / 6722717; TYPES = ["RET", "OFF", "IND", "OTH"]; MNL_STATES = (24, 11, 51)
 COEF = f"{I}/workplace_choice_coefficients_unanchored.csv"; COEF_A = f"{I}/workplace_choice_coefficients.csv"
 OUT_PP, OUT_JJ = f"{MD}/pp_2016_v5respec.csv", f"{MD}/jj_2016_v5respec.csv"; B5 = f"{S}/run/base_v5_respec"
@@ -33,7 +33,7 @@ zr = pd.read_csv(f"{I}/workplace_choice_zones.csv").sort_values("zone").reset_in
 zones = zr.zone.values; n = len(zones); zi = pd.Series(np.arange(n), index=zones); st = zr.state.values; ct = zr.county.values; reg = zr.region.astype(str).values
 sk = pd.read_csv(f"{I}/skims/auto_peak_time.csv.gz"); TT = np.full((n, n), np.nan); TT[zi[sk.FROM].values, zi[sk.TO].values] = sk.VALUE.values; del sk
 ZA = pd.read_csv(f"{I}/workplace_choice_zone_attributes.csv").set_index("zone").reindex(zones)
-acc = pd.read_csv(f"{V}/data/accessibility_2016.csv"); acc = acc[acc.purpose == "nonwork"]
+acc = pd.read_csv(f"{V}/scenarios/validation_2026/data/accessibility_2016.csv"); acc = acc[acc.purpose == "nonwork"]
 ACC = np.zeros((3, 4, n))
 for c, cn in enumerate(["nocar", "carlt", "carge"]):
     for g, gn in enumerate(["LOW", "MEDIUM", "HIGH", "VERY_HIGH"]):
@@ -65,7 +65,7 @@ def utility(cg, h, A, c):
 
 
 # ---------------------------------------------------------------- check against the estimation code (wdc.py, centred terms)
-sys.path.insert(0, f"{MILES_HOME}/estimation/development/workplace_choice"); import wdc   # noqa: E402
+sys.path.insert(0, f"{GLATSIM_HOME}/estimation/development/workplace_choice"); import wdc   # noqa: E402
 wdc.TT = TT
 for k in ("off_sh", "ret_sh", "ind_sh", "hiearn"): wdc.D[f"z_{k}"] = ZB[k]
 wdc.D["z_rural"] = RUR; wdc.D["acc_nonwork"] = ACC

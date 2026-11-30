@@ -1,4 +1,4 @@
-"""Shared helpers of the DAYMAP half of the collinearity check (c_abit_*.py).  Builds on c_silo_common (same within-situation
+"""Shared helpers of the TOMO half of the collinearity check (c_abit_*.py).  Builds on c_silo_common (same within-situation
 correlations, VIF, robust estimate correlations, heatmap style, flags, pair classification and refit rows); adds
   - within_corr_partial: within-situation correlation after partialling out alternative constants (wide models with person
     variables in alternative-specific utilities: z_n 1[j = a] demeaned within the situation and net of the constants equals the
@@ -6,9 +6,9 @@ correlations, VIF, robust estimate correlations, heatmap style, flags, pair clas
   - size_extra: ln(1 + component) and ln S columns of a size term, for the theta / mu vs land-use correlations
   - check_row: one row of an explicitly requested check (pair = "CHECK: ...") for <model>_pairs.csv
 Estimation half only."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, json
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

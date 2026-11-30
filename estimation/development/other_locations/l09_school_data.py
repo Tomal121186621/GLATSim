@@ -1,10 +1,10 @@
 #!/usr/bin/env python3 -I
-"""Data for the l09 school location tests (new variables; nothing in 2_silo/schoolchoice is changed).
+"""Data for the l09 school location tests (new variables; nothing in SILO/schoolchoice is changed).
 
 Inputs (public downloads, data/raw; READMEs there): CCD 2024-25 membership 052 (race x grade), directory 029 (charter),
 CCD 2017-18 characteristics 129 (magnet), PSS 2023-24 (race counts), IPEDS EF2023A (race, fall 2023), IC2023 (ROOMCAP),
 EDFacts school proficiency 2016-17 (fallback 2018-19) for Maryland (msde_reportcard/), RTS 2017/18 person file (race).
-School points = 2_silo/schoolchoice/work/school_points.parquet (inventory of the estimation, one point per school x band).
+School points = SILO/schoolchoice/work/school_points.parquet (inventory of the estimation, one point per school x band).
 
 Outputs (next to this script):
   l09_student_race.parquet  person_id, race (0 white non-Hispanic, 1 Black non-Hispanic, 2 Hispanic, 3 other, -1 unknown)
@@ -16,13 +16,13 @@ Outputs (next to this script):
 RTS race coding: the flat file mixes two codings.  BMC-region households (1 white, 2 Black, 3 Asian, 6 other, Hispanic origin only
 in race_ethnicity_hispanic) and TPB-region households (codebook RACEETHNICITY: 1 Hispanic, 2 Black, 3 Asian, 4 white, 5 other).
 The coding is identified by home county (a county is TPB-coded if code 4 is more frequent than code 1 among non-Hispanics)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, json, zipfile, numpy as np, pandas as pd
 sys.dont_write_bytecode = True
 CODE = os.path.dirname(os.path.abspath(__file__)); HERE = f"{ESTIMATION_RESULTS}/locations"   # HERE: results of this step (data); CODE: this folder
-V = WORKSPACE; RAW = f"{V}/data/raw"; W = f"{V}/2_silo/schoolchoice/work"
+V = WORKSPACE; RAW = f"{V}/scenarios/validation_2026/data/raw"; W = f"{V}/SILO/schoolchoice/work"
 LOG = open(f"{HERE}/l09_data.log", "w")
 def log(s): print(s, flush=True); LOG.write(str(s) + "\n"); LOG.flush()
 RC = ["white", "black", "hisp", "other"]

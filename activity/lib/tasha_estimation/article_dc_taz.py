@@ -3,13 +3,13 @@
 
     python3 activity/lib/tasha_estimation/article_dc_taz.py
       -> results/cov_<segment>_taz.csv (robust covariance of the estimates, from work/fit_<segment>_taz.pkl)
-         5_reports/article/sections/est/est_dc_<P>_primary.tex, est_stop_<P>_stop.tex (rows, notes and fit of the TAZ estimates;
+         scenarios/validation_2026/reports/article/sections/est/est_dc_<P>_primary.tex, est_stop_<P>_stop.tex (rows, notes and fit of the TAZ estimates;
          the layout of the existing files is kept; stars from the unrounded robust t: *** p < 0.01, ** p < 0.05, * p < 0.10)
-         5_reports/estimation_manual/destinations_short/figures/fig_param_corr_{a,b}.png, tables/param_corr.tex
+         scenarios/validation_2026/reports/estimation_manual/destinations_short/figures/fig_param_corr_{a,b}.png, tables/param_corr.tex
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, pickle, re, sys
 import numpy as np
 import pandas as pd
@@ -17,7 +17,7 @@ from scipy.stats import norm
 CODE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, CODE)
 HERE = f"{WORKSPACE}/3_abit/tasha_estimation"; sys.path.insert(0, f"{os.path.dirname(CODE)}/destination_choice")
 RES = f"{HERE}/results"; WORK = f"{HERE}/work"; V = os.path.dirname(os.path.dirname(HERE))
-EST = f"{V}/5_reports/article/sections/est"; SHORT = f"{V}/5_reports/estimation_manual/destinations_short"
+EST = f"{V}/scenarios/validation_2026/reports/article/sections/est"; SHORT = f"{V}/scenarios/validation_2026/reports/estimation_manual/destinations_short"
 DISC = ["SHOPPING", "RECREATION", "ACCOMPANY", "OTHER"]
 BIO = {"SHOPPING_primary": "full", "RECREATION_primary": "full", "ACCOMPANY_primary": "full", "OTHER_primary": "sub", "SHOPPING_stop": "sub"}
 

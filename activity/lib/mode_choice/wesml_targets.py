@@ -21,15 +21,15 @@ stratum (the geographic stratification of the survey is exogenous and keeps its 
 stratum equal the ACS shares.  A mode the survey does not observe in a stratum cannot be represented; Q is renormalised over the
 observed modes of the stratum and the mass that is lost is reported (results/wesml_targets.csv, column q_unobserved).
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, zipfile
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{WORKSPACE}/3_abit/mode_choice"; WORK = f"{HERE}/work"; RES = f"{HERE}/results"
 V = WORKSPACE; ROOT = PROJECT_ROOT
-PUMS = f"{ROOT}/inputs/pums_2019_5yr"; XW = f"{V}/data/raw/resloc/2010_Census_Tract_to_2010_PUMA.txt"
+PUMS = f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2019_5yr"; XW = f"{V}/scenarios/validation_2026/data/raw/resloc/2010_Census_Tract_to_2010_PUMA.txt"
 ST = {11: "dc", 24: "md", 51: "va", 54: "wv"}
 MODES = ["CD", "CP", "BUS", "TRAIN", "WK", "BK"]
 MIN_TOURS = 100

@@ -19,16 +19,16 @@ Writes to <OUT>/data and <OUT>/figures:
   links_map.parquet: car links with geometry (EPSG:26985) and the seed-mean daily volumes, for validation_map.py
   diagnostics.json: headline numbers
 Usage: python3 assignment/validation/validation_diagnostics.py   (env COUNTS_DATA, TMAS_DATA, REGIONAL_DATA, RUN_ROOT, OUT)"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, re, json, gzip, glob, warnings, numpy as np, pandas as pd; warnings.filterwarnings("ignore")
-V = f"{WORKSPACE}"; H = f"{V}/4_matsim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
-sys.path.insert(0, f"{MILES_HOME}/reports"); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+V = f"{WORKSPACE}"; H = f"{V}/MATSim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
+sys.path.insert(0, f"{GLATSIM_HOME}/reports"); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paperstyle as ps
-WORK = f"{V}/5_reports/validation_pdfs/work/matsim_respec"
+WORK = f"{V}/scenarios/validation_2026/reports/validation_pdfs/work/matsim_respec"
 CD = os.environ.get("COUNTS_DATA", f"{WORK}/counts/data"); TD = os.environ.get("TMAS_DATA", f"{WORK}/tmas/data"); RD = os.environ.get("REGIONAL_DATA", f"{WORK}/regional/data")
-RUN_ROOT = os.environ.get("RUN_ROOT", f"{V}/pipeline/runs_respec/matsim"); IT = int(os.environ.get("IT", "100"))
+RUN_ROOT = os.environ.get("RUN_ROOT", f"{V}/scenarios/validation_2026/pipeline/runs_respec/matsim"); IT = int(os.environ.get("IT", "100"))
 OUT = os.environ.get("OUT", H); DATA = f"{OUT}/data"; FIG = f"{OUT}/figures"; os.makedirs(DATA, exist_ok=True); os.makedirs(FIG, exist_ok=True)
 CRS = 26985; EXP = 10
 CLASSES = ["Interstate: I-695", "Interstate: other", "Other freeway / expressway", "Principal arterial", "Minor arterial", "Major collector", "Minor collector / local"]
@@ -63,7 +63,7 @@ def stations():
     from pyproj import Transformer
     S = pd.read_csv(f"{CD}/stations_model_vs_count.csv", low_memory=False, dtype={"link_NE": str, "link_SW": str, "LOCATION_ID": str})
     # the station table of validate_counts.py is written with four significant digits: take the exact coordinates, counts and lanes from the match table
-    X = pd.read_csv(f"{V}/data/count_stations_matched.csv", dtype={"LOCATION_ID": str}, low_memory=False).drop_duplicates("LOCATION_ID").set_index("LOCATION_ID")
+    X = pd.read_csv(f"{V}/scenarios/validation_2026/data/count_stations_matched.csv", dtype={"LOCATION_ID": str}, low_memory=False).drop_duplicates("LOCATION_ID").set_index("LOCATION_ID")
     for c in ["x", "y", "AAWDT_2024", "AADT_2024", "AADT_2023", "NUM_LANES", "CAR_AADT", "LIGHT_TRUCK_AADT", "SINGLE_UNIT_AADT", "COMBINATION_UNIT_AADT"]:
         S[c] = S.LOCATION_ID.map(X[c])
     exact = S.AAWDT_2024.where(S.AAWDT_2024 > 0, S.AADT_2024); S["count_pass"] = S.count_pass * exact / S.count_all; S["count_all"] = exact
@@ -104,7 +104,7 @@ def links_map(S):
     Vm = pd.read_csv(f"{CD}/link_daily_volume_mean.csv.gz", dtype={"link": str}).set_index("link")
     L = L.join(Vm, on="link"); L["car"] = L.car.fillna(0); L["bus"] = L.bus.fillna(0); L["vol"] = L.car + L.bus
     try:
-        A = pd.read_parquet(f"{V}/data/network_audit_links.parquet", columns=["link", "mdot_fc", "in_scc"]); A["link"] = A.link.astype(str); L = L.join(A.set_index("link"), on="link")
+        A = pd.read_parquet(f"{V}/scenarios/validation_2026/data/network_audit_links.parquet", columns=["link", "mdot_fc", "in_scc"]); A["link"] = A.link.astype(str); L = L.join(A.set_index("link"), on="link")
     except Exception: L["mdot_fc"] = np.nan; L["in_scc"] = np.nan
     st = pd.concat([S[["LOCATION_ID", "link_NE"]].rename(columns={"link_NE": "link"}), S[["LOCATION_ID", "link_SW"]].rename(columns={"link_SW": "link"})]).dropna()
     L["stations"] = L.link.map(st.groupby("link").LOCATION_ID.apply(lambda s: ";".join(s)))

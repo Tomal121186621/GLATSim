@@ -21,12 +21,12 @@ Segments (replace the distance-band model of MarylandTashaGenerator.bandLocation
                 retirees): from home
   EDUCATION_daycare  daycare / preschool of persons under 5: from home
 Records: the episodes of these types (te_common.episodes; types of build_distributions.py) whose destination tract and anchor
-zones lie in the zone system; chooser attributes as DAYMAP sees them (destination_choice/prep_dc_data.people); time of day of the
+zones lie in the zone system; chooser attributes as TOMO sees them (destination_choice/prep_dc_data.people); time of day of the
 arrival.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, os, pickle, sys, time
 import numpy as np
 import pandas as pd

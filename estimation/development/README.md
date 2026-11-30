@@ -2,7 +2,7 @@
 
 RESPEC_PROTOCOL.md: rules (one specification rule per model family, hold-out checks). Run order per family, scripts numbered inside each folder.
 
-The scripts live here; their inputs and results stay in the estimation results folder (`ESTIMATION_RESULTS` in miles.toml), one
+The scripts live here; their inputs and results stay in the estimation results folder (`ESTIMATION_RESULTS` in glatsim.toml), one
 subfolder per family under its original name (shown in brackets). Run a script from the repository root, for example
 `python3 estimation/development/car_ownership/s01_data.py`; it reads and writes `ESTIMATION_RESULTS/car_ownership`.
 
@@ -17,14 +17,14 @@ subfolder per family under its original name (shown in brackets). Run a script f
   (= landuse/engine_inputs) and its check; w12_holdout_map.py: hold-out maps of the adopted model
 - accessibility (accessibility_new): accessibility and mode-choice logsums
 - other_locations (locations), primary_destination (dest_primary), stop_location (dest_stop), primary_destination_pooled (dest_pooled),
-  destination_checks (destination): DAYMAP (Daily Activity Model for Agent Plans) destination choice, school and stop locations. SILO school location: l07_school.py
+  destination_checks (destination): TOMO (Tour-based Mobility Orchestrator) destination choice, school and stop locations. SILO school location: l07_school.py
   (previous models), l09_school_data.py (school attributes: enrolment by race, charter, magnet, test scores, dormitory capacity),
   l09_school_ext.py (tests), l10_school.py (final models), l11_export_silo.py (engine files school_location_*.csv and the Java check)
-- tour_mode_choice (mode_choice), tour_mode_choice_pooled (mode_pooled): DAYMAP tour mode choice (m01-m11)
+- tour_mode_choice (mode_choice), tour_mode_choice_pooled (mode_pooled): TOMO tour mode choice (m01-m11)
 - tour_formation (activity): outing, outing mode and return-home models
 - collinearity (collinearity): correlation of estimates; c_heatmaps_pdf.py builds collinearity_heatmaps.pdf
 - tables (tables_new) and run_logsum_chain.sh: table helpers, logsum chain
-- selection: DAYMAP model selection (loc_*, mode_choice/mc_*, make_outputs.py, report_tables.py); results in
+- selection: TOMO model selection (loc_*, mode_choice/mc_*, make_outputs.py, report_tables.py); results in
   `<workspace>/side_experiments/respec_2026-11/abit`
 - reports/dev_tables.py, make_pdf.py, spec_summary.py and estimation_pdf_make_pdf.py: build estimation_tables_silo/abit.pdf,
   model_development.pdf and model_specification_summary.pdf in `<workspace>/side_experiments/respec_2026-11/final_tables`

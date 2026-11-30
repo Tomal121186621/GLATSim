@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Single representative weekday of a DAYMAP schedule, shared by the plan writer and the validators.
+"""Single representative weekday of a TOMO schedule, shared by the plan writer and the validators.
 
-DAYMAP writes leg and activity times in WEEK-minutes (0 = Monday 0:00); day index = start_time_min // 1440 (0 = Mon ... 6 = Sun; the
+TOMO writes leg and activity times in WEEK-minutes (0 = Monday 0:00); day index = start_time_min // 1440 (0 = Mon ... 6 = Sun; the
 `day` column of the activity file is this index + 1).  The generator of the adopted set schedules one weekday (tasha.days = 1), so
 every leg belongs to Monday's schedule; a leg that starts after 24:00 (week-minute >= 1440) is the end of that schedule (a late
 return), not Tuesday travel.

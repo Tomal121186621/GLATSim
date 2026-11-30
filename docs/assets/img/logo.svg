@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MILES">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GLATSim">
   <circle cx="32" cy="32" r="30" fill="#f28c28"/>
   <path d="M22 58 C 28 40, 36 30, 44 6 L 54 9 C 47 31, 41 42, 38 58 Z" fill="#151515"/>
   <path d="M30 56 C 34 42, 40 30, 49 8" stroke="#f28c28" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
   <rect x="9" y="20" width="15" height="19" rx="2.5" fill="#151515"/>
   <rect x="11.2" y="22.2" width="10.6" height="14.6" rx="1.5" fill="none" stroke="#f28c28" stroke-width="1.2"/>
-  <text x="16.5" y="33.5" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="9" text-anchor="middle" fill="#f28c28">M</text>
+  <text x="16.5" y="33.5" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="9" text-anchor="middle" fill="#f28c28">G</text>
   <rect x="15.4" y="39" width="2.2" height="10" fill="#151515"/>
 </svg>

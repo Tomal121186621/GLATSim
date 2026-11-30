@@ -23,16 +23,16 @@ Components
   The destination of a stop is not estimated here: the first stop uses the estimated primary MNL of its purpose with the workplace
   in place of home (MarylandDestinationChoice.selectAnchoredZoneMnl), a further stop the sequential stop MNL between the previous
   stop and the workplace.
-Variables of the generation model (all known to DAYMAP when the work episode is scheduled):
+Variables of the generation model (all known to TOMO when the work episode is scheduled):
   sp_0_4, sp_4_7, sp_7_inf  merged work duration in hours, piecewise linear (knots 4, 7)
   arr_early, arr_late, sw   arrival before 7:00, from 10:00 (base 7-10); secondary work episode (arrival from 15:00)
   age_u30, age_55p, female, inc_low (< $50k), inc_high (>= $100k), car0, carshort (fewer cars than licensed drivers), kids (< 16)
   lnacc2   ln(1 + retail and other jobs within 2 km of the workplace, zone skim, intrazonal 0.5 sqrt(area))
   cbd_w    workplace zone with >= 10,000 jobs per km2;  lncomm  ln(1 + home-workplace km)
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, json
 import numpy as np
 import pandas as pd

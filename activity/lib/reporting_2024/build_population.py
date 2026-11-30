@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Observed 2024 population as DAYMAP input (the design of Roorda, Miller & Habib 2008, section 5: the model is applied to the
+"""Observed 2024 population as TOMO input (the design of Roorda, Miller & Habib 2008, section 5: the model is applied to the
 observed population of the forecast year), built from the ACS 2024 1-year PUMS of Maryland.
 
     python3 -I activity/lib/reporting_2024/build_population.py [--silo oos_s1] [--frac 0.05] [--seed 2024]   -> temporal_2024/pop_acs2024/
 
-Households   housing units of the ACS 2024 1-year file (TYPEHUGQ 1, NP > 0; group quarters are not modelled by DAYMAP or SILO).
+Households   housing units of the ACS 2024 1-year file (TYPEHUGQ 1, NP > 0; group quarters are not modelled by TOMO or SILO).
              Each record is copied floor(f WGTP) times plus once more with probability f WGTP - floor(f WGTP) (f = 0.05, seed
              2024), so that the copies are a 5 % sample of the weighted households, the sample rate of the synthetic runs.
 Home zone    drawn for every copy among the MSTM zones of its 2020 PUMA (zone representative point in the TIGER 2022 PUMA
@@ -12,7 +12,7 @@ Home zone    drawn for every copy among the MSTM zones of its 2020 PUMA (zone re
              microData/futureYears/dd_2024.csv: occupied dwellings).  The PUMA total is the ACS total; only the split inside the
              PUMA comes from SILO.
 Persons      the household's ACS persons.  Occupation (the rule of the population synthesis, Updated VAE preprocessing.py, coded
-             as DAYMAP reads the SILO file): age < 6 toddler (0); ESR 1, 2, 4, 5 employed (1); SCHG present student (3);
+             as TOMO reads the SILO file): age < 6 toddler (0); ESR 1, 2, 4, 5 employed (1); SCHG present student (3);
              ESR 3 unemployed (2); age 62+ and ESR 6 retiree (4); else other (2).  Driver's licence: the same rule (age 16+ and
              not walking, cycling or 'other' to work).  Income: PINCP x ADJINC, in 2016 dollars (CPI-U 2024 / 2016 = 313.689 /
              240.007), the price base of the SILO incomes; negative -> 0.  Autos: VEH capped at 3 (as the SILO files).
@@ -21,9 +21,9 @@ Persons      the household's ACS persons.  Occupation (the rule of the populatio
 Workplace    commuters (at work, JWTRNS not 11) with a place of work in DC, DE, MD, PA, VA or WV: a zone drawn among the zones
              of their place-of-work PUMA (a county or a group of counties) with probability proportional to the LODES 2022
              jobs of the zone (bench_lodes.py).  Workers who worked at home, were not at work, or work outside the six states
-             get no workplace record, so that DAYMAP's own fallback (its home-based work gravity) places them, as in the
+             get no workplace record, so that TOMO's own fallback (its home-based work gravity) places them, as in the
              survey-population runs.
-School       students (occupation 3) get a school record by the stage-2b rule (2_silo/schools/assign_students.py): schools of
+School       students (occupation 3) get a school record by the stage-2b rule (SILO/schools/assign_students.py): schools of
              the band's type ranked by (band mismatch, car time from the home zone, -capacity, id), the first with a free seat,
              students in random order (seed 1), seats = capacity x f (rounded up); the 2024 school inventory of the SILO run.
 Ids          households 800,000,001+, persons 900,000,001+ (outside the SILO id ranges, so no SILO job is attached).
@@ -41,7 +41,7 @@ STATES = [10, 11, 24, 42, 51, 54]
 BAND_TYPE = {1: 1, 2: 2, 3: 2, 4: 3}; BANDS = {"elementary": 1, "middle": 2, "high": 3, "postsec": 4}
 
 
-def silo_dir(scen): return f"{C.V}/2_silo/run/base/scenOutput/{scen}/microData/futureYears"
+def silo_dir(scen): return f"{C.V}/SILO/run/base/scenOutput/{scen}/microData/futureYears"
 
 
 def read_zip(z, name, cols):
@@ -91,10 +91,10 @@ def main(scen, frac, seed):
     log["workers_worked_at_home"] = int((wk & (pp.JWTRNS == 11)).sum()); log["workers_not_at_work"] = int((wk & pp.ESR.isin([2, 5])).sum())
     log["workers_outside_six_states_or_unplaced"] = int((wk & (pp.work_zone <= 0) & ~(pp.JWTRNS == 11) & ~pp.ESR.isin([2, 5])).sum())
     # ---- school: stage-2b rule on the SILO 2024 inventory
-    sch = pd.read_csv(f"{silo_dir(scen)}/schools_2024.csv") if os.path.exists(f"{silo_dir(scen)}/schools_2024.csv") else pd.read_csv(f"{C.V}/2_silo/input/schools_2016.csv")
-    full = pd.read_csv(f"{C.V}/2_silo/input/schools.csv", usecols=["id", "band"]).set_index("id").band
+    sch = pd.read_csv(f"{silo_dir(scen)}/schools_2024.csv") if os.path.exists(f"{silo_dir(scen)}/schools_2024.csv") else pd.read_csv(f"{C.V}/SILO/input/schools_2016.csv")
+    full = pd.read_csv(f"{C.V}/SILO/input/schools.csv", usecols=["id", "band"]).set_index("id").band
     sch["band_code"] = sch.id.map(full).map(BANDS).fillna(0).astype(int); sch["seats"] = np.ceil(sch.capacity * frac).astype(int)
-    sk = pd.read_csv(f"{C.V}/2_silo/input/skims/auto_peak_time.csv.gz"); NZ = int(max(sk.FROM.max(), sk.TO.max(), sch.zone.max())) + 1
+    sk = pd.read_csv(f"{C.V}/SILO/input/skims/auto_peak_time.csv.gz"); NZ = int(max(sk.FROM.max(), sk.TO.max(), sch.zone.max())) + 1
     T = np.full((NZ, NZ), np.nan); T[sk.FROM.values, sk.TO.values] = sk.VALUE.values; del sk
     import geopandas as gpd
     zg = gpd.read_file(C.ZONES_SHP); cen = zg.geometry.centroid; cx = pd.Series(cen.x.values, index=zg["id"].astype(int)); cy = pd.Series(cen.y.values, index=zg["id"].astype(int))

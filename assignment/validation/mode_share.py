@@ -2,19 +2,19 @@
 """Mode share of the MATSim stage against the survey (2026-11-04): executed trips of residents of the six Baltimore-region counties,
 by main mode, against the 2017/18 Regional Travel Survey (weighted, both halves, same residents), overall and by home county,
 trip purpose (to or from work), household cars and trip distance; plus transit boardings per transit trip.
-MATSim does not change modes (no mode-choice strategy; modes come from ABIT), so this tests the modes DAYMAP gives to the 2024
+MATSim does not change modes (no mode-choice strategy; modes come from ABIT), so this tests the modes TOMO gives to the 2024
 population as executed on the network.  Nothing is fitted.
 Survey trips are linked across change-mode activities (activity 17), main mode transit > car driver > car passenger > bike > walk
 (as in 3_abit/tasha_estimation); transit = bus + rail.  Boardings per linked survey transit trip counts only transfers recorded
 as a change-mode stop, so it is a lower bound.
 Usage: python3 assignment/validation/mode_share.py [runs_root] [out_dir]   -> out_dir/data/mode_share*.csv, out_dir/figures/fig_mode_share.pdf|png"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, re, glob, numpy as np, pandas as pd
-V = f"{WORKSPACE}"; H = f"{V}/4_matsim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
-sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps   # noqa: E402
-RUNS = sys.argv[1] if len(sys.argv) > 1 else f"{V}/pipeline/runs/matsim"
+V = f"{WORKSPACE}"; H = f"{V}/MATSim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
+sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps   # noqa: E402
+RUNS = sys.argv[1] if len(sys.argv) > 1 else f"{V}/scenarios/validation_2026/pipeline/runs/matsim"
 OUT = sys.argv[2] if len(sys.argv) > 2 else f"{H}/previews/mode_share"
 os.makedirs(f"{OUT}/data", exist_ok=True); os.makedirs(f"{OUT}/figures", exist_ok=True)
 CO = {24510: "Baltimore City", 24005: "Baltimore Co.", 24003: "Anne Arundel", 24027: "Howard", 24025: "Harford", 24013: "Carroll"}

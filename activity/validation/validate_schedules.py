@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trip-level validation of the tour formation and scheduling (3 November 2026): DAYMAP on the survey households (10 replications per
+"""Trip-level validation of the tour formation and scheduling (3 November 2026): TOMO on the survey households (10 replications per
 half) against the weighted 2017/18 RTS, before and after the work-based subtour model, the re-estimated return-home logit and the
 licence cells of the accompany frequency.
 
@@ -18,13 +18,13 @@ survey zones = zone of the tract internal point):
   by trip purpose (work if either end is work, shopping if either end is shopping, else other): mean miles, share under 2 miles,
     car driver and car passenger shares.
 Survey car driver = RTS modes 3 and 4 (MODE_MAP)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, glob, os, sys
 import numpy as np
 import pandas as pd
-sys.path.insert(0, f"{MILES_HOME}/activity/lib"); sys.path.insert(0, f"{MILES_HOME}/activity/survey")
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib"); sys.path.insert(0, f"{GLATSIM_HOME}/activity/survey")
 HERE = f"{WORKSPACE}/3_abit"   # data (survey_pop)
 from rts_common import V, RTS, ACT_PURPOSE, MODE_MAP, load_split
 from activity_metrics import dist_matrix
@@ -32,7 +32,7 @@ from survey_population import tract_zone, geoid, RUNROOT
 
 KM_MI = 1 / 1.609344
 DISC = {"SHOPPING", "RECREATION", "ACCOMPANY", "OTHER"}
-OUT = f"{V}/data"
+OUT = f"{V}/scenarios/validation_2026/data"
 
 
 def ptype(occ, age):
@@ -90,7 +90,7 @@ def measures(x, wsum, dm, npersons=None):
     c = x[cd & x.km.notna()]
     for b in [1, 2, 5]: r[f"cd_lt{b}mi"] = 100 * c.w[c.mi < b].sum() / c.w.sum()
     r["cd_mean_km"] = np.average(c.km, weights=c.w)
-    # own distance measure: survey = reported address-to-address miles; model = DAYMAP leg distance (micro locations)
+    # own distance measure: survey = reported address-to-address miles; model = TOMO leg distance (micro locations)
     c2 = x[cd & np.isfinite(x.own_mi)]
     for b in [1, 2, 5]: r[f"cd_lt{b}mi_own"] = 100 * c2.w[c2.own_mi < b].sum() / c2.w.sum()
     r["cd_mean_km_own"] = np.average(c2.own_mi, weights=c2.w) / KM_MI

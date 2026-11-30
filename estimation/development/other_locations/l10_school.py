@@ -13,9 +13,9 @@ enrolment (the dormitory test is in l09).  Rule of l07/l09 (LR 5 %, BIC falls, e
 end: final, final without race, cleanup.  Collinearity: correlations and VIF of the utility attributes (and ln of each size
 component) over available (home row, zone) pairs of the estimation half.
     python3 l10_school.py k8|hs|col  ->  l10_school_<band>_fit.csv, _coef.csv, _final_coef.csv (parameter,value), _collin.csv, .log"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 sys.dont_write_bytecode = True
 import numpy as np, pandas as pd

@@ -1,10 +1,10 @@
 """Runs the MATSim validation scripts (assignment/validation) on the given run folders and writes everything into a work directory.
 No file outside the work directory is written."""
 import glob, os, re, subprocess, sys
-from common import V, ROOT, MILES_HOME
+from common import V, ROOT, GLATSIM_HOME
 
-VAL = f"{V}/4_matsim/validation"                    # validation data (workspace): link hours of the runs
-VALC = f"{MILES_HOME}/assignment/validation"       # validation scripts (repository)
+VAL = f"{V}/MATSim/validation"                    # validation data (workspace): link hours of the runs
+VALC = f"{GLATSIM_HOME}/assignment/validation"       # validation scripts (repository)
 
 
 def link_hours_for(run, seed, workdir):
@@ -66,7 +66,7 @@ def compute(runs, work, reuse=False, regional_force=True):
     print("regional", flush=True)
     sh([sys.executable, "regional_validation.py", root, reg, "--seeds", S] + (["--force"] if regional_force else []), env, f"{work}/regional.log")
     print("tmas", flush=True)
-    exec_patched("tmas_hourly.py", [('ART = f"{V}/5_reports/article"', f'ART = {art!r}')], [f"{work}/tmas"], env)
+    exec_patched("tmas_hourly.py", [('ART = f"{V}/scenarios/validation_2026/reports/article"', f'ART = {art!r}')], [f"{work}/tmas"], env)
     print("mode share", flush=True); sh([sys.executable, "mode_share.py", root, f"{work}/mode_share"], env)
     O = dict(counts=cnt, regional=reg, art=art, tmas=f"{work}/tmas", mode=f"{work}/mode_share", screen=f"{work}/screenlines", seeds=seeds)
     diagnostics(O, root, work); return O

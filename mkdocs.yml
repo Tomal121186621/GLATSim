@@ -1,9 +1,9 @@
-site_name: MILES
-site_description: MILES (Maryland Integrated Land-use and Everyday-travel Simulator), an agent-based platform of population, land use, activities and traffic for Maryland
+site_name: GLATSim
+site_description: GLATSim (Generative Land-use, Activity and Travel Simulator), an agent-based platform of population, land use, activities and traffic for Maryland
 site_author: Raas Sarker Tomal
-site_url: https://tomal121186621.github.io/MILES/
-repo_url: https://github.com/Tomal121186621/MILES
-repo_name: Tomal121186621/MILES
+site_url: https://tomal121186621.github.io/GLATSim/
+repo_url: https://github.com/Tomal121186621/GLATSim
+repo_name: Tomal121186621/GLATSim
 copyright: Copyright &copy; 2026 Raas Sarker Tomal · Center for MultiModal Mobility in Urban, Rural and Tribal Areas (CMMM), University of Maryland, College Park
 
 theme:
@@ -103,7 +103,7 @@ nav:
       - Synthetic population: model-design/population.md
       - Land use: model-design/landuse.md
       - School location: model-design/schools.md
-      - Activities (DAYMAP): model-design/activity.md
+      - Activities (TOMO): model-design/activity.md
       - Traffic assignment: model-design/assignment.md
       - Public transit: model-design/transit.md
   - Inputs and outputs:
@@ -124,7 +124,7 @@ nav:
       - Zone system and networks: inputs-outputs/zones-networks.md
       - Configuration: inputs-outputs/configuration.md
       - Outputs: inputs-outputs/outputs.md
-  - Applying MILES:
+  - Applying GLATSim:
       - applying/index.md
       - Scenarios: applying/scenarios.md
       - Case study, I-695 pricing: applying/i695.md
@@ -152,7 +152,7 @@ nav:
       - developers/index.md
       - Population code: developers/population.md
       - SILO engine changes: developers/silo.md
-      - DAYMAP engine: developers/activity.md
+      - TOMO engine: developers/activity.md
       - MATSim runner: developers/matsim.md
       - Pipeline: developers/pipeline.md
       - Estimation package: developers/estimation-package.md

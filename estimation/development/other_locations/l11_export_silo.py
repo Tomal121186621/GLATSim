@@ -15,9 +15,9 @@ writes l11_verify_<seg>_rows.csv (input of the Java check) and l11_verify_<seg>_
 X b, full choice set), runs SchoolChoiceMd.main and writes l11_java_check_<seg>.csv (row,zone,V_py,V_java,diff,rel).
     python3 l11_export_silo.py            -> export only
     python3 l11_export_silo.py verify <classpath>"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, subprocess
 sys.dont_write_bytecode = True
 import numpy as np, pandas as pd

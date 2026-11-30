@@ -8,13 +8,13 @@
              (hu share of the zone; crosswalk-zero zones and zones without a tract point -> their zoneSystem PUMA_10)
   silo_vac   SILO 2016 vacant dwellings (hhID <= 0) of the PUMA, same membership
 Writes r19_puma_market.csv.  No validation data and no SILO simulation output is used (silo_* = the 2016 base-year synthetic stock)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); HERE = f"{ESTIMATION_RESULTS}/residential"; V = WORKSPACE   # HERE: results of this step (data); CODE: this folder
-sys.path.insert(0, f"{MILES_HOME}/landuse/lib/residential")
+sys.path.insert(0, f"{GLATSIM_HOME}/landuse/lib/residential")
 from rc import WORK, INP, MICRO, ZONE_IDS, ZIDX, STATES, pums_read   # noqa: E402
 
 

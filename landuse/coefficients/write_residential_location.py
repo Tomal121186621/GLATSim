@@ -2,21 +2,21 @@
 """Engine input files of the re-specified residential location model (resloc.spec = respec), from the final estimates the article
 tables read (estimation/development/residential_location: t_region_table.py -> r05 final step; t_zone_dwelling_tables.py -> r08 chosen zone form, r06 final
 dwelling form).  New files only (never overwrites an existing file):
-  2_silo/input/residential_county_coefficients.csv           parameter,estimate,robust_se   (county, step Ja; IV_A fixed at 1 listed explicitly)
-  2_silo/input/residential_zone_dwelling_coefficients.csv         level,parameter,estimate,robust_se   (zone x structure type; dwelling)
-  2_silo/input/residential_county_attributes.csv    region,state,school,crime,growth   (s06_region.region_frame + r05.add_growth)
-  2_silo/input/residential_county_adjacency.csv     region_a,region_b   (r05.adjacency: county polygons touching within 50 m)
+  SILO/input/residential_county_coefficients.csv           parameter,estimate,robust_se   (county, step Ja; IV_A fixed at 1 listed explicitly)
+  SILO/input/residential_zone_dwelling_coefficients.csv         level,parameter,estimate,robust_se   (zone x structure type; dwelling)
+  SILO/input/residential_county_attributes.csv    region,state,school,crime,growth   (s06_region.region_frame + r05.add_growth)
+  SILO/input/residential_county_adjacency.csv     region_a,region_b   (r05.adjacency: county polygons touching within 50 m)
   data/accessibility_multimodal_respec_2016.csv       copy of accessibility_new/accessibility_2016_new_multimodal.csv (the file the
                                                       final zone model and county inclusive values were estimated with)
     python3 landuse/coefficients/write_residential_location.py   (COEF_ONLY=1: the two coefficient files only)"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, shutil
 import numpy as np, pandas as pd
 V = f"{WORKSPACE}"
-SBS = f"{ESTIMATION_RESULTS}"; R = f"{SBS}/residential"; INP = f"{V}/2_silo/input"
-sys.path.insert(0, f"{MILES_HOME}/landuse/lib/residential"); sys.path.insert(0, f"{MILES_HOME}/estimation/development/residential_location"); sys.argv = [sys.argv[0]]   # estimation code; R holds its results
+SBS = f"{ESTIMATION_RESULTS}"; R = f"{SBS}/residential"; INP = f"{V}/SILO/input"
+sys.path.insert(0, f"{GLATSIM_HOME}/landuse/lib/residential"); sys.path.insert(0, f"{GLATSIM_HOME}/estimation/development/residential_location"); sys.argv = [sys.argv[0]]   # estimation code; R holds its results
 import r05_region_sequence as R5   # noqa: E402  (adjacency, region frame, growth)
 
 
@@ -62,7 +62,7 @@ def main():
     pairs = [(regs[i], regs[j]) for i in range(len(regs)) for j in range(i + 1, len(regs)) if A[i, j] > 0]
     pd.DataFrame(pairs, columns=["region_a", "region_b"]).to_csv(new(f"{INP}/residential_county_adjacency.csv"), index=False)
     print("adjacent county pairs", len(pairs))
-    shutil.copyfile(f"{SBS}/accessibility_new/accessibility_2016_new_multimodal.csv", new(f"{V}/data/accessibility_multimodal_respec_2016.csv"))
+    shutil.copyfile(f"{SBS}/accessibility_new/accessibility_2016_new_multimodal.csv", new(f"{V}/scenarios/validation_2026/data/accessibility_multimodal_respec_2016.csv"))
 
 
 if __name__ == "__main__":

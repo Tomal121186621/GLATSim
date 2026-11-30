@@ -7,9 +7,9 @@
      other; workers by race and zone from the 2016 synthetic population, persons' job zones)
 Each candidate is added to the current model and kept if BIC falls and the hold-out LL rises.
     WDC_LOGSUM=logsum_new.npy python3 w08_candidates.py   ->  w08_fit.csv, w08_coef.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 from scipy.stats import norm
@@ -18,21 +18,21 @@ os.environ.setdefault("WDC_LOGSUM", f"{HERE}/logsum_new.npy")
 import wdc          # noqa: E402
 import w07_simplify as W7   # noqa: E402
 V = f"{WORKSPACE}"; ROOT = PROJECT_ROOT
-zs = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv").sort_values("ZoneId").reset_index(drop=True); ZI = pd.Series(np.arange(len(zs)), index=zs.ZoneId.values)
+zs = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv").sort_values("ZoneId").reset_index(drop=True); ZI = pd.Series(np.arange(len(zs)), index=zs.ZoneId.values)
 # transit door-to-door time
-sk = pd.read_csv(f"{V}/pipeline/test/skims/transit_2024/transit_peak_time.csv.gz"); c = sk.columns
+sk = pd.read_csv(f"{V}/scenarios/validation_2026/pipeline/test/skims/transit_2024/transit_peak_time.csv.gz"); c = sk.columns
 PT = np.full((len(zs), len(zs)), 180.0); o, d = ZI.reindex(sk[c[0]]).values, ZI.reindex(sk[c[1]]).values; ok = ~(np.isnan(o) | np.isnan(d))
 PT[o[ok].astype(int), d[ok].astype(int)] = np.minimum(sk[c[2]].values[ok], 180.0)
 # paid-parking share of the zone
-lu = pd.read_csv(f"{V}/side_experiments/respec_2026-11/step_by_step/residential/zone_landuse_2016.csv").set_index("zone").reindex(zs.ZoneId.values)
+lu = pd.read_csv(f"{V}/scenarios/validation_2026/experiments/respec_2026-11/step_by_step/residential/zone_landuse_2016.csv").set_index("zone").reindex(zs.ZoneId.values)
 wdc.D["z_park"] = lu.park.fillna(0).values.astype(float)
 # race of the survey workers (order of data.npz = workers_v2.parquet) and workers by race x job zone (2016 synthetic population)
-P = pd.read_parquet(f"{V}/2_silo/jobchoice/work_rts/workers_v2.parquet")
+P = pd.read_parquet(f"{V}/SILO/jobchoice/work_rts/workers_v2.parquet")
 r = pd.read_csv(f"{ABIT_HOME}/input/rts/RTS_raw_flat_data.csv", usecols=["person_id", "race_ethnicity"], low_memory=False).drop_duplicates("person_id").set_index("person_id").race_ethnicity
 RC = ["white", "black", "hispanic", "other"]
 wdc.D["p_race"] = P.person_id.map(r).map({4: 0, 2: 1, 1: 2}).fillna(3).astype(int).values
-pp = pd.read_csv(f"{V}/2_silo/input/microData/pp_2016.csv", usecols=["race", "workplace"]); pp = pp[pp.workplace > 0]
-jj = pd.read_csv(f"{V}/2_silo/input/microData/jj_2016.csv", usecols=["id", "zone"]).set_index("id").zone
+pp = pd.read_csv(f"{V}/SILO/input/microData/pp_2016.csv", usecols=["race", "workplace"]); pp = pp[pp.workplace > 0]
+jj = pd.read_csv(f"{V}/SILO/input/microData/jj_2016.csv", usecols=["id", "zone"]).set_index("id").zone
 pp["zone"] = pp.workplace.map(jj); S = pd.crosstab(pp.zone, pp.race).reindex(index=zs.ZoneId.values, columns=RC).fillna(0)
 SHR = (S.values / np.maximum(S.values.sum(1, keepdims=True), 1)).T        # race x zone
 _base, _pvar = wdc.base, wdc.pvar

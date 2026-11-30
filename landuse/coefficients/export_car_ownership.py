@@ -14,14 +14,14 @@ Region ids: the Region column of WORKSPACE/2_silo/input/zoneSystem.csv.
     python3 landuse/coefficients/export_car_ownership.py ESTIMATES.csv [OUT_DIR]          (OUT_DIR default: WORKSPACE/2_silo/input)
     python3 landuse/coefficients/export_car_ownership.py ESTIMATES.csv OUT_DIR --check     (also compares with landuse/engine_inputs)
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE  # noqa: E402
+from glatsim_env import GLATSIM_HOME, WORKSPACE  # noqa: E402
 import filecmp, os, sys
 import pandas as pd
 
 INPUT = f"{WORKSPACE}/2_silo/input"
-REF = f"{MILES_HOME}/landuse/engine_inputs"
+REF = f"{GLATSIM_HOME}/landuse/engine_inputs"
 LN_DENSITY_CENTRE = 5.485957407613654                      # mean ln density of the estimation sample (centring of ln income x ln density)
 ALT = {"1car": 1, "2cars": 2, "3pluscars": 3}
 # Biogeme parameter stem -> SILO variable name (order = the order of the engine file)

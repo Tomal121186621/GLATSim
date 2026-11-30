@@ -6,12 +6,12 @@ built on the RE-ESTIMATED tour mode-choice models (mode_logsum_new.py).
 
 Segments, representative traveller, hansen, nonwork pooling and output contract as pipeline/accessibility.py (imported):
   A      ln sum_j exp(V_ij) of the final model of ../dest_primary/d_<p> (final rows of d_<p>_coef.csv; specification from the
-         'final specification' line of d_<p>.log), its own impedance (car generalised time cgt; an old DAYMAP logsum term 'ls'
+         'final specification' line of d_<p>.log), its own impedance (car generalised time cgt; an old TOMO logsum term 'ls'
          would be evaluated with mode_logsum_new); work: the home -> workplace model of pipeline/accessibility.py (unchanged)
   A_ls   the final specification with cgt (or ls) replaced by lambda x LS_new, LS_new = mode_logsum_new for the purpose
          (shopping -> shopping model, recreation / accompany / other -> other model with rec / acc flags), lambda and every other
          coefficient re-estimated on the same estimation records with the same full-set mixture estimator (d_primary.Run.estimate);
-         work: the logsum specification S9 of pipeline/accessibility.py (old DAYMAP logsum; the workplace model is not re-estimated)
+         work: the logsum specification S9 of pipeline/accessibility.py (old TOMO logsum; the workplace model is not re-estimated)
 LS_new of an estimation record: home zone of each location configuration -> every zone; outbound period = the record's arrival
 period (tod), return period = that of the survey tour containing the record's trip when its outbound period agrees, else the
 most frequent return period for that outbound period (tours of the purpose, estimation half); joint = the tour's flag (else the
@@ -20,9 +20,9 @@ purpose mean); stops = the record's tour-with-stops flag.  Representative travel
 Outputs (ESTIMATION_RESULTS/accessibility_new): accessibility_2016_new.csv (zone, segment, purpose = work / nonwork, A = car-based, hansen),
 accessibility_2016_new_detail.csv (+ single purposes, A_usd, A_ls, beta_cost), accessibility_2016_new_multimodal.csv (contract
 columns, A = A_ls), ls_lambda.csv, ls_coef.csv, accessibility_new_checks.csv, accessibility_new.log."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, ast, json, argparse, time
 sys.dont_write_bytecode = True
 import numpy as np, pandas as pd
@@ -30,11 +30,11 @@ import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__))                       # this folder (code)
 HERE = f"{ESTIMATION_RESULTS}/accessibility_new"; SBS = ESTIMATION_RESULTS; DPD = f"{SBS}/dest_primary"   # results (data)
 V26 = f"{WORKSPACE}"
-sys.path.insert(0, CODE); sys.path.insert(0, f"{MILES_HOME}/estimation/development/primary_destination")
+sys.path.insert(0, CODE); sys.path.insert(0, f"{GLATSIM_HOME}/estimation/development/primary_destination")
 import d_primary as DP          # noqa: E402  (full-set estimator; patches dc_model.features with lnd_male / lnd_hh1)
 FS, M, C = DP.FS, DP.M, DP.C
 import mode_logsum_new as L     # noqa: E402
-sys.path.insert(0, f"{MILES_HOME}/pipeline")
+sys.path.insert(0, f"{GLATSIM_HOME}/pipeline")
 import accessibility as PA      # noqa: E402  (pipeline: zone_table, segments, records, model, accessibility)
 import torch                    # noqa: E402
 
@@ -168,7 +168,7 @@ def main():
     if a.est_only: return
     R = pd.read_csv(lf).set_index("model"); T = pd.read_csv(cf)
     # 2) accessibility (pipeline zone table of the year, as pipeline/accessibility.py)
-    micro = f"{V26}/2_silo/input/microData"; schools = f"{V26}/2_silo/input/schools_{y}.csv"
+    micro = f"{V26}/SILO/input/microData"; schools = f"{V26}/SILO/input/schools_{y}.csv"
     z = PA.zone_table(micro, schools, y); C._cache["z"] = z; sk = C.skims(); nz = len(z)
     hj = json.load(open(f"{PA.DCD}/results/hansen_work.json"))
     hansen = (np.power(z.jobs.values, hj["alpha"])[None, :] * np.exp(hj["beta"] * sk["t"].astype(float))).sum(1)
@@ -227,7 +227,7 @@ def main():
 
 
 def checks(out):
-    cur = pd.read_csv(f"{V26}/data/accessibility_2016_detail.csv")
+    cur = pd.read_csv(f"{V26}/scenarios/validation_2026/data/accessibility_2016_detail.csv")
     m = out.merge(cur[["zone", "segment", "purpose", "A", "A_ls"]], on=["zone", "segment", "purpose"], suffixes=("", "_cur"))
     rows = []
     for p, g in m.groupby("purpose"):

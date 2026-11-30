@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DAYMAP weekly plans -> MATSim population of the Baltimore study area (stage 3 -> stage 4 bridge of the integrated loop).
+"""TOMO weekly plans -> MATSim population of the Baltimore study area (stage 3 -> stage 4 bridge of the integrated loop).
 
 Port of the earlier converter (the converter of the earlier chain) with the paths as arguments, so that it runs on any
 chain year.  The method: (1) one representative weekday per person (representative_day.single_day_legs: MONDAY for every person since the
@@ -12,22 +12,22 @@ SILO household and person files of the same year.
 
 Differences to the earlier script, stated: SILO column names of the rebuilt chain (hhID); EDUCATION activities keep their own
 type (the MATSim runner scores "education"; the old script folded it into "other" because its runner did not); the 18 % work-from-home
-lever is OFF by default (DAYMAP now samples daily work attendance in the model, wfh.attendance.file) and the gateway budget is
+lever is OFF by default (TOMO now samples daily work attendance in the model, wfh.attendance.file) and the gateway budget is
 scaled by --expansion (1/sample) instead of a fixed 10.
 
 Usage: python pipeline/activities_to_matsim.py --activities A.csv --legs L.csv --pp pp_Y.csv --hh hh_Y.csv --out population.xml.gz
                              [--expansion 10] [--wfh-pct 0] [--seed 20260707] [--residents-only]
---activities / --legs may also be the parquet files of the final DAYMAP runs (activities_full.parquet / legs_full.parquet, all columns
+--activities / --legs may also be the parquet files of the final TOMO runs (activities_full.parquet / legs_full.parquet, all columns
 as text, same column names as the CSV).  hhIncome: the SILO household file has no income column in the rebuilt chain, so the household
-income is the sum over ALL members of the household in the person file, as DAYMAP computes it (12 x sum of int(annual)/12, integer
+income is the sum over ALL members of the household in the person file, as TOMO computes it (12 x sum of int(annual)/12, integer
 arithmetic of MarylandDataReaderManager + MarylandTourNestedModeChoice).
 --residents-only (2026-11-02, validation study): only persons whose home zone is in the BMR are kept (inflow persons = non-residents are
 dropped, as are external-external persons); the cordon gateways are switched off (no snapping to count stations, no count-derived
-budgets): activities of residents outside the BMR keep their DAYMAP coordinates.
+budgets): activities of residents outside the BMR keep their TOMO coordinates.
 --no-gateways (2026-11-02, the definition used for the validation runs): "residents only" means no synthetic or fitted traffic (no cordon
-gateways, external-external fills or copied background), not fewer chain persons: every SILO/DAYMAP person with a tour touching the BMR is
+gateways, external-external fills or copied background), not fewer chain persons: every SILO/TOMO person with a tour touching the BMR is
 kept (intra, inflow, outflow; external-external persons dropped as before), the gateways and the count-derived inflow cap are off, and
-activities outside the BMR keep their DAYMAP coordinates (MATSim attaches them to the nearest network link, i.e. at the network edge).
+activities outside the BMR keep their TOMO coordinates (MATSim attaches them to the nearest network link, i.e. at the network edge).
 --cut activity (2026-11-26; default tour = the rule above): a person is kept when ANY activity of the day (a stop or an outing stop
 included) is in the BMR; before, a person who lives and has the main activity of every tour outside was dropped even with a stop in
 the region.  --through (with --cut activity): persons without an activity in the BMR are kept when a car-driver trip of the day
@@ -48,26 +48,26 @@ between two zones outside the BMR crosses the region on the straight line betwee
     whose best crossing is full takes the next best, so the attachment cannot load a road beyond what it carries.
   The hourly car trips of each crossing are printed against its capacity.
 Prints the cut statistics (tours by flow, persons kept, legs, attribute coverage, POI placement levels)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, csv, gzip, math, collections, sys, os, pickle, random
 import numpy as np
 ROOT = f"{PROJECT_ROOT}"
 ABIT = f"{ABIT_HOME}"; MAT = f"{MATSIM_HOME}"
-sys.path.insert(0, f"{MILES_HOME}/activity/lib"); from representative_day import single_day_legs, hhmmss   # noqa: E402
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib"); from representative_day import single_day_legs, hhmmss   # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--activities", required=True); ap.add_argument("--legs", required=True)
 ap.add_argument("--pp", required=True); ap.add_argument("--hh", required=True); ap.add_argument("--out", required=True)
-ap.add_argument("--expansion", type=float, default=10.0, help="1/sample fraction of the DAYMAP run (gateway budgets are in persons)")
-ap.add_argument("--wfh-pct", type=int, default=0, help="share of employed persons whose work chains are removed (0 = attendance handled by DAYMAP)")
+ap.add_argument("--expansion", type=float, default=10.0, help="1/sample fraction of the TOMO run (gateway budgets are in persons)")
+ap.add_argument("--wfh-pct", type=int, default=0, help="share of employed persons whose work chains are removed (0 = attendance handled by TOMO)")
 ap.add_argument("--seed", type=int, default=20260707)
-ap.add_argument("--pt-submodes", action="store_true", help="2026-11-17: transit legs as DAYMAP chose them, mode bus (BUS) or train (TRAIN, TRAM_METRO), routed by RunBaltimoreToll -Dpt.submodes=true on the bus-only schedule or the full schedule; default: every transit leg mode pt")
+ap.add_argument("--pt-submodes", action="store_true", help="2026-11-17: transit legs as TOMO chose them, mode bus (BUS) or train (TRAIN, TRAM_METRO), routed by RunBaltimoreToll -Dpt.submodes=true on the bus-only schedule or the full schedule; default: every transit leg mode pt")
 ap.add_argument("--residents-only", action="store_true", help="BMR residents only; no cordon gateways, no inflow persons (validation study 2026-11-02; superseded by --no-gateways)")
 ap.add_argument("--no-gateways", action="store_true", help="all chain persons touching the BMR (intra, inflow, outflow); cordon gateways and the count-derived inflow cap off (validation study 2026-11-02)")
 ap.add_argument("--poi-decay", action="store_true", help="discretionary activities (shopping, recreation, accompany, other) placed on a POI of their zone with the "
-                "estimated piecewise distance utility of DAYMAP's destination model from the previous placed activity, instead of uniformly (2026-11-04)")
+                "estimated piecewise distance utility of TOMO's destination model from the previous placed activity, instead of uniformly (2026-11-04)")
 ap.add_argument("--cut", choices=["tour", "activity"], default="tour", help="2026-11-26: tour = persons with the main activity of a tour (or the home of such a tour) in the BMR; activity = persons with any activity in the BMR")
 ap.add_argument("--through", action="store_true", help="2026-11-26 (with --cut activity): keep persons whose car-driver trip between two zones outside the BMR crosses it on the straight line")
 ap.add_argument("--edge-attach", action="store_true", help="2026-11-26 (with --no-gateways): activities outside the BMR on a local street of their zone, or (zone beyond the network) attached to the boundary crossing of a major road on the free-flow path")
@@ -94,7 +94,7 @@ BMR = set(int(z) for z in open(a.bmr) if z.strip().isdigit())
 zcent = {int(r["id"]): (float(r["x"]), float(r["y"])) for r in csv.DictReader(open(a.zone_attributes))}
 zcounty = {int(r["Zone"]): r["COUNTYFIPS"] for r in csv.DictReader(open(a.zone_system))}
 def rows(path):
-    """dict rows of a CSV or of a parquet file (the final DAYMAP runs keep legs/activities as parquet with text columns)."""
+    """dict rows of a CSV or of a parquet file (the final TOMO runs keep legs/activities as parquet with text columns)."""
     if str(path).endswith(".parquet"):
         import pyarrow.parquet as pq
         for b in pq.ParquetFile(path).iter_batches(batch_size=200000):
@@ -177,7 +177,7 @@ if a.no_gateways and not a.residents_only: print("  no gateways: all chain perso
 if a.residents_only: print(f"  residents only: {n_nonres:,} non-resident persons (home outside the BMR, travelling into it) dropped; cordon gateways off")
 
 # ---- SILO attributes of the kept persons ----
-pp = {}; hhinc_m = collections.Counter()   # household monthly income = sum over all members of int(annual)/12 (DAYMAP)
+pp = {}; hhinc_m = collections.Counter()   # household monthly income = sum over all members of int(annual)/12 (TOMO)
 for r in csv.DictReader(open(a.pp)):
     if r["id"] in kept: pp[r["id"]] = r
     try: hhinc_m[r.get("hhID", r.get("hhid"))] += int(float(r["income"])) // 12
@@ -271,8 +271,8 @@ def rand_in_zone(zone):
         px, py = random.uniform(x0, x1), random.uniform(y0, y1)
         if pg.contains(Point(px, py)): return T.transform(px, py)
     return None
-# Distance slopes (per km, knots 1, 2, 5, 10, 20, 50 km) of DAYMAP's primary-destination models (Tables est_dc_*); network km = 1.3 x straight line.
-# Conditional on the zone DAYMAP chose, a POI k is drawn with probability proportional to exp(f(1.3 d_k)), d_k its distance from the previous
+# Distance slopes (per km, knots 1, 2, 5, 10, 20, 50 km) of TOMO's primary-destination models (Tables est_dc_*); network km = 1.3 x straight line.
+# Conditional on the zone TOMO chose, a POI k is drawn with probability proportional to exp(f(1.3 d_k)), d_k its distance from the previous
 # placed activity: the destination model's own distance utility applied to the POIs (equal size each) inside the chosen zone.  Nothing fitted.
 DC_SLOPES = {"OTHER": [-2.0675, -1.0635, -0.3325, -0.1866, -0.0987, -0.0519, 0.0058], "SHOPPING": [-5.0864, -0.7955, -0.5628, -0.1962, -0.1546, -0.0619, 0.0147],
              "RECREATION": [-3.2715, -0.907, -0.4408, -0.1761, -0.1215, -0.0777, 0.0015], "ACCOMPANY": [-0.0462, -0.49, -0.2724, -0.1543, -0.0609, -0.0382, 0.0319]}

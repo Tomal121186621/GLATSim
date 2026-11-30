@@ -4,9 +4,9 @@ accessibility (r08_zone_multimodal.py).  The survey has no later sample, and its
 the comparison is repeated on five folds of all households (both halves): estimate on four folds (30 sampled cells), evaluate the
 held-out fold on the full choice set.
     python3 estimation/development/residential_location/r10_zone_cv.py   ->  r10_cv.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, CODE)
@@ -22,7 +22,7 @@ def main():
     spec = pd.read_csv(f"{HERE}/r03_fit.csv").query("step == 'final'").spec.iloc[0].split()
     h, _ = Z.load_rts(); h = h[h.age_max.notna() & (h.age_max >= 0)].reset_index(drop=True)
     fold = np.random.default_rng(5).integers(0, 5, len(h)); rows = []
-    forms = [("car-based", os.environ.get("ACC_CAR", f"{V}/data/accessibility_2016.csv")), ("multimodal", os.environ.get("ACC_MM", f"{HERE}/accessibility_2016_multimodal.csv"))]
+    forms = [("car-based", os.environ.get("ACC_CAR", f"{V}/scenarios/validation_2026/data/accessibility_2016.csv")), ("multimodal", os.environ.get("ACC_MM", f"{HERE}/accessibility_2016_multimodal.csv"))]
     zds = {}
     for lab, f in forms:
         Z.ACC_FILE = f; zd = Z.zone_data(); zds[lab] = (zd, Z.cells_of_region(zd[0], zd[1]))

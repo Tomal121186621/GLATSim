@@ -15,11 +15,11 @@
   F mover flows: share of moving households staying in their region and correlation of the region-to-region flows with the ACS
     county-to-county flows 2016-20 aggregated to regions (siloResults/relocation; data/silo_target_region_flows_acs.csv)
 Usage: python3 landuse/validation/validate_landuse.py <scenario_name> [first_year last_year]   -> data/silo_validation_<scenario>.parquet (long table) and a summary"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, numpy as np, zipfile, os, sys, re
-ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; S = f"{V}/2_silo"
+ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; S = f"{V}/SILO"
 scen = sys.argv[1]; OUT = f"{S}/run/base/scenOutput/{scen}/microData"; y0 = int(sys.argv[2]) if len(sys.argv) > 2 else 2016; y1 = int(sys.argv[3]) if len(sys.argv) > 3 else 2026
 z = pd.read_csv(f"{S}/input/zoneSystem.csv").set_index("ZoneId"); CPI = {2016: 1.0, 2017: 1.021, 2018: 1.046, 2019: 1.065, 2020: 1.078, 2021: 1.129, 2022: 1.219, 2023: 1.269, 2024: 1.307, 2025: 1.342, 2026: 1.375}
 rows = []
@@ -28,9 +28,9 @@ def md_pop(year):
     """2026-10-28: Maryland population of July 1 on the series of the population controls (2010-2020 intercensal estimates up to 2019,
     vintage 2025 from 2020); the components of change (births, deaths: full years) stay those of vintage 2020 up to 2020."""
     if year <= 2019:
-        d = pd.read_csv(f"{V}/data/raw/pep/intercensal_2010_2020/cc-est2020int-agesex-24.csv", encoding="latin-1")
+        d = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/pep/intercensal_2010_2020/cc-est2020int-agesex-24.csv", encoding="latin-1")
         return float(d[(d.SUMLEV == 50) & (d.YEAR == year - 2008)].POPESTIMATE.sum())
-    d = pd.read_csv(f"{V}/data/raw/pep/co-est2025-alldata.csv", encoding="latin-1", dtype={"STATE": str}); d = d[(d.SUMLEV == 50) & (d.STATE == "24")]
+    d = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/pep/co-est2025-alldata.csv", encoding="latin-1", dtype={"STATE": str}); d = d[(d.SUMLEV == 50) & (d.STATE == "24")]
     return float(d[f"POPESTIMATE{year}"].sum())
 
 def yfile(y, kind):
@@ -64,15 +64,15 @@ def puma10(D, v):
     split or merged in 2020 are allocated by the share of households in each piece)."""
     if "PUMA" in D and v <= 2021: return D
     if "PUMA10" in D: D = D[D.PUMA10 != -9].copy(); D["PUMA"] = D.PUMA10; return D
-    xw = pd.read_csv(f"{V}/data/puma20_to_puma10.csv")   # columns puma20, puma10, share
+    xw = pd.read_csv(f"{V}/scenarios/validation_2026/data/puma20_to_puma10.csv")   # columns puma20, puma10, share
     D = D.merge(xw, left_on="PUMA", right_on="puma20", how="inner"); wcol = "PWGTP" if "PWGTP" in D else "WGTP"
     D[wcol] = D[wcol] * D.share; D["PUMA"] = D.puma10; return D
 def pums(vintage):
     v = min(max(int(vintage), 2017), 2024); P, H = {}, {}
-    with zipfile.ZipFile(f"{ROOT}/inputs/pums_{v}_5yr/csv_pmd.zip") as zf:
+    with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_{v}_5yr/csv_pmd.zip") as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]; P = pd.read_csv(zf.open(n), usecols=lambda c: c in ["SERIALNO", "PUMA", "PUMA10", "PUMA20", "PWGTP", "RELP", "RELSHIPP", "AGEP", "SEX", "ESR", "ADJINC"], low_memory=False)
     P = puma10(P, v); gq = P.RELP.isin([16, 17]) if "RELP" in P else P.RELSHIPP.isin([37, 38]); P = P[~gq]
-    with zipfile.ZipFile(f"{ROOT}/inputs/pums_{v}_5yr/csv_hmd.zip") as zf:
+    with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_{v}_5yr/csv_hmd.zip") as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]; H = pd.read_csv(zf.open(n), usecols=lambda c: c in ["SERIALNO", "PUMA", "PUMA10", "PUMA20", "WGTP", "NP", "TYPE", "TYPEHUGQ", "VEH", "HINCP", "ADJINC", "HHT"], low_memory=False)
     H = puma10(H, v); tcol = "TYPE" if "TYPE" in H else "TYPEHUGQ"; H = H[(H[tcol] == 1) & (H.NP > 0)].copy()
     _e = P[P.ESR.isin([1, 2, 4, 5])]; _w = _e.share if "share" in _e else pd.Series(1.0, index=_e.index)   # files on 2020 PUMAs: a person appears once per PUMA piece with its share
@@ -80,7 +80,7 @@ def pums(vintage):
     P = P.merge(H[["SERIALNO", "HHT", "NP"]].drop_duplicates("SERIALNO"), on="SERIALNO", how="left"); H["inc16"] = H.HINCP.fillna(0) * H.ADJINC / 1e6 / CPI[min(v, 2026)]   # ADJINC expresses income in the dollars of the vintage's final year v; deflated to 2016 $
     return P, H, v
 avail = [y for y in range(y0, y1 + 1) if y == 2016 or ydir(y)]; print("years available:", avail)
-Tpop = pd.read_csv(f"{V}/data/silo_target_population_by_region.csv"); Tjob = pd.read_csv(f"{V}/data/silo_target_jobs_by_region_type_year.csv")
+Tpop = pd.read_csv(f"{V}/scenarios/validation_2026/data/silo_target_population_by_region.csv"); Tjob = pd.read_csv(f"{V}/scenarios/validation_2026/data/silo_target_jobs_by_region_type_year.csv")
 prev = None
 for y in avail:
     hh, pp, jj = load_year(y)
@@ -138,7 +138,7 @@ for y in avail:
     # E workplaces and commute times of Maryland residents with a job
     if "SK" not in globals():
         sk = pd.read_csv(f"{S}/input/skims/auto_peak_time.csv.gz"); sk.columns = ["f", "t", "v"]; SK = sk.set_index(["f", "t"]).v
-        LOD = pd.read_csv(f"{V}/data/silo_target_lodes_own_county.csv"); ACSC = pd.read_csv(f"{V}/data/silo_target_commute_acs.csv").set_index("vintage")
+        LOD = pd.read_csv(f"{V}/scenarios/validation_2026/data/silo_target_lodes_own_county.csv"); ACSC = pd.read_csv(f"{V}/scenarios/validation_2026/data/silo_target_commute_acs.csv").set_index("vintage")
     jz = pd.read_csv(yfile(y, "jj"), usecols=["id", "zone"]).set_index("id").zone
     w = md_p[(md_p.occupation == 1) & (md_p.workplace > 0)].copy(); w["hz"] = w.hhID.map(md_h.set_index("id").zone); w["jz"] = w.workplace.map(jz); w = w.dropna(subset=["hz", "jz"])
     w["jc"] = w.jz.map(z.COUNTYFIPS); w["js"] = w.jz.map(z.STFIPS); wm = w[w.js == 24]; lo = LOD[LOD.year == min(y, 2023)].set_index("county").own_county_share
@@ -151,14 +151,14 @@ for y in avail:
     add("E commute", y, "24", f"share of Maryland-resident workers employed in Maryland [ACS {min(y + 2, 2024)} POWSP]", "share", (w.js == 24).mean(), ac.work_in_md)
     # D vacant jobs vs the JOLTS job-openings rate (Maryland)
     if "JOLTS" not in globals():
-        import json as _j; _d = _j.load(open(f"{V}/data/raw/jolts/jolts_openings_rate_md_us_2016_2024.json"))
+        import json as _j; _d = _j.load(open(f"{V}/scenarios/validation_2026/data/raw/jolts/jolts_openings_rate_md_us_2016_2024.json"))
         _m = [s_ for s_ in _d["Results"]["series"] if s_["seriesID"] == "JTS000000240000000JOR"][0]["data"]
         JOLTS = pd.DataFrame([(int(x["year"]), float(x["value"])) for x in _m if x["period"] != "M13"], columns=["year", "r"]).groupby("year").r.mean() / 100
     add("D jobs", y, "all regions", "vacant share of jobs vs JOLTS openings rate (Maryland)", "share", (jj.personId <= 0).mean(), JOLTS.get(min(y, 2024), np.nan))
     # F mover flows of the households that moved in calendar year y-1 (siloResults/relocation/relocation<y-1>.csv[.gz])
     rl = [f"{S}/run/base/scenOutput/{scen}/siloResults/relocation/relocation{y - 1}.csv{e}" for e in [".gz", ""]]; rl = [f for f in rl if os.path.exists(f)]
     if rl and y > 2016:
-        if "FLO" not in globals(): FLO = pd.read_csv(f"{V}/data/silo_target_region_flows_acs.csv")
+        if "FLO" not in globals(): FLO = pd.read_csv(f"{V}/scenarios/validation_2026/data/silo_target_region_flows_acs.csv")
         rr = pd.read_csv(rl[0], usecols=["oldZone", "newZone"]); rr["o"] = rr.oldZone.map(z.Region); rr["d"] = rr.newZone.map(z.Region); rr = rr.dropna()
         regs = np.sort(z.Region.unique()); idx = pd.MultiIndex.from_product([regs, regs]); m = rr.groupby(["o", "d"]).size().reindex(idx, fill_value=0).values.astype(float); m /= m.sum()
         ob = FLO[FLO.period == "2016_2020"].set_index(["orig", "dest"]).flow.reindex(idx, fill_value=0).values.astype(float); ob /= ob.sum(); off = idx.get_level_values(0) != idx.get_level_values(1)
@@ -176,9 +176,9 @@ for y in avail:
         women = md0[(md0.gender == 2) & md0.age.between(15, 50)]; births = int((md1.age == 0).sum())
         ye = y - 1   # events between the states at the start of y-1 and the start of y happen in calendar year y-1
         pepf = "co-est2020-alldata.csv" if ye <= 2020 else "co-est2025-alldata.csv"
-        pe = pd.read_csv(f"{V}/data/raw/pep/{pepf}", encoding="latin-1", dtype={"STATE": str}); pe = pe[(pe.SUMLEV == 50) & (pe.STATE == "24")]
+        pe = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/pep/{pepf}", encoding="latin-1", dtype={"STATE": str}); pe = pe[(pe.SUMLEV == 50) & (pe.STATE == "24")]
         ob = float(pe[f"BIRTHS{ye}"].sum()); od = float(pe[f"DEATHS{ye}"].sum()); opop = md_pop(ye)
-        with zipfile.ZipFile(f"{ROOT}/inputs/pums_{v}_5yr/csv_pmd.zip") as zf:
+        with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_{v}_5yr/csv_pmd.zip") as zf:
             n_ = [x for x in zf.namelist() if x.endswith(".csv")][0]; Q = pd.read_csv(zf.open(n_), usecols=lambda c: c in ["PWGTP", "AGEP", "SEX", "MARHM", "MARHD", "MAR", "MIG", "RELP", "RELSHIPP"], low_memory=False)
         Q = Q[~(Q.RELP.isin([16, 17]) if "RELP" in Q else Q.RELSHIPP.isin([37, 38]))]; ad = Q[Q.AGEP >= 18]; w = ad.PWGTP
         obs_marr = (w * (ad.MARHM == 1)).sum() / w.sum(); obs_div = (w * (ad.MARHD == 1)).sum() / (w * (ad.MAR == 1)).sum(); Q1 = Q[Q.AGEP >= 1]; obs_mov = (Q1.PWGTP * (Q1.MIG != 1)).sum() / Q1.PWGTP.sum()   # MIG is not asked for persons under 1
@@ -202,13 +202,13 @@ for y in avail:
         if blk:
             ev = dict(re.findall(r"^(\w+Event),(\d+)$", blk[0], flags=re.M)); n_md_prev = len(prev[1]) if prev is not None else len(pp)
             for k, v_ in ev.items(): add("C2 engine events", y, "all regions", k, "count", int(v_), np.nan)
-            pe_ = pd.read_csv(f"{V}/data/raw/pep/{'co-est2020-alldata.csv' if y - 1 <= 2020 else 'co-est2025-alldata.csv'}", encoding="latin-1", dtype={"STATE": str}); pe_ = pe_[(pe_.SUMLEV == 50) & (pe_.STATE == "24")]
+            pe_ = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/pep/{'co-est2020-alldata.csv' if y - 1 <= 2020 else 'co-est2025-alldata.csv'}", encoding="latin-1", dtype={"STATE": str}); pe_ = pe_[(pe_.SUMLEV == 50) & (pe_.STATE == "24")]
             add("C events", y, "all regions", "deaths share of persons (engine events; observed: Maryland)", "rate", int(ev.get("DeathEvent", 0)) / n_md_prev, float(pe_[f"DEATHS{y - 1}"].sum()) / md_pop(y - 1))
     # D2 construction: new dwellings (ids above the previous year's maximum) by Maryland county vs permitted units (BPS)
-    if prev is not None and os.path.exists(f"{V}/data/silo_target_permits_by_county_year.csv"):
+    if prev is not None and os.path.exists(f"{V}/scenarios/validation_2026/data/silo_target_permits_by_county_year.csv"):
         d1 = pd.read_csv(yfile(y, "dd"), usecols=["id", "zone"]); d0max = pd.read_csv(yfile(y - 1, "dd"), usecols=["id"]).id.max()
         new = d1[d1.id > d0max]; new["county"] = new.zone.map(z.COUNTYFIPS); nb = new.groupby("county").size()
-        perm = pd.read_csv(f"{V}/data/silo_target_permits_by_county_year.csv"); perm = perm[perm.year == min(y - 1, 2024)].set_index("county").units_total   # dwellings built in calendar year y-1 vs units permitted in y-1 (before 2026-10-23: permits of y)
+        perm = pd.read_csv(f"{V}/scenarios/validation_2026/data/silo_target_permits_by_county_year.csv"); perm = perm[perm.year == min(y - 1, 2024)].set_index("county").units_total   # dwellings built in calendar year y-1 vs units permitted in y-1 (before 2026-10-23: permits of y)
         for c in perm.index: add("D2 construction", y, c, "new dwellings vs permitted units", "units", nb.get(c, 0), perm[c])
     # D jobs
     jb = jj[jj.personId > 0].groupby(["region", "type"]).size()
@@ -216,8 +216,8 @@ for y in avail:
     for (r, t_), n in jb.items():
         if r in tj.index: add("D jobs", y, r, f"filled jobs vs LODES {min(y, 2023)}", t_, n, tj.at[r, t_])
     prev = (hh, pp)
-R = pd.DataFrame(rows); R["diff_pp"] = (R.model - R.observed) * 100; R["ratio"] = R.model / R.observed; os.makedirs(f"{V}/data", exist_ok=True)
-R.to_parquet(f"{V}/data/silo_validation_{scen}.parquet", index=False)
+R = pd.DataFrame(rows); R["diff_pp"] = (R.model - R.observed) * 100; R["ratio"] = R.model / R.observed; os.makedirs(f"{V}/scenarios/validation_2026/data", exist_ok=True)
+R.to_parquet(f"{V}/scenarios/validation_2026/data/silo_validation_{scen}.parquet", index=False)
 for y in avail:
     B = R[(R.section == "B composition") & (R.year == y)]; A = R[(R.section == "A totals") & (R.year == y)]
     print(f"{y}: totals by region ratio median {A.ratio.median():.3f} (range {A.ratio.min():.3f}-{A.ratio.max():.3f}); composition cells within ±5 pp {(B.diff_pp.abs() <= 5).mean():.1%} of {len(B)}; worst {B.assign(a=B.diff_pp.abs()).nlargest(3, 'a')[['geo', 'table', 'bin', 'diff_pp']].round(1).values.tolist()}")

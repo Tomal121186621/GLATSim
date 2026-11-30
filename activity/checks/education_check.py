@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 2b/3 check of the EDUCATION tours in an DAYMAP run.  Usage: python3 -I activity/checks/education_check.py <run name> [year]
+"""Stage 2b/3 check of the EDUCATION tours in an TOMO run.  Usage: python3 -I activity/checks/education_check.py <run name> [year]
 
 Reads 3_abit/run/<name>/output/activities_<name>.csv and legs_<name>.csv, the SILO person file of the year (ages,
 occupation 3 = student; band elementary 5-10, middle 11-13, high 14-17, postsec 18+) and 3_abit/targets_education.csv.
@@ -7,9 +7,9 @@ Prints: persons and tours by purpose (tours = main activities, activity_type MAN
 EDUCATION tours per student per weekday by band against the survey school_day_prob, the school start-time
 distribution, the mean/median home-school distance and the EDUCATION mode shares by band against the survey.
 Writes the same tables to 3_abit/run/<name>/education_check.csv."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np
 import pandas as pd
@@ -23,7 +23,7 @@ band_of = lambda age: pd.cut(age, [-1, 10, 13, 17, 200], labels=BANDS)
 act = pd.read_csv(f"{run}/output/activities_{name}.csv")
 legs = pd.read_csv(f"{run}/output/legs_{name}.csv")
 pp = None
-for d in [f"{V}/2_silo/input/microData", f"{V}/2_silo/run/base/scenOutput/base/microData", f"{V}/2_silo/run/base/scenOutput/base/microData/futureYears"]:
+for d in [f"{V}/SILO/input/microData", f"{V}/SILO/run/base/scenOutput/base/microData", f"{V}/SILO/run/base/scenOutput/base/microData/futureYears"]:
     if os.path.exists(f"{d}/pp_{year}.csv"):
         pp = pd.read_csv(f"{d}/pp_{year}.csv", usecols=["id", "age", "occupation", "schoolId"]).set_index("id"); break
 tg = pd.read_csv(f"{V}/3_abit/targets_education.csv").set_index(["band", "metric"]).value
@@ -44,7 +44,7 @@ for p, n in tp.items(): add("tours", "all", f"tours_{p}_weekdays", n)
 print("tours (main activities, Mon-Fri) by purpose:\n" + (tp / 5).round(0).astype(int).to_string() + "   (per weekday)")
 
 # students of the run: persons of the sampled households with occupation 3
-ppall = pd.read_csv(f"{V}/2_silo/input/microData/pp_{year}.csv" if year == 2016 else f"{V}/2_silo/run/base/scenOutput/base/microData/futureYears/pp_{year}.csv",
+ppall = pd.read_csv(f"{V}/SILO/input/microData/pp_{year}.csv" if year == 2016 else f"{V}/SILO/run/base/scenOutput/base/microData/futureYears/pp_{year}.csv",
                     usecols=["id", "hhID", "age", "occupation", "schoolId"])
 stu = ppall[(ppall.occupation == 3) & ppall.hhID.isin(hh_in_run)].copy()
 stu["band"] = band_of(stu.age)

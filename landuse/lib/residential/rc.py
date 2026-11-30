@@ -1,29 +1,29 @@
-"""Common paths and helpers of the residential location choice estimation (2_silo/resloc)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+"""Common paths and helpers of the residential location choice estimation (SILO/resloc)."""
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, zipfile, gzip
 import numpy as np
 import pandas as pd
 
 ROOT = f"{PROJECT_ROOT}"
 V = f"{WORKSPACE}"
-S2 = f"{V}/2_silo"
+S2 = f"{V}/SILO"
 RL = f"{S2}/resloc"
 WORK = f"{RL}/work"
 TAB = f"{RL}/tables"
 FIG = f"{RL}/figures"
-RAW = f"{V}/data/raw/resloc"
+RAW = f"{V}/scenarios/validation_2026/data/raw/resloc"
 INP = f"{S2}/input"
 MICRO = f"{INP}/microData"
 ZONES = f"{INP}/zoneSystem.csv"
 SKIM_CAR = f"{INP}/skims/auto_peak_time.csv.gz"
 SKIM_PT_BASE = f"{INP}/skims/transit_peak_time.csv.gz"
-SKIM_PT_D2D = f"{V}/pipeline/test/skims/transit_2024/transit_peak_time.csv.gz"
+SKIM_PT_D2D = f"{V}/scenarios/validation_2026/pipeline/test/skims/transit_2024/transit_peak_time.csv.gz"
 GAZ = f"{PRICING_HOME}/data/census/Gaz_tracts_national.txt"
 TRACT_ZONE = f"{V}/3_abit/survey_pop/tract_zone.csv"
 RTS = f"{ABIT_HOME}/input/rts"
-SPLIT = f"{V}/data/rts_split.csv"
+SPLIT = f"{V}/scenarios/validation_2026/data/rts_split.csv"
 STATES = {"dc": 11, "de": 10, "md": 24, "pa": 42, "va": 51, "wv": 54}
 CPI = {2014: 236.736, 2015: 237.017, 2016: 240.007, 2017: 245.120, 2018: 251.107, 2019: 255.657, 2020: 258.811, 2021: 270.970,
        2022: 292.655, 2023: 304.702}   # CPI-U annual averages (BLS CUUR0000SA0)
@@ -54,7 +54,7 @@ def read_skim(path, unreachable=999.0):
 
 def pums_read(year, kind, state, cols):
     """kind 'p' or 'h'; returns DataFrame with requested columns that exist."""
-    z = f"{ROOT}/inputs/pums_{year}_5yr/csv_{kind}{state}.zip"
+    z = f"{ROOT}/scenarios/validation_2026/data/inputs/pums_{year}_5yr/csv_{kind}{state}.zip"
     with zipfile.ZipFile(z) as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]
         head = pd.read_csv(zf.open(n), nrows=0).columns

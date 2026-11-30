@@ -7,9 +7,9 @@ log-likelihood at the step-D coefficients is asserted against w13_fit.csv (-46,9
   observed share = hold-out workers whose workplace is in the zone / N;   model share = sum of predicted probabilities / N.
 Zones -> PUMAs by the zone -> PUMA shares of the residential crosswalk (../holdout_maps.zone_to_puma); counties by zoneSystem.
 Writes w12_holdout_map.pdf / .png, w12_holdout_puma.csv, w12_holdout_county.csv."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); HERE = f"{ESTIMATION_RESULTS}/workplace"; sys.path.insert(0, CODE); sys.path.insert(0, f"{os.path.dirname(CODE)}/residential_location")   # HERE: results of this step (data); CODE: this folder

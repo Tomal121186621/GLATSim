@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figures of activity generation and scheduling (DAYMAP) and of destination/location choice.  Visual system: composite.py.
+"""Figures of activity generation and scheduling (TOMO) and of destination/location choice.  Visual system: composite.py.
 
 NOTE (2026-10-26): fig_activity, fig_s_duration and fig_s_chains are superseded in the article by the TASHA-form set of
 fig_abit_tasha.py (start, duration, chains, distance; validation in the article, verification and chain test in the
@@ -25,7 +25,7 @@ import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import composite as K                                            # noqa: E402
 ps = K.ps
-sys.path.insert(0, f"{K.MILES_HOME}/reports"); import tasha_stage3 as t3  # noqa: E402
+sys.path.insert(0, f"{K.GLATSIM_HOME}/reports"); import tasha_stage3 as t3  # noqa: E402
 from matplotlib.ticker import MaxNLocator, MultipleLocator       # noqa: E402
 import matplotlib.transforms as mtrans                           # noqa: E402
 
@@ -39,7 +39,7 @@ PURP = [("SHOPPING", "Shopping"), ("RECREATION", "Recreation"), ("ACCOMPANY", "A
 
 
 def curves():
-    C = pd.read_parquet(f"{K.V}/data/abit_roorda_curves.parquet"); return C[C.setting == SET]
+    C = pd.read_parquet(f"{K.V}/scenarios/validation_2026/data/abit_roorda_curves.parquet"); return C[C.setting == SET]
 
 
 def curve(C, fig, ty):
@@ -53,7 +53,7 @@ def hour_axis(ax, show):
 
 
 def ks_line(ty, fig="start_time"):
-    K_ = pd.read_csv(f"{K.V}/data/abit_roorda_ks.csv"); r = K_[(K_.setting == SET) & (K_.figure == fig) & (K_.type == ty)].iloc[0]
+    K_ = pd.read_csv(f"{K.V}/scenarios/validation_2026/data/abit_roorda_ks.csv"); r = K_[(K_.setting == SET) & (K_.figure == fig) & (K_.type == ty)].iloc[0]
     return f"{TNAME[ty]} D = {r.D_hourly:.2f}, P = {r.P_hourly:.2f}"
 
 

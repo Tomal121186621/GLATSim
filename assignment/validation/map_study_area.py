@@ -3,15 +3,15 @@
 geometries of motorway, trunk and primary roads, Maryland extract), the screenlines S1-S7 and the closed Key Bridge.  No count
 stations, no minor roads.  Called by screenlines.py (draw); standalone it reads the screenline geometry written by screenlines.py.
 Usage: python3 assignment/validation/map_study_area.py [screenlines_definition.geojson] [out_without_ext]"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, json, numpy as np, pandas as pd, geopandas as gpd, shapely
 from shapely.geometry import shape, LineString
-V = f"{WORKSPACE}"; H = f"{V}/4_matsim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
-sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps   # noqa: E402
+V = f"{WORKSPACE}"; H = f"{V}/MATSim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
+sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps   # noqa: E402
 CRS = 26985
-PBF = f"{ROOT}/inputs/osm/maryland-latest.osm.pbf"
+PBF = f"{ROOT}/scenarios/validation_2026/data/inputs/osm/maryland-latest.osm.pbf"
 ROADS = f"{H}/data/osm_major_roads.gpkg"
 EXTENT = (365000, 492000, 104000, 235000)          # EPSG:26985
 KEY_BRIDGE = (-76.5285, 39.2176)
@@ -48,7 +48,7 @@ def osm_roads():
 def counties():
     """Six counties (BMR layer) and the surrounding counties (Census 2023 cartographic boundaries, 1:500k, shoreline-clipped), minus the six."""
     c6 = gpd.read_file(f"{MATSIM_HOME}/data/bmr_counties.gpkg").to_crs(CRS); c6["fips"] = c6.GEOID.astype(int)
-    cb = gpd.read_file(f"{V}/data/raw/tiger_cb/cb_2023_us_county_500k.shp")
+    cb = gpd.read_file(f"{V}/scenarios/validation_2026/data/raw/tiger_cb/cb_2023_us_county_500k.shp")
     nb = cb[cb.STATEFP.isin(["24", "42", "10", "11", "51", "34"])].to_crs(CRS)
     nb = nb[~nb.GEOID.astype(int).isin(c6.fips)].assign(fips=lambda d: d.GEOID.astype(int))[["fips", "geometry"]]
     nb["geometry"] = nb.geometry.difference(c6.geometry.union_all())
@@ -112,7 +112,7 @@ def draw(c6, nb, SLG, path):
 
 def main():
     gj = sys.argv[1] if len(sys.argv) > 1 else f"{H}/previews/seed1_final/data/screenlines_definition.geojson"
-    out = sys.argv[2] if len(sys.argv) > 2 else f"{V}/5_reports/article/figures/fig_net_study_area"
+    out = sys.argv[2] if len(sys.argv) > 2 else f"{V}/scenarios/validation_2026/reports/article/figures/fig_net_study_area"
     F = json.load(open(gj))["features"]
     SLG = {f["properties"]["sl"]: shape(f["geometry"]) for f in F if f["properties"]["kind"] == "screenline"}
     c6, nb = counties(); draw(c6, nb, SLG, out)

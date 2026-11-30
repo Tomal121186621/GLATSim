@@ -1,14 +1,14 @@
 # base_v8 (2026-11-16b): copy of base_v7/carfix/s01_extract.py with v7 -> v8
 # base_v8 (2026-11-15d) copy of input_build/carfix_1115/s01_extract.py: base = hh_2016_v8c, pp_2016_v8d, dd_2016_v8a
 """Extract the record base (hh_2016_v2, pp_2016_v5respec, dd_2016) into compact parquet: households and persons."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os  # PROJECT_ROOT
 import pandas as pd, numpy as np
-V = WORKSPACE; md = f"{V}/2_silo/input/microData"
+V = WORKSPACE; md = f"{V}/SILO/input/microData"
 OUT = (f"{WORKSPACE}/2_silo/input_build/base_v8/carfix/work")
-z = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv").set_index("ZoneId")
+z = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv").set_index("ZoneId")
 hh = pd.read_csv(f"{md}/hh_2016_v8c.csv"); dd = pd.read_csv(f"{md}/dd_2016_v8a.csv", usecols=["id", "zone", "type"]).set_index("id")
 pp = pd.read_csv(f"{md}/pp_2016_v8d.csv", usecols=["id", "hhID", "age", "gender", "occupation", "driversLicense", "income"])
 pp["lic"] = pp.driversLicense.astype(str).str.lower().eq("true"); pp = pp.drop(columns="driversLicense")

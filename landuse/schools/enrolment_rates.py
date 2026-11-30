@@ -10,16 +10,16 @@ Cells: sex x age; ages 5-17 single years ('rate' = enrolled / persons); ages 18+
 55-64, 65+ ('rate' = enrolled NON-workers / persons, the rate the alignment uses for adults; 'rate_all' = all enrolled / persons).
 By state (MD, DC, VA, DE, PA, WV); a cell with fewer than 30 sample persons takes the rate of all states pooled (flag pooled = 1).
 Output apply/school_enrolment_rates.csv.   Usage: python3 -I landuse/schools/enrolment_rates.py"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import zipfile, numpy as np, pandas as pd
-V = f"{WORKSPACE}"; S = f"{V}/2_silo"; AP = f"{S}/schoolchoice/apply"
+V = f"{WORKSPACE}"; S = f"{V}/SILO"; AP = f"{S}/schoolchoice/apply"
 ST = {"md": 24, "dc": 11, "de": 10, "pa": 42, "va": 51, "wv": 54}
 MERGED = {51919: [51059, 51600, 51610], 51942: [51153, 51683, 51685], 51951: [51069, 51840]}
 cty = set(); [cty.update(MERGED.get(c, [c])) for c in pd.read_csv(f"{S}/input/zoneSystem.csv").COUNTYFIPS.unique()]
 p10 = set(pd.read_csv(f"{S}/resloc/work/geo_puma_zone.csv").puma7.astype(int))
-tr = pd.read_csv(f"{V}/data/raw/geo/2020_Census_Tract_to_2020_PUMA.txt", dtype=str); tr["c"] = (tr.STATEFP + tr.COUNTYFP).astype(int)
+tr = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/geo/2020_Census_Tract_to_2020_PUMA.txt", dtype=str); tr["c"] = (tr.STATEFP + tr.COUNTYFP).astype(int)
 tr["p"] = tr.STATEFP.astype(int) * 100000 + tr.PUMA5CE.astype(int); t = tr.groupby("p").c.apply(lambda s: s.isin(cty).mean()); p20 = set(t[t > 0.5].index)
 EDGES = [18, 19, 20, 21, 22, 23, 24, 25, 30, 35, 45, 55, 65, 200]
 def cell(age): return np.where(age < 18, age.astype(str), pd.cut(age, EDGES, right=False, labels=["18", "19", "20", "21", "22", "23", "24", "25-29", "30-34", "35-44", "45-54", "55-64", "65+"]).astype(str))
@@ -27,7 +27,7 @@ rows = []
 for y in range(2016, 2025):
     parts = []
     for s, code in ST.items():
-        zf = zipfile.ZipFile(f"{V}/data/raw/pums_{y}_1yr/csv_p{s}.zip"); n = [x for x in zf.namelist() if x.endswith(".csv")][0]
+        zf = zipfile.ZipFile(f"{V}/scenarios/validation_2026/data/raw/pums_{y}_1yr/csv_p{s}.zip"); n = [x for x in zf.namelist() if x.endswith(".csv")][0]
         d = pd.read_csv(zf.open(n), usecols=lambda c: c in ("PUMA", "PUMA10", "PUMA20", "PWGTP", "AGEP", "SEX", "ESR", "SCH", "SCHG", "RELP", "RELSHIPP"), low_memory=False)
         gq = d.RELP.isin([16, 17]) if "RELP" in d else d.RELSHIPP.isin([37, 38]); d = d[~gq & (d.AGEP >= 5)]
         pu = d["PUMA20"] if y >= 2022 and "PUMA20" in d else d["PUMA10"] if "PUMA10" in d else d["PUMA"]

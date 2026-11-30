@@ -1,7 +1,7 @@
 # Estimation package
 
-The estimation package lets anyone re-estimate every model of MILES with **Python Biogeme** and check the result
-against the published estimates. The folder `DAYMAP/` holds the models of DAYMAP, the Daily Activity Model for Agent Plans.
+The estimation package lets anyone re-estimate every model of GLATSim with **Python Biogeme** and check the result
+against the published estimates. The folder `TOMO/` holds the models of TOMO, the Tour-based Mobility Orchestrator.
 It lives in `estimation/package/`; the specification search behind each model is in `estimation/development/`.
 
 ## Layout
@@ -21,7 +21,7 @@ estimation/package/
 │   │   ├── model/                Biogeme script, published estimates
 │   │   └── output/               your results
 │   └── ...
-├── DAYMAP/                       DAYMAP models: distributions and 20 models
+├── TOMO/                       TOMO models: distributions and 20 models
 │   ├── 00_tasha_distributions/   activity distributions (not a Biogeme model)
 │   ├── 01_primary_destination_pooled/
 │   └── ...
@@ -37,16 +37,16 @@ estimation/package/
 | SILO/04 | Car ownership: `04_car_ownership` (household terms, ACS), `04_car_ownership_rts` (licence terms, survey) |
 | SILO/05 | Workplace choice |
 | SILO/06–08 | School location: K–8, high school, college |
-| DAYMAP/00 | Activity distributions (frequency, start, duration, joint) |
-| DAYMAP/01 | Main destination, four purposes pooled |
-| DAYMAP/02–05 | Stops: shopping, recreation, accompanying, other errands |
-| DAYMAP/06 | Outing from the workplace: first stop |
-| DAYMAP/07–08 | Work business: usual-workplace workers; other persons |
-| DAYMAP/09 | Work trips of home workers |
-| DAYMAP/10 | School without record and daycare, pooled |
-| DAYMAP/11–13 | Outing generation, outing mode, return home |
-| DAYMAP/14–19 | Tour mode: work, school, shopping, other, joint shopping, joint other (being estimated again) |
-| DAYMAP/20 | Transit leg mode (being estimated again) |
+| TOMO/00 | Activity distributions (frequency, start, duration, joint) |
+| TOMO/01 | Main destination, four purposes pooled |
+| TOMO/02–05 | Stops: shopping, recreation, accompanying, other errands |
+| TOMO/06 | Outing from the workplace: first stop |
+| TOMO/07–08 | Work business: usual-workplace workers; other persons |
+| TOMO/09 | Work trips of home workers |
+| TOMO/10 | School without record and daycare, pooled |
+| TOMO/11–13 | Outing generation, outing mode, return home |
+| TOMO/14–19 | Tour mode: work, school, shopping, other, joint shopping, joint other (being estimated again) |
+| TOMO/20 | Transit leg mode (being estimated again) |
 
 ## The notebooks
 

@@ -13,8 +13,8 @@ CVAE
 : Conditional variational autoencoder: a neural network that learns a distribution of households conditional on
   PUMA and household size and generates new households from it.
 
-DAYMAP
-: Daily Activity Model for Agent Plans, the activity model of MILES, built on the ABIT code base.
+TOMO
+: Tour-based Mobility Orchestrator, the activity model of GLATSim, built on the ABIT code base.
 
 Episode
 : One activity of a person on the simulated day, with a type, start time, duration and location.
@@ -59,7 +59,7 @@ SRMSE
 : Standardised root-mean-square error between two contingency tables.
 
 TASHA
-: Travel Activity Scheduler for Household Agents, whose scheduling approach DAYMAP adopts.
+: Travel Activity Scheduler for Household Agents, whose scheduling approach TOMO adopts.
 
 TVD
 : Total variation distance between two distributions, in percentage points.

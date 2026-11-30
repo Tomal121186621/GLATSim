@@ -15,30 +15,30 @@ TVD = 1/2 sum_k |m_k - o_k| in percentage points; all other panels (rates, means
 independent shares) -> mean absolute percentage error MAPE = mean_k |m_k - o_k| / o_k over the bars with o_k > 0.
 Data: saved validation outputs (see validation_inventory.md); stage-1 Maryland shares from val_data/build_stage1_shares.py.
 Nothing is calibrated or adjusted here.   Usage: python3 reports/article/make_stage_validation.py"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, glob, pickle
 import numpy as np, pandas as pd
 ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"
-HERE = f"{V}/5_reports/article/figures"; VD = f"{HERE}/val_data"   # article figures and their data (workspace)
-sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps          # noqa: E402
+HERE = f"{V}/scenarios/validation_2026/reports/article/figures"; VD = f"{HERE}/val_data"   # article figures and their data (workspace)
+sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps          # noqa: E402
 import matplotlib.pyplot as plt                                          # noqa: E402
 from matplotlib.patches import Patch                                     # noqa: E402
-T24 = f"{MILES_HOME}/activity/lib/reporting_2024"; F24 = f"{V}/3_abit/final_2024"
+T24 = f"{GLATSIM_HOME}/activity/lib/reporting_2024"; F24 = f"{V}/3_abit/final_2024"
 sys.path.insert(0, T24); import t24common as C                           # noqa: E402
 
 COL = dict(model=ps.MODEL, model2="#86b6ef", obs=ps.OBSERVED, obs2="#b5b3ab")
 FITS = []
 # Which model runs the figures show: ARTICLE_RUNS=record (default: the runs of 2026-10/11-05) or respec (re-specified models of
-# 2026-11-09: SILO seeds oos_respec_s1..5, schools on them, DAYMAP survey settings *_respec, DAYMAP 2024 run_respec, one attendance form).
+# 2026-11-09: SILO seeds oos_respec_s1..5, schools on them, TOMO survey settings *_respec, TOMO 2024 run_respec, one attendance form).
 RUNS = os.environ.get("ARTICLE_RUNS", "record"); RESPEC = RUNS == "respec"
 SILO_SEEDS = "oos_respec_s" if RESPEC else "oos_s"; SUF = "_respec" if RESPEC else ""
 ABIT_SET = "validation_respec" if RESPEC else "validation_sched"
 MC_FILE, MC_VAR = (f"{V}/3_abit/mode_choice/results/abit_mode_validation_respec.csv", "respec") if RESPEC else (f"{V}/3_abit/mode_choice/results/abit_mode_validation.csv", "rail")
-SCHED_FILE, SCHED_SRC = (f"{V}/data/sched_validation_survey_respec.csv", "respec") if RESPEC else (f"{V}/data/sched_validation_survey.csv", "sched")
-F24_MEAS = f"{V}/5_reports/validation_pdfs/work/abit_respec/measures" if RESPEC else f"{F24}/data/measures"
-F24_TOT = f"{V}/5_reports/validation_pdfs/work/abit_respec/data/run_totals.csv" if RESPEC else f"{F24}/data/run_totals.csv"
+SCHED_FILE, SCHED_SRC = (f"{V}/scenarios/validation_2026/data/sched_validation_survey_respec.csv", "respec") if RESPEC else (f"{V}/scenarios/validation_2026/data/sched_validation_survey.csv", "sched")
+F24_MEAS = f"{V}/scenarios/validation_2026/reports/validation_pdfs/work/abit_respec/measures" if RESPEC else f"{F24}/data/measures"
+F24_TOT = f"{V}/scenarios/validation_2026/reports/validation_pdfs/work/abit_respec/data/run_totals.csv" if RESPEC else f"{F24}/data/run_totals.csv"
 SINGLE = RESPEC          # one attendance form (no telework input): the light-blue second model series is dropped
 
 # ------------------------------------------------------------------------------------------------ generic panel
@@ -109,17 +109,17 @@ pc = lambda a: 100 * np.asarray(a, float)
 
 # ================================================================================================ stage 1
 def stage1():
-    S = pd.read_csv(f"{VD}/stage1_md_shares.csv", keep_default_na=False); R = pd.read_parquet(f"{V}/data/stage1_validation.parquet")
+    S = pd.read_csv(f"{VD}/stage1_md_shares.csv", keep_default_na=False); R = pd.read_parquet(f"{V}/scenarios/validation_2026/data/stage1_validation.parquet")
     def sh(var, lab=None, rot=0, span=1, ylab="Share (%)"):
         d = S[S.variable == var]; return Panel(lab or var, d.category.tolist(), [("model", pc(d.model), None, None), ("obs", pc(d.observed), None, None)], ylab, "pp", span, rot)
-    names = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv").drop_duplicates("COUNTYFIPS").set_index("COUNTYFIPS").JUR_NAME
+    names = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv").drop_duplicates("COUNTYFIPS").set_index("COUNTYFIPS").JUR_NAME
     cn = lambda f: names.get(int(f), str(f)).replace(", MD", "").replace(" County", "")
     def cnt(table, lab, scale, ylab, fit="ratio", sort=True, part=None):
         d = R[R.table == table].copy(); d = d.sort_values("observed", ascending=False) if sort else d
         if part is not None: h = (len(d) + 1) // 2; d = d.iloc[:h] if part == 0 else d.iloc[h:]
         cats = [cn(g) if str(g).isdigit() else str(g).replace("PUMA ", "") for g in d.geo]
         return Panel(lab, cats, [("model", d.model / scale, None, None), ("obs", d.observed / scale, None, None)], ylab, fit, 2, 45)
-    cc = pd.read_csv(f"{V}/data/stage1_commute_curves.csv")
+    cc = pd.read_csv(f"{V}/scenarios/validation_2026/data/stage1_commute_curves.csv")
     t = cc[cc.quantity == "time"].copy(); t["b"] = pd.to_numeric(t["bin"]); t10 = t.groupby((t.b // 10 * 10).clip(upper=90)).sum(numeric_only=True)
     tlab = [f"{int(b)}–{int(b) + 9}" for b in t10.index[:-1]] + ["90+"]
     commute = Panel("home–work car time, 2016", tlab, [("model", pc(t10.model), None, None), ("obs", pc(t10.observed), None, None)], "Share of workers (%)", "pp", 1, 45)
@@ -149,7 +149,7 @@ def stage1():
 
 # ================================================================================================ stage 2
 def stage2():
-    R = pd.concat([pd.read_parquet(f).assign(seed=i) for i, f in enumerate(sorted(glob.glob(f"{V}/data/silo_validation_{SILO_SEEDS}[1-5].parquet")))])
+    R = pd.concat([pd.read_parquet(f).assign(seed=i) for i, f in enumerate(sorted(glob.glob(f"{V}/scenarios/validation_2026/data/silo_validation_{SILO_SEEDS}[1-5].parquet")))])
     R["geo"] = R.geo.astype(str); R = R.drop_duplicates(["seed", "section", "year", "geo", "table", "bin"])
     def agg(d, keys):
         g = d.groupby(keys + ["seed"]).agg(model=("model", "sum"), observed=("observed", "sum")).reset_index()
@@ -157,7 +157,7 @@ def stage2():
     def comp(table, lab, cats, geo="24", year=2024, rot=0, span=1, ylab="Share (%)", sec=None):
         d = R[(R.year == year) & (R.geo == geo) & (R.table.str.startswith(table))]; a = agg(d, ["bin"])
         a = a.set_index("bin").reindex([str(c) for c in cats[0]]); return Panel(lab, cats[1], [("model", pc(a.m), pc(a.lo), pc(a.hi)), ("obs", pc(a.o), None, None)], ylab, "pp", span, rot)
-    names = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv").drop_duplicates("COUNTYFIPS").set_index("COUNTYFIPS").JUR_NAME
+    names = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv").drop_duplicates("COUNTYFIPS").set_index("COUNTYFIPS").JUR_NAME
     cn = lambda f: names.get(int(f), str(f)).replace(", MD", "").replace(" County", "")
     md = R.geo.str.match(r"^24\d{3}$")
     def county(sec, table, lab, ylab, scale=1.0, fit="ratio", year=2024, years=None, bins=None):
@@ -166,7 +166,7 @@ def stage2():
         if bins is not None: d = d[d["bin"].isin(bins)]
         a = agg(d, ["geo"]).sort_values("o", ascending=False)
         return Panel(lab, [cn(g) for g in a.geo], [("model", a.m / scale, a.lo / scale, a.hi / scale), ("obs", a.o / scale, None, None)], ylab, fit, 2, 45)
-    T = pd.read_csv(f"{V}/data/silo_final_tables_seeds{SUF}.csv")
+    T = pd.read_csv(f"{V}/scenarios/validation_2026/data/silo_final_tables_seeds{SUF}.csv")
     def win(qs, labs, years=(2021, 2024), scale=100.0, ylab="Rate (%)", lab="", fit="rel"):
         d = T[T.quantity.isin(qs) & T.year.between(*years)].groupby(["quantity", "seed"]).agg(model=("model", "mean"), observed=("observed", "mean")).reset_index()
         a = d.groupby("quantity").agg(m=("model", "mean"), lo=("model", "min"), hi=("model", "max"), o=("observed", "first")).reindex(qs)
@@ -183,16 +183,16 @@ def stage2():
     mob = win(["persons who moved", "job-to-job changes / employed (JOLTS quits 25.2 %)", "MD residents working in MD", "same county vs ACS 2016-20 without WFH", "moving households staying in region"],
               ["Moved home", "Changed job", "Works in Maryland", "Works in own county", "Mover stays in county"], lab="mobility and commuting, 2021–24", ylab="Share (%)", fit="pp")
     # schools
-    SV = pd.read_csv(f"{V}/2_silo/schoolchoice/tables/seeds_survey{SUF}.csv"); SEG = ["k8", "hs", "col"]; SL = ["K–8", "High school", "College"]
-    obs_sc = pd.read_csv(f"{V}/2_silo/schoolchoice/tables/assignment_2024_{SILO_SEEDS}1_shares.csv"); obs_sc = obs_sc[obs_sc.who == "RTS observed"].set_index("seg")
+    SV = pd.read_csv(f"{V}/SILO/schoolchoice/tables/seeds_survey{SUF}.csv"); SEG = ["k8", "hs", "col"]; SL = ["K–8", "High school", "College"]
+    obs_sc = pd.read_csv(f"{V}/SILO/schoolchoice/tables/assignment_2024_{SILO_SEEDS}1_shares.csv"); obs_sc = obs_sc[obs_sc.who == "RTS observed"].set_index("seg")
     def school(col, lab, ylab, scale=1.0, year=2024, segs=SEG, fit="rel"):
         d = SV[SV.year == year].groupby("seg")[col].agg(["mean", "min", "max"]).reindex(segs)
         return Panel(lab, [SL[SEG.index(s)] for s in segs], [("model", d["mean"] * scale, d["min"] * scale, d["max"] * scale), ("obs", obs_sc[col].reindex(segs) * scale, None, None)], ylab, fit)
-    stud = pd.read_csv(f"{V}/2_silo/schoolchoice/tables/seeds_students_vs_acs{SUF}.csv"); stud = stud[stud.year == 2024]
+    stud = pd.read_csv(f"{V}/SILO/schoolchoice/tables/seeds_students_vs_acs{SUF}.csv"); stud = stud[stud.year == 2024]
     sa = stud.groupby("band").agg(m=("students_after", "mean"), lo=("students_after", "min"), hi=("students_after", "max"), o=("target_all", "mean")).reindex(["5-10", "11-13", "14-17", "18+"])
     students = Panel("students by age, 2024", ["5–10", "11–13", "14–17", "18+"], [("model", sa.m / 1e3, sa.lo / 1e3, sa.hi / 1e3), ("obs", sa.o / 1e3, None, None)], "Students (thousands)", "rel")
     tl = []
-    for f in sorted(glob.glob(f"{V}/2_silo/schoolchoice/tables/assignment_2024_{SILO_SEEDS}?_tlfd.csv")):
+    for f in sorted(glob.glob(f"{V}/SILO/schoolchoice/tables/assignment_2024_{SILO_SEEDS}?_tlfd.csv")):
         d = pd.read_csv(f); d["seed"] = f; tl.append(d)
     tl = pd.concat(tl); edges = [0, 10, 20, 30, 45, 60, 120]; tlab = ["< 10", "10–19", "20–29", "30–44", "45–59", "60+"]
     def tlfd(seg, lab):
@@ -224,7 +224,7 @@ def stage2():
     # spatial
     jt = R[(R.year == 2024) & (R.table == "filled jobs vs LODES 2023") & md]; ja = agg(jt, ["bin"]).set_index("bin").reindex(["RET", "OFF", "IND", "OTH"])
     jobtype = Panel("filled jobs by type, 2024", ["Retail", "Office", "Industrial", "Other"], [("model", ja.m / 1e3, ja.lo / 1e3, ja.hi / 1e3), ("obs", ja.o / 1e3, None, None)], "Jobs (thousands)", "ratio")
-    U = pd.read_csv(f"{V}/data/silo_final_unplaced_by_county.csv", index_col=0).dropna(subset=["acs_vacancy_2024_market"]).sort_values("acs_vacancy_2024_market", ascending=False)
+    U = pd.read_csv(f"{V}/scenarios/validation_2026/data/silo_final_unplaced_by_county.csv", index_col=0).dropna(subset=["acs_vacancy_2024_market"]).sort_values("acs_vacancy_2024_market", ascending=False)
     vac = Panel("dwelling vacancy by county, 2024", [cn(c) for c in U.index], [("model", pc(U.model_vacancy_2024), None, None), ("obs", pc(U.acs_vacancy_2024_market), None, None)], "Vacant dwellings (%)", "pp", 2, 45)
     fl = R[(R.year == 2024) & (R.table == "Maryland movers moving to another state [ACS flows 2016-20]")]; fa = agg(fl, ["table"])
     flP = Panel("movers leaving Maryland, 2024", ["Maryland movers moving\nto another state"], [("model", pc(fa.m), pc(fa.lo), pc(fa.hi)), ("obs", pc(fa.o), None, None)], "Share of movers (%)", "pp")
@@ -243,26 +243,26 @@ def stage2():
 # ================================================================================================ stage 3
 def stage3():
     TY = C.TYPES + ["ALL"]; TL = [C.TLAB[t] for t in TY]
-    Rt = pd.read_csv(f"{V}/data/abit_roorda_tables.csv"); Rt = Rt[(Rt.setting == ABIT_SET) & (Rt.variant == "base")].set_index("type")
+    Rt = pd.read_csv(f"{V}/scenarios/validation_2026/data/abit_roorda_tables.csv"); Rt = Rt[(Rt.setting == ABIT_SET) & (Rt.variant == "base")].set_index("type")
     TY8 = ["WORK", "SCHOOL", "SHOPPING", "RECREATION", "ACCOMPANY", "OTHER_OTHER", "HOME", "ALL"]; TL8 = ["Work", "School", "Shopping", "Recreation", "Accompanying", "Other errands", "Return home", "Total"]
     def acts(types, labs, rot=30, span=1):
         r = Rt.reindex(types); m, s, o = r.model_total / r.persons, r.model_total_sd / r.persons, r.observed_total / r.persons
         return Panel("activities per person, hold-out half", labs, [("model", m, m - s, m + s), ("obs", o, None, None)], "Activities per person", "rel", span, rot)
     def dist(types, labs, rot=30, span=1):
         r = Rt.reindex(types); return Panel("mean distance, hold-out half", labs, [("model", r.model_km, r.model_km - r.model_km_sd, r.model_km + r.model_km_sd), ("obs", r.observed_km_zone_skim, None, None)], "Mean distance (km)", "rel", span, rot)
-    E = pd.read_csv(f"{V}/data/abit_roorda_extra.csv"); E = E[E.setting == ABIT_SET]
+    E = pd.read_csv(f"{V}/scenarios/validation_2026/data/abit_roorda_extra.csv"); E = E[E.setting == ABIT_SET]
     def extra(table, metric, lab, ylab, groups=None, rot=30, span=1):
         d = E[(E.table == table) & (E.metric == metric)]; d = d.set_index("group").reindex(groups) if groups else d.set_index("group")
         return Panel(lab, [g.replace("student", "Student").replace("worker", "Worker").replace("non-Worker", "Non-worker").replace("retiree", "Retiree") if isinstance(g, str) else g for g in d.index],
                      [("model", d.model, d.model - d.model_sd, d.model + d.model_sd), ("obs", d.observed, None, None)], ylab, "rel", span, rot)
-    Cu = pd.read_parquet(f"{V}/data/abit_roorda_curves.parquet"); Cu = Cu[Cu.setting == ABIT_SET]
+    Cu = pd.read_parquet(f"{V}/scenarios/validation_2026/data/abit_roorda_curves.parquet"); Cu = Cu[Cu.setting == ABIT_SET]
     st = Cu[(Cu.figure == "start_time") & (Cu.type == "ALL")].set_index("hour"); PER = [(3, 6), (6, 9), (9, 12), (12, 15), (15, 18), (18, 21), (21, 27)]
     psum = lambda s: [s.reindex([h % 24 for h in range(a, b)]).sum() for a, b in PER]
     PL = ["3–6", "6–9", "9–12", "12–15", "15–18", "18–21", "21–3"]
     startP = Panel("activity start time, hold-out half", PL, [("model", psum(st.model), None, None), ("obs", psum(st.observed), None, None)], "Share of activities (%)", "pp")
-    K = pd.read_csv(f"{V}/data/abit_roorda_ks.csv"); K = K[(K.setting == ABIT_SET) & (K.figure == "duration")].set_index("type").reindex(TY)
+    K = pd.read_csv(f"{V}/scenarios/validation_2026/data/abit_roorda_ks.csv"); K = K[(K.setting == ABIT_SET) & (K.figure == "duration")].set_index("type").reindex(TY)
     durP = Panel("mean activity duration, hold-out half", TL, [("model", K.mean_dur_model, None, None), ("obs", K.mean_dur_obs, None, None)], "Mean duration (min)", "rel", 1, 30)
-    # modes on the survey households (DAYMAP tours, hold-out half)
+    # modes on the survey households (TOMO tours, hold-out half)
     A = pd.read_csv(MC_FILE); A = A[(A.setting == "validation") & (A.variant == MC_VAR)]
     MO = ["CAR_DRIVER", "CAR_PASSENGER", "BUS", "TRAIN", "WALK", "BIKE"]; ML = ["Car driver", "Car passenger", "Bus", "Rail", "Walk", "Bicycle"]
     def mode(dim, group, lab, rot=30):

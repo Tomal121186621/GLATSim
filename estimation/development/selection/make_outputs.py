@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Article-format tables and engine coefficient files of the DAYMAP re-specification (2026-11-06).
+"""Article-format tables and engine coefficient files of the TOMO re-specification (2026-11-06).
 
-    python3 estimation/development/selection/make_outputs.py      -> side_experiments/respec_2026-11/article_tables/est_dc_*_primary.tex, est_stop_*_stop.tex, est_loc_*.tex, est_subtour.tex,
-                                    est_return.tex, est_mc_*.tex;  side_experiments/respec_2026-11/abit/*/..._respec.csv;  side_experiments/respec_2026-11/abit/summary_*.csv
+    python3 estimation/development/selection/make_outputs.py      -> scenarios/validation_2026/experiments/respec_2026-11/article_tables/est_dc_*_primary.tex, est_stop_*_stop.tex, est_loc_*.tex, est_subtour.tex,
+                                    est_return.tex, est_mc_*.tex;  scenarios/validation_2026/experiments/respec_2026-11/abit/*/..._respec.csv;  scenarios/validation_2026/experiments/respec_2026-11/abit/summary_*.csv
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, pickle
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
 CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{WORKSPACE}/side_experiments/respec_2026-11/abit"   # results of the selection (data); CODE = this folder
-V = f"{WORKSPACE}"; OUT = f"{os.path.dirname(HERE)}/article_tables"; A3 = f"{V}/3_abit"; EST = f"{V}/5_reports/article/sections/est"
+V = f"{WORKSPACE}"; OUT = f"{os.path.dirname(HERE)}/article_tables"; A3 = f"{V}/3_abit"; EST = f"{V}/scenarios/validation_2026/reports/article/sections/est"
 os.makedirs(OUT, exist_ok=True)
 DISC = ["SHOPPING", "RECREATION", "ACCOMPANY", "OTHER"]
 PNAME = {"SHOPPING": "shopping", "RECREATION": "recreation", "ACCOMPANY": "accompanying", "OTHER": "other errands"}

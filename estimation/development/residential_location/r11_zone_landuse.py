@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Zone land-use attributes for the zone x structure-type part (2026-11-10, author approval), all for the 1,588 zones:
-  lnddens   ln(dwellings / acre)                      SILO 2016 dwellings (2_silo/input/microData/dd_2016.csv), zoneSystem ACRES
+  lnddens   ln(dwellings / acre)                      SILO 2016 dwellings (SILO/input/microData/dd_2016.csv), zoneSystem ACRES
   lnjden    ln(1 + jobs / acre)                       SILO 2016 jobs (jj_2016_v4.csv: same zones and types as every base version)
   lnretden  ln(1 + retail jobs / km2)
   mix       land-use entropy of retail, office, other (industrial + other) jobs and dwellings, -sum p ln p / ln 4 (0 = one use)
@@ -9,14 +9,14 @@
             DC CBD, rest of DC, other CBD zones, elsewhere), fixed
 In the engine lnddens, lnjden, lnretden and mix are recomputed every year from SILO's current dwellings and jobs; park is fixed.
     python3 estimation/development/residential_location/r11_zone_landuse.py   ->  zone_landuse_2016.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 V = f"{WORKSPACE}"; CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{ESTIMATION_RESULTS}/residential"   # results of this step (data); CODE = this folder
-MD = f"{V}/2_silo/input/microData"
+MD = f"{V}/SILO/input/microData"
 
 
 def landuse(dd_zone, jj_zone_type, zs, park):
@@ -30,14 +30,14 @@ def landuse(dd_zone, jj_zone_type, zs, park):
 
 
 def park_by_zone():
-    sys.path.insert(0, f"{MILES_HOME}/activity/lib/mode_choice"); import mc_common as M   # noqa: E402  (read only)
-    z = M.C.zones(); sh = pd.read_csv(f"{MILES_HOME}/activity/parameters/parking_paid_share.csv").set_index("park_area").share
+    sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/mode_choice"); import mc_common as M   # noqa: E402  (read only)
+    z = M.C.zones(); sh = pd.read_csv(f"{GLATSIM_HOME}/activity/parameters/parking_paid_share.csv").set_index("park_area").share
     cls = np.select([(z.bc == 1) & (z.cbd == 1), z.bc == 1, (z.dcz == 1) & (z.cbd == 1), z.dcz == 1, z.cbd == 1], [0, 1, 2, 3, 4], 5)
     return pd.Series(sh.reindex(cls).values, index=z.id.values)
 
 
 def main():
-    zs = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv")[["ZoneId", "ACRES"]].rename(columns={"ZoneId": "zone"})
+    zs = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv")[["ZoneId", "ACRES"]].rename(columns={"ZoneId": "zone"})
     dd = pd.read_csv(f"{MD}/dd_2016.csv", usecols=["zone"]).zone.value_counts()
     jj = pd.read_csv(f"{MD}/jj_2016_v4.csv", usecols=["zone", "type"]); jj["type"] = jj.type.astype(str).str.replace('"', "")
     J = jj.groupby(["zone", "type"]).size().unstack(fill_value=0).reindex(columns=["RET", "OFF", "IND", "OTH"], fill_value=0)

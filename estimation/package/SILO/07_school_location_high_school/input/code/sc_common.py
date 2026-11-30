@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-# Copy of 2_silo/schoolchoice/sc_common.py
+# Copy of SILO/schoolchoice/sc_common.py
 # (manual-estimation package; only file paths changed, marked "# PATH (package)")
-"""Shared definitions of the RTS school location choice (sc_*.py), the conventions of the workplace model (2_silo/jobchoice/rts_*.py).
+"""Shared definitions of the RTS school location choice (sc_*.py), the conventions of the workplace model (SILO/jobchoice/rts_*.py).
 
-Zones: the 1,588 model zones in id order (2_silo/input/zoneSystem.csv); car peak time input/skims/auto_peak_time.csv.gz (the engine skim).
+Zones: the 1,588 model zones in id order (SILO/input/zoneSystem.csv); car peak time input/skims/auto_peak_time.csv.gz (the engine skim).
 Segments (SEG): k8 (RTS school_type 2, K-8), hs (3, 9-12), col (6/7/8, 2-year, 4-year, graduate pooled).
-Bands of the school inventory (input/schools_2016.csv, 2_silo/schools/build_schools.py): elementary (K-5), middle (6-8), high (9-12),
+Bands of the school inventory (input/schools_2016.csv, SILO/schools/build_schools.py): elementary (K-5), middle (6-8), high (9-12),
 postsec; a K-8 student goes to the elementary band at ages <= 10 and to the middle band at 11+ (SchoolDataMd.bandForAge: 5-10, 11-13).
 Size components by zone and band (work/zone_size.parquet, sc_01_data.py):
   K-12: pub (CCD), priv (PSS) enrolment of the band;
   college: pub4 (IPEDS SECTOR 1, public 4-year), priv4 (SECTOR 2-3, private 4-year), cc (SECTOR 4-9: 2-year and less-than-2-year)."""
 import os, numpy as np, pandas as pd
-ROOT = os.environ.get("MILES_PROJECT_ROOT", ""); V = f"{ROOT}/Validation_2026"; S = f"{V}/2_silo"; RAW = f"{V}/data/raw"
+ROOT = os.environ.get("GLATSIM_PROJECT_ROOT", ""); V = f"{ROOT}"; S = f"{V}/SILO"; RAW = f"{V}/scenarios/validation_2026/data/raw"
 SC = f"{S}/schoolchoice"; JC = f"{S}/jobchoice"
 SHD = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../00_shared_data"))   # PATH (package)
 W = f"{SHD}/school_choice_work"; T = W; FIG = W   # PATH (package): data of sc_00 / sc_01 (copied); tables / figures of the original scripts not used

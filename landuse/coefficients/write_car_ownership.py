@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Engine input files of the re-specified car-ownership model (car.ownership.spec = respec), from the final model of the article
 table (estimation/development/car_ownership/t_final_table.py: fit of the s07 final specification on the estimation sample).  New files only:
-  2_silo/input/car_ownership_estimated_coefficients.csv   alternative,variable,value  (1, 2, 3 = 3+ cars; alternative 0 holds
+  SILO/input/car_ownership_estimated_coefficients.csv   alternative,variable,value  (1, 2, 3 = 3+ cars; alternative 0 holds
                                                        ln_density_centre, the estimation-sample mean of ln density used in inc_x_dens)
-  2_silo/input/car_ownership_puma_attributes.csv           puma,zone,hu,density_2016   (PUMA-zone housing units of resloc/work/geo_puma_zone.csv
+  SILO/input/car_ownership_puma_attributes.csv           puma,zone,hu,density_2016   (PUMA-zone housing units of resloc/work/geo_puma_zone.csv
                                                        for all states, density = units per km2 of the PUMA as in s01_data.puma_location)
-  2_silo/input/car_ownership_county_constants.csv  region,asc1,asc2,asc3 = 0 (no calibration yet)
+  SILO/input/car_ownership_county_constants.csv  region,asc1,asc2,asc3 = 0 (no calibration yet)
     python3 landuse/coefficients/write_car_ownership.py [--coefficients-only]"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 V = f"{WORKSPACE}"; ROOT = PROJECT_ROOT
-C = f"{ESTIMATION_RESULTS}/car_ownership"; INP = f"{V}/2_silo/input"
-sys.path.insert(0, f"{MILES_HOME}/estimation/development/car_ownership")   # estimation code; C holds its results (data)
+C = f"{ESTIMATION_RESULTS}/car_ownership"; INP = f"{V}/SILO/input"
+sys.path.insert(0, f"{GLATSIM_HOME}/estimation/development/car_ownership")   # estimation code; C holds its results (data)
 from mnl import fit   # noqa: E402
 from s06_age import oldest_age, prep   # 2026-11-09: age of the oldest member (was the householder, s06_age.head_age)   # noqa: E402
 from s04_form import pieces   # noqa: E402
@@ -27,8 +27,8 @@ def new(p):
 
 def puma_density_all():
     """s01_data.puma_location density for the PUMAs of every state"""
-    pz = pd.read_csv(f"{V}/2_silo/resloc/work/geo_puma_zone.csv")
-    zs = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv", usecols=["ZoneId", "AREA_SQMI"])
+    pz = pd.read_csv(f"{V}/SILO/resloc/work/geo_puma_zone.csv")
+    zs = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv", usecols=["ZoneId", "AREA_SQMI"])
     pz = pz.merge(zs, left_on="zone", right_on="ZoneId"); pz["km2"] = pz.AREA_SQMI * 2.58999
     zshare = pz.hu / pz.groupby("zone").hu.transform("sum").replace(0, np.nan)
     dens = pz.hu.groupby(pz.puma7).sum() / (pz.km2 * zshare.fillna(0)).groupby(pz.puma7).sum()

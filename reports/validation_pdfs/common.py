@@ -1,17 +1,17 @@
 """Shared helpers of the four validation builders: paths, LaTeX writing, table and figure blocks, build and log check."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, re, shutil, subprocess, sys, glob
 import numpy as np, pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))              # code (preamble.tex, builders)
 V = f"{WORKSPACE}"
 ROOT = f"{PROJECT_ROOT}"
-REPORTS = f"{V}/5_reports"                                     # report data and outputs (article figures, tables)
+REPORTS = f"{V}/scenarios/validation_2026/reports"                                     # report data and outputs (article figures, tables)
 OUTDIR = f"{REPORTS}/validation_pdfs"                          # default output folder of the builders (PDFs, work/)
-DATA = f"{V}/data"
-for p in (f"{MILES_HOME}/reports", f"{MILES_HOME}/reports/composites", HERE):
+DATA = f"{V}/scenarios/validation_2026/data"
+for p in (f"{GLATSIM_HOME}/reports", f"{GLATSIM_HOME}/reports/composites", HERE):
     if p not in sys.path: sys.path.insert(0, p)
 
 

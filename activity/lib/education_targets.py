@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Stage 2b/3: survey targets for the DAYMAP EDUCATION tours (school tours of students), by age band.
+"""Stage 2b/3: survey targets for the TOMO EDUCATION tours (school tours of students), by age band.
 
 Run with `python3 -I activity/lib/education_targets.py [--split estimation|validation] [--out FILE]` from the repository root. Writes `targets_education.csv` (read by
-DAYMAP `models/maryland/MarylandFrequencyGenerator` through the property `education.targets.file`) and, with
+TOMO `models/maryland/MarylandFrequencyGenerator` through the property `education.targets.file`) and, with
 `--write-mode-targets`, replaces the EDUCATION rows of `ABIT/input/maryland/coef/rt_mode_by_purpose.csv`
 (the ASC re-anchor targets of `MarylandFullModeChoice`).
 
-Source: the cleaned regional household travel survey in `ABIT/input/rts/` (see `2_silo/data_sources.md`):
+Source: the cleaned regional household travel survey in `ABIT/input/rts/` (see `SILO/data_sources.md`):
 `RTS_raw_flat_data.csv` for the person records (age, student_status, school_freq, school_type, wtperfin,
 tdate_dow) and `rts_trips_clean.csv` for the trips (d_activity 4 = School, travel_mode codes of the codebook
 sheet Trip, distance = driving miles, arr_min/dep_min minutes after midnight, wttrdfin). Both files hold only
@@ -15,21 +15,21 @@ persons who reported at least one trip on the travel day (`trips_yesno` = 1 for 
 travel days are weekdays (`tdate_dow` 1-5).
 
 Band = traveller's age: elementary 5-10, middle 11-13, high 14-17, postsec 18+ (the SILO bands of
-`2_silo/schools/assign_base_students.py`); students = `student_status` 1 and age >= 5 and not a worker (employment_status 0:
-a working student is EMPLOYED in SILO and makes work tours in DAYMAP, so the school-day probability is that of the
+`SILO/schools/assign_base_students.py`); students = `student_status` 1 and age >= 5 and not a worker (employment_status 0:
+a working student is EMPLOYED in SILO and makes work tours in TOMO, so the school-day probability is that of the
 non-working students; stage 3, 2026-10-22).
 Stage 3 (2026-10-22): `--split estimation` restricts persons and trips to the households of that half of
-`Validation_2026/data/rts_split.csv` (the calibration targets come from the estimation half only); `--out` sets the
+`scenarios/validation_2026/data/rts_split.csv` (the calibration targets come from the estimation half only); `--out` sets the
 output file (the calibrated coefficient set keeps its own copy); `--write-mode-targets` writes into the file named by
 the environment variable ABIT_COEF_DIR (default the pristine coef folder).
 Metrics per band (person weight wtperfin for per-student rates, trip weight wttrdfin for trip attributes):
   school_tour_rate        arrivals at school (d_activity 4 from a non-school origin) per student per weekday
   school_day_prob         share of students with at least one such arrival on the travel day
-                          (= attendance probability per weekday used by DAYMAP; 1 - share without a school trip)
+                          (= attendance probability per weekday used by TOMO; 1 - share without a school trip)
   no_school_trip_share    1 - school_day_prob
   attend_days_per_week    cross-check from the person question school_freq (5/4/3/2/1 weekdays, weekends only,
                           < 4 weekdays a month, online only), mean over students who answered
-  mode_<M>                share of school trips by survey mode (codebook travel_mode) and by DAYMAP mode after the
+  mode_<M>                share of school trips by survey mode (codebook travel_mode) and by TOMO mode after the
                           rule: school bus (6), paratransit (10), taxi (11), rideshare (12) -> CAR_PASSENGER
                           (MATSim `ride`: a passenger leg that puts no vehicle on the network, as the school-bus
                           fleet is not part of the network supply and not in the GTFS schedule); private bus (9)
@@ -42,9 +42,9 @@ Metrics per band (person weight wtperfin for per-student rates, trip weight wttr
   dropoff_trips_per_adult drop-off/pick-up trips (d_activity 16) per adult (18+) per travel day, for the open
                           ACCOMPANY item
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np
 import pandas as pd
@@ -62,7 +62,7 @@ def band_of(age):
     return pd.cut(age, [4, 10, 13, 17, 200], labels=BANDS)
 
 
-# survey mode code -> (survey label, DAYMAP mode)
+# survey mode code -> (survey label, TOMO mode)
 MODE = {1: ("walk", "WALK"), 2: ("bike", "BIKE"), 3: ("motorcycle", "CAR_DRIVER"), 4: ("auto_driver", "CAR_DRIVER"),
         5: ("auto_passenger", "CAR_PASSENGER"), 6: ("school_bus", "CAR_PASSENGER"), 7: ("rail", "TRAIN"),
         8: ("bus", "BUS"), 9: ("private_bus", "BUS"), 10: ("paratransit", "CAR_PASSENGER"),

@@ -5,15 +5,15 @@
 
 --runs    the MATSim run folders, one per seed (default: the final runs pipeline/runs_respec/matsim/2024_s1 ... 2024_s5, absolute paths).
           Each needs the final link statistics (ITERS/it.100) and its hourly link volumes (<run>/link_hours.csv.gz, or
-          4_matsim/validation/data/link_hours[_respec]/link_hours_<name>.csv.gz, or the events file, from which they are extracted).
+          MATSim/validation/data/link_hours[_respec]/link_hours_<name>.csv.gz, or the events file, from which they are extracted).
           The earlier runs stay reachable: --runs <V>/pipeline/runs/matsim/2024_s1 ... --work work/matsim
 --pop-log the build log of the MATSim population (persons living inside and outside the region, activities on POIs)
 --reuse   reuse the computed tables and figures of the work directory and only rebuild the document.
-The comparison scripts of 4_matsim/validation are run on the given folders; all their output goes to the work directory.
+The comparison scripts of MATSim/validation are run on the given folders; all their output goes to the work directory.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, json, os, re, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,8 +21,8 @@ from common import *
 import matsim_compute
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--runs", nargs="+", default=[f"{V}/pipeline/runs_respec/matsim/2024_s{i}" for i in range(1, 6)])
-ap.add_argument("--pop-log", default=f"{V}/pipeline/runs/matsim_pop/2024_respec/build.log")
+ap.add_argument("--runs", nargs="+", default=[f"{V}/scenarios/validation_2026/pipeline/runs_respec/matsim/2024_s{i}" for i in range(1, 6)])
+ap.add_argument("--pop-log", default=f"{V}/scenarios/validation_2026/pipeline/runs/matsim_pop/2024_respec/build.log")
 ap.add_argument("--reuse", action="store_true")
 ap.add_argument("--out", default=f"{OUTDIR}/matsim_validation.pdf")
 ap.add_argument("--work", default=f"{OUTDIR}/work/matsim_respec")
@@ -538,7 +538,7 @@ SDg = pd.read_csv(f"{DG}/stations_diagnostics.csv", dtype={"LOCATION_ID": str}, 
 MP = {f["properties"]["LOCATION_ID"]: f["properties"].get("ID_MP") for f in json.load(open(f"{PRICING_HOME}/data/mdot_aadt_statewide_2015-2024.geojson"))["features"]}
 I = SDg[(SDg.use == "mainline") & SDg.cls.isin(["Interstate: I-695", "Interstate: other"])].copy()
 I["mp"] = pd.to_numeric(I.LOCATION_ID.map(MP), errors="coerce"); I["sw_ne"] = I.x + I.y
-LN = pd.read_csv(f"{V}/data/count_stations_matched.csv", dtype={"LOCATION_ID": str}, low_memory=False).drop_duplicates("LOCATION_ID").set_index("LOCATION_ID")
+LN = pd.read_csv(f"{V}/scenarios/validation_2026/data/count_stations_matched.csv", dtype={"LOCATION_ID": str}, low_memory=False).drop_duplicates("LOCATION_ID").set_index("LOCATION_ID")
 I["lanes_sha"] = I.LOCATION_ID.map(LN.NUM_LANES); I["lanes_net"] = I.LOCATION_ID.map(LN.lanes_network_total)
 ldiff = I.lanes_net - I.lanes_sha; lane_exact = float((ldiff == 0).mean()); lane_within1 = float((ldiff.abs() <= 1).mean()); lane_more = float((ldiff > 0).mean())
 rnum = lambda r: int(re.sub(r"\D", "", str(r)) or 0)

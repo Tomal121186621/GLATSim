@@ -1,12 +1,12 @@
-# Activities (DAYMAP)
+# Activities (TOMO)
 
-DAYMAP is the Daily Activity Model for Agent Plans, the activity model of MILES.
+TOMO is the Tour-based Mobility Orchestrator, the activity model of GLATSim.
 
 !!! abstract "At a glance"
 
     | | |
     |---|---|
-    | **Engine** | DAYMAP, Java, built on the ABIT code base |
+    | **Engine** | TOMO, Java, built on the ABIT code base |
     | **Code** | `activity/` (coefficients, run scripts, Java source) |
     | **Estimated on** | 2017/18 Regional Travel Survey, estimation half |
     | **Models** | 3,946 survey distributions, 13 location and tour-formation logits, 7 mode-choice models |
@@ -15,7 +15,7 @@ DAYMAP is the Daily Activity Model for Agent Plans, the activity model of MILES.
     | **Produces** | One weekday plan per person: activities, locations, times, modes |
 
 
-**DAYMAP** generates, schedules and locates the activity episodes of every person for one weekday and assigns
+**TOMO** generates, schedules and locates the activity episodes of every person for one weekday and assigns
 their tour modes. Work and school episodes go to the job and school the person holds in the land-use model; every
 other episode is located by an estimated model. All distributions and parameters come from the estimation half of
 the travel survey, and **no calibration factor is applied**. A run is a function of its inputs and its seed: two
@@ -23,12 +23,12 @@ runs with the same seed give the same plans.
 
 <figure markdown>
   ![](../assets/img/activity_flow.png)
-  <figcaption>How the estimated parts of DAYMAP work together. Yellow: survey distributions; blue: estimated logit models; green: household rules; grey: inputs; red: output.</figcaption>
+  <figcaption>How the estimated parts of TOMO work together. Yellow: survey distributions; blue: estimated logit models; green: household rules; grey: inputs; red: output.</figcaption>
 </figure>
 
 ## Lineage
 
-DAYMAP is built on the code base of the ABIT activity-based model of the Maryland set-up and adopts the scheduling
+TOMO is built on the code base of the ABIT activity-based model of the Maryland set-up and adopts the scheduling
 idea of TASHA. Against the original set-up it changes the following:
 
 | Part | What it does |
@@ -176,7 +176,7 @@ V_{nm} = \alpha_{sm} + \boldsymbol{\gamma}_{sm}^{\top}\mathbf{z}_n + f_{s}(T_{nm
 \(\mathbf z_n\) holds person, household and area-type variables, the paid-parking share at the destination and
 whether the tour has stops; \(f_s\) the time and cost of the mode; \(d_n\) the round-trip car distance. The tour
 models have no term for fewer cars than drivers, because cars are allocated in the household stage. Race is not used
-in any DAYMAP model.
+in any TOMO model.
 
 **Bus and train** are available only when both halves of the tour have a routed transit path in the timetable of
 their period (train with walk access or, at the home end, drive access). The same rule is used in estimation.

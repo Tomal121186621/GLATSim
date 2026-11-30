@@ -12,9 +12,9 @@ activity, stops, the person and household) and its mode is drawn from the model 
 weights on both sides; band = 5th-95th percentile of the 10 replications (90 %).  The household stage of the application (joint
 tours, car allocation) is not applied to the observed tours: their joint travel and car use are observed outcomes.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, CODE)
@@ -65,7 +65,7 @@ def tours(half, vot_share=0.5, t=None):
 
 
 def hh_terms(f, joint=None):
-    """household-structure terms (estimate_hh.py): joint (observed flag, or 0 as in DAYMAP's person-level choice), short (fewer
+    """household-structure terms (estimate_hh.py): joint (observed flag, or 0 as in TOMO's person-level choice), short (fewer
     cars than licensed drivers, at least one car), acc / rec (purpose within the 'other' segment)"""
     f["joint"] = 0.0 if joint is None else np.asarray(joint, float)
     f["short"] = ((f.autos > 0) & (f.autos < f.drivers)).astype(float) if "drivers" in f else 0.0

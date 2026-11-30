@@ -4,8 +4,8 @@ Transportation Research Part A 42, 360-375: Table 1/2 (activity frequency compar
 trips per chain, distance by start time), for the verification (estimation half of the 2017/18 RTS, survey population as
 input), the validation (held-out half) and the chain test (synthetic population).
 
-    python3 reports/tasha_stage3.py                                   # current data, one DAYMAP variant
-    python3 reports/tasha_stage3.py --variants "_behav=DAYMAP, behavioural (no calibration);=DAYMAP, calibrated"
+    python3 reports/tasha_stage3.py                                   # current data, one TOMO variant
+    python3 reports/tasha_stage3.py --variants "_behav=TOMO, behavioural (no calibration);=TOMO, calibrated"
 
 Also run by `python3 reports/figures_validation.py 3` (stage 3) and by the full build.
 
@@ -13,17 +13,17 @@ Input (written by activity/validation/validate_survey.py): data/abit_roorda_tabl
 internal trips), abit_roorda_ks.csv (Roorda's KS on the hourly values: D_hourly, P_hourly), abit_roorda_curves.parquet,
 abit_roorda_duration_counts.csv, abit_roorda_extra.csv (trips per chain).
 
-DAYMAP variants: each variant is a suffix of the setting names in the data files ('' -> verification, validation, chain;
+TOMO variants: each variant is a suffix of the setting names in the data files ('' -> verification, validation, chain;
 '_behav' -> verification_behav, ...) and a label.  The first variant is the primary one (TASHA design: no calibration);
 a second variant is added as a second row block in the tables and as a second (light-blue) bar or line series in the figures.
 Variants whose settings are missing from the data are skipped with a message.
 
-Outputs: 5_reports/figures/fig_t3_{start,duration,chains,distance}_{verification,validation,chain}.pdf/png (copied to
+Outputs: scenarios/validation_2026/reports/figures/fig_t3_{start,duration,chains,distance}_{verification,validation,chain}.pdf/png (copied to
 paper/figures/) and paper/sections/s3_tables/tab_s3_{verification,validation,chain}.tex (\\input by 05_results.tex).
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, os, shutil, sys
 import numpy as np
 import pandas as pd
@@ -35,9 +35,9 @@ from matplotlib.patches import Patch
 from matplotlib.ticker import MultipleLocator, MaxNLocator
 
 V = f"{WORKSPACE}"
-sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps   # noqa: E402
-DATA = f"{V}/data"; OUT = f"{V}/5_reports/figures"; PAPERFIG = f"{V}/5_reports/paper/figures"
-TABDIR = f"{V}/5_reports/paper/sections/s3_tables"
+sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps   # noqa: E402
+DATA = f"{V}/scenarios/validation_2026/data"; OUT = f"{V}/scenarios/validation_2026/reports/figures"; PAPERFIG = f"{V}/scenarios/validation_2026/reports/paper/figures"
+TABDIR = f"{V}/scenarios/validation_2026/reports/paper/sections/s3_tables"
 HOUR_ORDER = list(range(4, 24)) + list(range(0, 4))
 TYPES = ["WORK", "SCHOOL", "SHOPPING", "OTHER", "HOME"]
 TROW = {"WORK": "Work", "SCHOOL": "School", "SHOPPING": "Shopping", "OTHER": "Other", "HOME": "Home", "ALL": "Total"}
@@ -49,7 +49,7 @@ SHALF = {"verification": "verification (estimation half)", "validation": "valida
          "chain": "chain test (synthetic population, held-out half)"}
 LABEL = {"verification": "tab:s3_ver", "validation": "tab:s3_val", "chain": "tab:s3_chain"}
 MIN_ACT = 30                       # duration curves end at the first night hour with fewer than 30 observed activities
-BAR = [ps.MODEL, "#86b6ef"]        # DAYMAP variant 1 (primary), variant 2
+BAR = [ps.MODEL, "#86b6ef"]        # TOMO variant 1 (primary), variant 2
 LINE = [dict(color=ps.MODEL, ls="-"), dict(color="#86b6ef", ls="-")]
 OBS_BAR = ps.OBSERVED; OBS_LINE = dict(color=ps.OBSERVED, ls=(0, (5, 2.5)))
 Y_START = "Share of daily activities (%)"; X_START = "Activity start time (hour)"
@@ -90,7 +90,7 @@ class Data:
 
 # ------------------------------------------------------------------------------------------------ figure helpers
 def save(fig, name):
-    p = ps.finish(fig, f"{OUT}/{name}"); shutil.copy(p, f"{PAPERFIG}/{name}.pdf"); return f"5_reports/figures/{name}.pdf"
+    p = ps.finish(fig, f"{OUT}/{name}"); shutil.copy(p, f"{PAPERFIG}/{name}.pdf"); return f"scenarios/validation_2026/reports/figures/{name}.pdf"
 
 
 def ptxt(p):
@@ -188,7 +188,7 @@ def _band_arrow(ax, lo, hi, curves, ymax, fmax=0.93):
 
 
 def fig_duration(D, s):
-    """Roorda Fig. 3/7: average duration (min) by activity start time, DAYMAP solid, RTS dashed, 90 % band, KS D and P."""
+    """Roorda Fig. 3/7: average duration (min) by activity start time, TOMO solid, RTS dashed, 90 % band, KS D and P."""
     fig = ps.new_figure(4.6); gs = fig.add_gridspec(2, 2); xh = np.arange(24) + 4 + 0.5
     for k, ty in enumerate(["WORK", "SCHOOL", "SHOPPING", "OTHER"]):
         ax = fig.add_subplot(gs[k // 2, k % 2]); th = D.thin(s, ty); curves = []; rows = []
@@ -296,7 +296,7 @@ def table_tex(D, s):
 def run(variants):
     D = Data(variants); os.makedirs(TABDIR, exist_ok=True); out = []
     for s in SETTINGS:
-        open(f"{TABDIR}/tab_s3_{s}.tex", "w").write(table_tex(D, s)); out.append(f"5_reports/paper/sections/s3_tables/tab_s3_{s}.tex")
+        open(f"{TABDIR}/tab_s3_{s}.tex", "w").write(table_tex(D, s)); out.append(f"scenarios/validation_2026/reports/paper/sections/s3_tables/tab_s3_{s}.tex")
         out += [fig_start(D, s), fig_duration(D, s), fig_chains(D, s), fig_distance(D, s)]
     return out
 

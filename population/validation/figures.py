@@ -4,15 +4,15 @@
   fig_s1_composition PUMA x attribute cells: absolute difference in percentage points (heatmap, one row per PUMA)
   fig_s1_commute     commute-time distribution, model vs 2023 survey
   fig_s1_jobs        filled jobs by county, model vs LODES 2016 (scatter, equality line)
-Data: data/stage1_validation.parquet, data/stage1_workplace_check.csv, data/raw/pep, PUMS.  Output: 1_vae/figures/ and a row each in 5_reports/figure_list.md"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+Data: data/stage1_validation.parquet, data/stage1_workplace_check.csv, data/raw/pep, PUMS.  Output: VAE/figures/ and a row each in scenarios/validation_2026/reports/figure_list.md"""
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, numpy as np, sys, os, json
-ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps
+ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps
 import matplotlib.pyplot as plt
-FIG = f"{V}/1_vae/figures"; os.makedirs(FIG, exist_ok=True); R = pd.read_parquet(f"{V}/data/stage1_validation.parquet")
-names = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv").drop_duplicates("COUNTYFIPS").set_index("COUNTYFIPS").JUR_NAME.str.replace(", MD", "", regex=False)
+FIG = f"{V}/VAE/figures"; os.makedirs(FIG, exist_ok=True); R = pd.read_parquet(f"{V}/scenarios/validation_2026/data/stage1_validation.parquet")
+names = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv").drop_duplicates("COUNTYFIPS").set_index("COUNTYFIPS").JUR_NAME.str.replace(", MD", "", regex=False)
 rows = []
 # ---- fig 1: persons by county
 A = R[(R.section == "A counts") & R.table.str.startswith("persons")].copy(); A["county"] = A.geo.astype(int); A["name"] = A.county.map(names); A = A.sort_values("ratio")
@@ -40,7 +40,7 @@ r = pd.read_csv(f"{ABIT_HOME}/input/rts/rts_trips_clean.csv", low_memory=False, 
 r = r[(r.travel_mode == 4) & (((r.o_activity == 1) & (r.d_activity == 2)) | ((r.o_activity == 2) & (r.d_activity == 1))) & r.reported_travel_time.between(1, 120)]
 obs = r.groupby((r.reported_travel_time // 5 * 5).astype(int)).wttrdfin.sum(); obs /= obs.sum()
 import h5py; h = h5py.File(f"{ABIT_HOME}/input/mito_los/skims/traveltime_auto.omx", "r"); T = h["data/mat1"][:]; ids = h["lookup/destinations"][:]; idx = {int(z): i for i, z in enumerate(ids)}
-jj = pd.read_parquet(f"{V}/1_vae/vae_outputs/05_workplace/jj.parquet"); pp = pd.read_parquet(f"{V}/1_vae/output/pp.parquet", columns=["pp_id", "hh_id"]); hh = pd.read_parquet(f"{V}/1_vae/output/hh.parquet", columns=["hh_id", "zone_id"])
+jj = pd.read_parquet(f"{V}/VAE/vae_outputs/05_workplace/jj.parquet"); pp = pd.read_parquet(f"{V}/VAE/output/pp.parquet", columns=["pp_id", "hh_id"]); hh = pd.read_parquet(f"{V}/VAE/output/hh.parquet", columns=["hh_id", "zone_id"])
 w = jj.merge(pp, left_on="personId", right_on="pp_id").merge(hh, on="hh_id"); w = w[w.zone_id.isin(idx) & w.zone.isin(idx)]; t = T[w.zone_id.map(idx).values, w.zone.map(idx).values]
 mod = pd.Series(t).groupby((pd.Series(t).clip(1, 120) // 5 * 5).astype(int)).size(); mod = mod / mod.sum()
 fig, ax = ps.figure(ps.SINGLE, 2.4); x = np.arange(0, 120, 5)
@@ -54,6 +54,6 @@ fig, ax = ps.figure(ps.SINGLE, 3.2); ax.scatter(D.observed, D.model, s=14, color
 ps.equality_line(ax, 1e3, 1e6, band=0.1); ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("LODES 2016 jobs by county"); ax.set_ylabel("synthetic filled jobs by county")
 for k, (_, q) in enumerate(D.nlargest(3, "model").iterrows()): ax.annotate(q["name"], (q.observed, q.model), xytext=(6, [-9, 5, -9][k]), textcoords="offset points", fontsize=6, color=ps.INK2, ha="left")
 rows.append(("fig_s1_jobs", ps.finish(fig, f"{FIG}/fig_s1_jobs"), "Filled jobs by Maryland county: synthetic population against LODES 2016 (log scales; dashed lines ±10 %)."))
-with open(f"{V}/5_reports/figure_list.md", "a") as f:
+with open(f"{V}/scenarios/validation_2026/reports/figure_list.md", "a") as f:
     for name, path, cap in rows: f.write(f"| {name} | `population/validation/figures.py` | `data/stage1_validation.parquet`, `data/stage1_workplace_check.csv` | {cap} |\n")
 print("figures:", [r[1] for r in rows])

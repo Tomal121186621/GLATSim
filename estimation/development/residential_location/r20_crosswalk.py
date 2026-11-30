@@ -10,13 +10,13 @@ internal points, so no tract HU is left for it).  The 4 zones whose crosswalk HU
 Within a zone only the hu SHARE across PUMAs is used (r14.geography), so the scale of hu does not matter for these single-PUMA zones.
 Coverage columns (PUMA / MIGPUMA coverage of the zone system, from tracts) are not changed.
 Writes r20_geo_puma_zone.csv, r20_geo_mig_zone.csv, r20_zone_puma_added.csv (this folder; work/ files untouched)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, zipfile
 import numpy as np, pandas as pd, geopandas as gpd
 CODE = os.path.dirname(os.path.abspath(__file__)); HERE = f"{ESTIMATION_RESULTS}/residential"; V = WORKSPACE   # HERE: results of this step (data); CODE: this folder
-sys.path.insert(0, f"{MILES_HOME}/landuse/lib/residential")
+sys.path.insert(0, f"{GLATSIM_HOME}/landuse/lib/residential")
 from rc import WORK, RAW, INP, STATES   # noqa: E402
 
 
@@ -25,7 +25,7 @@ def main():
     gz = pd.read_csv(f"{WORK}/geo_zone.csv").set_index("zone"); zs = pd.read_csv(f"{INP}/zoneSystem.csv").set_index("ZoneId")
     zp = gpd.read_file(f"{INP}/zones.shp")[["id", "geometry"]]
     miss = sorted(set(zp.id.astype(int)) - set(pz.zone)); print(f"zones without a crosswalk row: {len(miss)}, SILO dwellings {gz.dwellings.reindex(miss).sum():,.0f}")
-    tr = pd.concat([gpd.read_file(f"{V}/data/raw/tiger_tracts_2010/tl_2010_{st:02d}_tract10.zip")[["GEOID10", "geometry"]] for st in STATES.values()]).to_crs(zp.crs)
+    tr = pd.concat([gpd.read_file(f"{V}/scenarios/validation_2026/data/raw/tiger_tracts_2010/tl_2010_{st:02d}_tract10.zip")[["GEOID10", "geometry"]] for st in STATES.values()]).to_crs(zp.crs)
     tp = pd.read_csv(f"{RAW}/2010_Census_Tract_to_2010_PUMA.txt", dtype=str); tp["geoid"] = tp.STATEFP + tp.COUNTYFP + tp.TRACTCE
     tp["puma7"] = tp.STATEFP.astype(int) * 100000 + tp.PUMA5CE.astype(int); t2p = tp.set_index("geoid").puma7
     c = zp[zp.id.isin(miss)].copy(); c["geometry"] = c.geometry.centroid
@@ -39,7 +39,7 @@ def main():
     a = pd.DataFrame({"zone": j.id.astype(int).values, "tract": j.GEOID10.values, "puma7": j.puma7.astype(int).values, "nearest_tract": j.nearest.values})
     a["PUMA_10_zoneSystem"] = zs.PUMA_10.reindex(a.zone).values; a["dwellings"] = gz.dwellings.reindex(a.zone).values; a["jobs"] = gz.jobs.reindex(a.zone).values
     # MD cross-check with the 2010 PUMA polygons
-    pp = gpd.read_file(f"{V}/data/raw/tiger_puma/tl_2020_24_puma10.zip").to_crs(zp.crs); pp["p7"] = 2400000 + pp.PUMACE10.astype(int)
+    pp = gpd.read_file(f"{V}/scenarios/validation_2026/data/raw/tiger_puma/tl_2020_24_puma10.zip").to_crs(zp.crs); pp["p7"] = 2400000 + pp.PUMACE10.astype(int)
     k = gpd.sjoin(c, pp[["p7", "geometry"]], how="left", predicate="within").drop_duplicates("id").set_index("id").p7
     a["puma7_md_polygon"] = a.zone.map(k)
     md = a.puma7 // 100000 == 24

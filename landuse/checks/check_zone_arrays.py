@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Check of the zone arrays the engine builds for the re-specified residential model in a run (ReslocModel.prepareYear, dumped with
 -Dsilo.resloc.respec.dump): dwellings by zone x structure type, ln mean monthly cost of the zone, share of the zone's households in
-each income group, county of the zone, against the arrays of the estimation (2016 synthetic stock 2_silo/input/microData/dd_2016.csv,
+each income group, county of the zone, against the arrays of the estimation (2016 synthetic stock SILO/input/microData/dd_2016.csv,
 households hh_2016.csv for the own-group share, r01_income_similarity.SH).  The engine base population uses hh_2016_v2.csv
 (run/base_v4), so the own-group shares are also compared with that file.
     python3 landuse/checks/check_zone_arrays.py <dump dir>   ->  c05_zone_arrays_check.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
-V = f"{WORKSPACE}"; MICRO = f"{V}/2_silo/input/microData"
-HERE = f"{V}/side_experiments/respec_2026-11/engine_check"; DUMP = sys.argv[1]   # HERE: outputs (workspace)
+V = f"{WORKSPACE}"; MICRO = f"{V}/SILO/input/microData"
+HERE = f"{V}/scenarios/validation_2026/experiments/respec_2026-11/engine_check"; DUMP = sys.argv[1]   # HERE: outputs (workspace)
 G = ["LOW", "MEDIUM", "HIGH", "VERY_HIGH"]; CT = ["SFD", "SFA", "MF", "MH"]
 
 
@@ -26,7 +26,7 @@ def main():
     dd = pd.read_csv(f"{MICRO}/dd_2016.csv", usecols=["id", "zone", "type", "monthlyCost"]); dd["ct"] = dd.type.replace({"MF234": "MF", "MF5plus": "MF"})
     Dm = dd.groupby(["zone", "ct"]).size().unstack(fill_value=0).reindex(index=zones, columns=CT, fill_value=0)
     lc = np.log(np.maximum(dd.groupby("zone").monthlyCost.mean().reindex(zones), 100.0)); has = Dm.sum(axis=1) > 0
-    z = pd.read_csv(f"{V}/2_silo/resloc/work/geo_zone.csv").set_index("zone").region.reindex(zones)
+    z = pd.read_csv(f"{V}/SILO/resloc/work/geo_zone.csv").set_index("zone").region.reindex(zones)
     res = [dict(part="dwellings by zone x type", n=Dm.size, max_abs_diff=float(np.abs(e[[f"D_{c}" for c in CT]].values - Dm.values).max())),
            dict(part="ln mean monthly cost (zones with dwellings)", n=int(has.sum()), max_abs_diff=float((e.lncost[has] - lc[has]).abs().max())),
            dict(part="county of the zone", n=len(zones), max_abs_diff=float((e.region - z).abs().max()))]

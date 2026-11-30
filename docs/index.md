@@ -1,10 +1,10 @@
 ---
 template: home.html
-title: MILES · Maryland Integrated Land-use and Everyday-travel Simulator
+title: GLATSim · Generative Land-use, Activity and Travel Simulator
 hide:
   - navigation
   - toc
 ---
 
-MILES (Maryland Integrated Land-use and Everyday-travel Simulator) is an agent-based modelling platform for Maryland:
+GLATSim (Generative Land-use, Activity and Travel Simulator) is an agent-based modelling platform for Maryland:
 synthetic population, land use, school location, activities and traffic.

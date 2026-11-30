@@ -10,14 +10,14 @@ Bridge open, 20 iterations): per car link and period the mean realised time of t
 without an entry keep the free-flow time; transit vehicles excluded; the pending entry is dropped at 'vehicle leaves traffic'), as
 pipeline/matsim_to_skim.py does for the AM peak.  Dijkstra between the zone nodes on each period's link times.
 
-The period skim keeps the level of the base car skim (3_abit/skims/traveltime_auto, the AM-peak skim every other DAYMAP model
+The period skim keeps the level of the base car skim (3_abit/skims/traveltime_auto, the AM-peak skim every other TOMO model
 uses) and takes only the profile over the day from MATSim:
     t_p(i,j) = t_base(i,j) * clip(T_p(i,j) / T_AM(i,j), 0.5, 1.5)        both zones on the network (<= 4 km from a node)
     t_p(i,j) = t_base(i,j)                                                otherwise
 so AM = base exactly.  Output: work/skims/car_time_<P>.csv.gz (FROM,TO,VALUE minutes) and work/skims/car_period_stats.json."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import gzip, json, os, re, sys
 import numpy as np, pandas as pd, geopandas as gpd
 from scipy.sparse import csr_matrix

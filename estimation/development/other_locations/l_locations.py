@@ -31,7 +31,7 @@ between home and the usual workplace, d(h,j) + d(j,w) - d(h,w); log distance in 
   11   log distance x person under 18, person 65+, household with children
   12   log distance x worker
   13   log distance x time of day of the arrival (AM 6-9, PM 15-19, evening 19-6)
-  14   impedance by mode: 14a car generalised time (time + cost / value of time), 14b mode-choice logsum (DAYMAP mode model)
+  14   impedance by mode: 14a car generalised time (time + cost / value of time), 14b mode-choice logsum (TOMO mode model)
 Identification guards, fixed before estimation (small samples): a person / time-of-day flag enters only if at least 20 records
 have it and 20 do not; a zone dummy or boundary term only if at least 5 observed destinations (zone of the tract point) have it.
 
@@ -60,9 +60,9 @@ FINAL STAGE (revision 2026-11-09, collinearity/abit_notes.md; steps R1, R2, ...;
   2026-11-09) and then the final stage; the current specification is re-estimated with the same logsum.
     TAZ_THREADS=6 python3 estimation/development/other_locations/l_locations.py l01_daycare [l02_nonstud ...]
 Outputs <name>_fit.csv, <name>_coef.csv, <name>.log in ESTIMATION_RESULTS/locations."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, pickle, time
 sys.dont_write_bytecode = True
 os.environ.setdefault("TAZ_THREADS", "6")
@@ -72,7 +72,7 @@ from scipy.stats import chi2
 CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{ESTIMATION_RESULTS}/locations"   # results of this step (data); CODE = this folder
 TE = f"{WORKSPACE}/3_abit/tasha_estimation"                     # data (work/, results/)
-sys.path.insert(0, f"{MILES_HOME}/activity/lib/tasha_estimation")
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/tasha_estimation")
 import estimate_locations as L          # noqa: E402
 _loc_load = L.load
 import estimate_subtour_dest as W       # noqa: E402  (rebinds L.load; restored below)

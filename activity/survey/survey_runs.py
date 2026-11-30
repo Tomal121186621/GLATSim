@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DAYMAP runs with the TASHA-style generator (MarylandTashaGenerator, 2026-10-22), one DAYMAP at a time (waits while any other
+"""TOMO runs with the TASHA-style generator (MarylandTashaGenerator, 2026-10-22), one TOMO at a time (waits while any other
 RunAbit process is active; <= 8 GB heap).
 
     python3 activity/survey/survey_runs.py survey --set tasha|tcal|behav|cal [--half both] [--seeds 1-10]   -> run_survey/svy_<est|val>_<set>_s<seed>
@@ -10,11 +10,11 @@ Coefficient sets: tasha = coef_tasha (behavioural: distributions of the estimati
 calibration), tcal = coef_tasha_cal (the same, calibrated on the estimation half by calibrate_abit.py --tasha).  Skims: base car
 time and distance with the 2024 door-to-door transit skims (3_abit/skims/base_transit2024), the skims the destination MNL was
 estimated with."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, os, subprocess, sys, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, f"{MILES_HOME}/activity")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, f"{GLATSIM_HOME}/activity")
 import survey_population as S, run_activity_model as R
 HERE = f"{WORKSPACE}/3_abit"   # coefficient sets and skims (data)
 
@@ -37,7 +37,7 @@ _RES = None
 
 
 def reserve():
-    """Hold the DAYMAP slot for this batch: a sleeping process named RunAbitReservation, which the waiting loops of the other run
+    """Hold the TOMO slot for this batch: a sleeping process named RunAbitReservation, which the waiting loops of the other run
     drivers (pgrep -f RunAbit) see as an active run, so they pause after their current run; ours waits only for java runs."""
     global _RES
     if _RES is None:
@@ -51,7 +51,7 @@ def release():
 
 
 def wait():
-    """Block while an DAYMAP java run is active (one DAYMAP at a time), then hold the slot."""
+    """Block while an TOMO java run is active (one TOMO at a time), then hold the slot."""
     reserve()
     while subprocess.run(["pgrep", "-f", "bin/java.*RunAbit"], capture_output=True).returncode == 0: time.sleep(5)
 

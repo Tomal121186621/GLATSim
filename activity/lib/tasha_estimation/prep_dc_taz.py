@@ -10,10 +10,10 @@ model of record).
 
 Records: the same definitions as destination_choice/prep_dc_data.build (primaries of home-based tours and their intermediate
 stops, purposes SHOPPING, RECREATION, ACCOMPANY, OTHER; chooser attributes of the survey population).  Only the locations change.
-Locations (each trip end separately; the record rule of 2_silo/jobchoice/rts_11_data_v2.py, TAZ_CROSSWALK.md):
+Locations (each trip end separately; the record rule of SILO/jobchoice/rts_11_data_v2.py, TAZ_CROSSWALK.md):
   BMC native TAZ10 (1..1387) -> data/taz_bmc_to_mstm.csv; else a valid TPB TAZ -> data/taz_tpb_to_mstm.csv; else a BMC COG-copy
   TAZ (1400..2934) -> BMC; else the 2010 tract split over zones by housing units (home ends; Maryland 2010 PL H1 blocks) or LODES
-  2017 jobs (activity ends) (2_silo/jobchoice/work_rts/tract_split_*.parquet, read only); else the zone of the tract internal point.
+  2017 jobs (activity ends) (SILO/jobchoice/work_rts/tract_split_*.parquet, read only); else the zone of the tract internal point.
   Weights: home ends (household home; a trip origin whose activity is home) weight_home (housing units); activity ends
   (shopping, recreation, other, accompany destinations, the primary destination as stop anchor, non-home stop origins)
   weight_work (LODES jobs).  The crosswalks carry no school weights, so accompany uses the job weights.
@@ -26,22 +26,22 @@ Anchors: primary  origin = home (household home TAZ, housing-unit weights);
 Likelihood (estimate_dc_taz.py): L_n = sum_k w_nk sum_z b_nz P(z | anchors k) -- the location mixture of the workplace model.
 Gender: survey_pop pp.csv carries the SILO code (1 male, 2 female) since its rebuild of 2026-10-27; male = (gender == 1).
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np
 import pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{WORKSPACE}/3_abit/tasha_estimation"; A3 = os.path.dirname(HERE)
-sys.path.insert(0, CODE); sys.path.insert(0, f"{MILES_HOME}/activity/lib"); sys.path.insert(0, f"{MILES_HOME}/activity/lib/destination_choice"); sys.path.insert(0, f"{MILES_HOME}/activity/survey")
+sys.path.insert(0, CODE); sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib"); sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/destination_choice"); sys.path.insert(0, f"{GLATSIM_HOME}/activity/survey")
 import dc_common as C                                              # noqa: E402
 from rts_common import RTS, V, ACT_PURPOSE, MI_KM, load_split, load_tours   # noqa: E402
 from survey_population import tract_zone, geoid                    # noqa: E402
 from prep_dc_data import people, chooser_cols, tod_cls             # noqa: E402
 
 WORK = f"{HERE}/work"; RES = f"{HERE}/results"
-JW = f"{V}/2_silo/jobchoice/work_rts"
+JW = f"{V}/SILO/jobchoice/work_rts"
 MAXZ, MINW = 4, 0.01
 GENDER_RECODE = {1: 2, 2: 1}         # GENDER_CODING_AUDIT.md, fix 1: RTS code -> SILO code (1 male, 2 female)
 
@@ -56,7 +56,7 @@ def norm(d):
 class Locator:
     """zone-index distributions {zidx: weight} of a trip end from (bmc taz, tpb taz, tract geoid, side 'home' / 'work')."""
     def __init__(self):
-        xb = pd.read_csv(f"{V}/data/taz_bmc_to_mstm.csv"); xt = pd.read_csv(f"{V}/data/taz_tpb_to_mstm.csv")
+        xb = pd.read_csv(f"{V}/scenarios/validation_2026/data/taz_bmc_to_mstm.csv"); xt = pd.read_csv(f"{V}/scenarios/validation_2026/data/taz_tpb_to_mstm.csv")
         TH = pd.read_parquet(f"{JW}/tract_split_home.parquet"); TW = pd.read_parquet(f"{JW}/tract_split_work.parquet")
         lk = lambda X, col, key: {k: dict(zip(g.zone, g[col])) for k, g in X[X[col] > 0].groupby(key)}
         self.L = {("bmc", "home"): lk(xb, "weight_home", "taz"), ("tpb", "home"): lk(xt, "weight_home", "taz"),

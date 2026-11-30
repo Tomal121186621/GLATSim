@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Synthetic share against ACS share by PUMA (96 PUMAs, six states) for six attribute classes, with the equality line and the
 least-squares slope of synthetic on ACS (slope below 1: PUMAs drawn toward the mean of all PUMAs).  Reads
-data/stage1_composition_puma96.csv (validate_by_puma.py).  Output: 5_reports/article/figures/fig_val_pop_puma.{pdf,png}."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+data/stage1_composition_puma96.csv (validate_by_puma.py).  Output: scenarios/validation_2026/reports/article/figures/fig_val_pop_puma.{pdf,png}."""
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import sys, numpy as np, pandas as pd
-V = f"{WORKSPACE}"; sys.path.insert(0, f"{MILES_HOME}/reports")
+V = f"{WORKSPACE}"; sys.path.insert(0, f"{GLATSIM_HOME}/reports")
 import paperstyle as ps
 from matplotlib.lines import Line2D
-R = pd.read_csv(f"{V}/data/stage1_composition_puma96.csv"); R["bin"] = R["bin"].astype(str)
+R = pd.read_csv(f"{V}/scenarios/validation_2026/data/stage1_composition_puma96.csv"); R["bin"] = R["bin"].astype(str)
 ST = {24: "Maryland", 11: "District of Columbia", 10: "Delaware", 42: "Pennsylvania", 51: "Virginia", 54: "West Virginia"}
 COL = dict(zip(ST, ps.CAT))
 PAN = [("household size", "1", "One person"), ("household size", "5", "5+ persons"), ("autos", "0", "No car"),
@@ -32,4 +32,4 @@ print(pd.DataFrame(rows).round(3).to_string(index=False))
 h = [Line2D([], [], ls="", marker="o", color=COL[s], markersize=5, label=f"{n} ({int((R[R.table == 'sex'].drop_duplicates(['state', 'puma']).state == s).sum())})") for s, n in ST.items()]
 h += [Line2D([], [], color=ps.INK2, lw=0.8, label="Equality"), Line2D([], [], color=ps.INK2, lw=0.8, ls="--", label="Fitted line")]
 fig.legend(handles=h, loc="outside lower center", ncol=4)
-ps.finish(fig, f"{V}/5_reports/article/figures/fig_val_pop_puma", panel_labels="abcdef")
+ps.finish(fig, f"{V}/scenarios/validation_2026/reports/article/figures/fig_val_pop_puma", panel_labels="abcdef")

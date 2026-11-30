@@ -1,6 +1,6 @@
-# base_v8 (2026-11-16b): copy of base_v7/b01_workplace_v7.py with v7 -> v8 (hhfix population 1_vae/output_v8); nothing else changed
+# base_v8 (2026-11-16b): copy of base_v7/b01_workplace_v7.py with v7 -> v8 (hhfix population VAE/output_v8); nothing else changed
 #!/usr/bin/env python3
-# base_v8 (2026-11-15d) copy of 1_vae/workplace_balanced.py: reads 1_vae/output_v8, writes 1_vae/vae_outputs_v8/05_workplace and data/stage1_workplace_check_v8.csv; nothing else changed
+# base_v8 (2026-11-15d) copy of VAE/workplace_balanced.py: reads VAE/output_v8, writes VAE/vae_outputs_v8/05_workplace and data/stage1_workplace_check_v8.csv; nothing else changed
 """Workplace assignment for the corrected population, doubly constrained to observed data (replaces the VAE pipeline's sequential
 allocator, whose friction-only draw left filled jobs by county at 0.71-1.04 of LODES):
   origins      O_i = employed persons by home zone (corrected population)
@@ -11,25 +11,25 @@ allocator, whose friction-only draw left filled jobs by county at 0.71-1.04 of L
                      the mean reported home-work travel time of car-driver trips in the 2023 household travel survey
   T_ij = A_i O_i B_j D_j f(t_ij) by iterative balancing (Furness); each home zone's workers are drawn to destinations with a
   multinomial on T_ij / O_i, so column sums match D_j up to sampling noise.
-Outputs (same layout as VAE step 05): 1_vae/vae_outputs_v8/05_workplace/{jj,workplace}.parquet and data/stage1_workplace_check_v8.csv
+Outputs (same layout as VAE step 05): VAE/vae_outputs_v8/05_workplace/{jj,workplace}.parquet and data/stage1_workplace_check_v8.csv
 (jobs by county vs LODES, same-county share, commute-time distribution vs survey)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, numpy as np, h5py, json, os
-ROOT = PROJECT_ROOT; V = f"{WORKSPACE}"; OUT = f"{V}/1_vae/vae_outputs_v8/05_workplace"; os.makedirs(OUT, exist_ok=True)
+ROOT = PROJECT_ROOT; V = f"{WORKSPACE}"; OUT = f"{V}/VAE/vae_outputs_v8/05_workplace"; os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(0)
 # ---- skim
 h = h5py.File(f"{ABIT_HOME}/input/mito_los/skims/traveltime_auto.omx", "r"); T = h["data/mat1"][:]; ids = h["lookup/destinations"][:]; idx = {int(z): i for i, z in enumerate(ids)}; n = len(ids)
 import sys; KM = "km" in sys.argv   # deterrence and target on network distance (km) instead of AM-peak time: the survey's reported driving distance
 Dk = h5py.File(f"{ABIT_HOME}/input/mito_los/skims/distance_auto.omx", "r")["data/mat1"][:] / 1000.0   # metres -> km
 # ---- workers by home zone
-hh = pd.read_parquet(f"{V}/1_vae/output_v8/hh.parquet", columns=["hh_id", "zone_id"]); pp = pd.read_parquet(f"{V}/1_vae/output_v8/pp.parquet", columns=["pp_id", "hh_id", "occupation"])
+hh = pd.read_parquet(f"{V}/VAE/output_v8/hh.parquet", columns=["hh_id", "zone_id"]); pp = pd.read_parquet(f"{V}/VAE/output_v8/pp.parquet", columns=["pp_id", "hh_id", "occupation"])
 emp = pp[pp.occupation == 1].merge(hh, on="hh_id"); emp = emp[emp.zone_id.isin(idx)]; emp["i"] = emp.zone_id.map(idx)
 O = np.bincount(emp.i, minlength=n).astype(float)
 # ---- jobs by zone
-F = pd.read_csv(f"{V}/1_vae/output/employment_2016_lodes.csv"); F = F[F.SMZ.isin(idx)]; D = np.zeros(n)
-RATE = json.load(open(f"{V}/1_vae/vacancy_rate.json"))["job_openings_rate_2016"]
+F = pd.read_csv(f"{V}/VAE/output/employment_2016_lodes.csv"); F = F[F.SMZ.isin(idx)]; D = np.zeros(n)
+RATE = json.load(open(f"{V}/VAE/vacancy_rate.json"))["job_openings_rate_2016"]
 D[[idx[z] for z in F.SMZ]] = F.TOT2016.values.astype(float); D[[idx[z] for z in F.SMZ[F.State == 24]]] *= (1 - RATE)   # Maryland: filled jobs only (vacancies added later)
 md = np.zeros(n, bool); md[[idx[z] for z in F.SMZ[F.State == 24]]] = True
 other = ~md; scale = (O.sum() - D[md].sum()) / D[other].sum(); D[other] *= scale
@@ -47,8 +47,8 @@ if KM: X, target_x, unit = Dk, target_km, "km"
 else: X, target_x, unit = T, target_mean, "min"
 # ---- third constraint: county-to-county commuting flows (ACS 2016-2020, workers by residence and workplace county), for all
 #      county pairs inside the zone system; each home county's ACS flow shares are applied to that county's synthetic workers
-zs0 = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv").set_index("ZoneId"); zc = np.array([int(zs0.COUNTYFIPS[int(z)]) for z in ids])
-acs = pd.read_excel(f"{ROOT}/I695_pricing/data/census/acs_commuting_flows_2016_2020.xlsx", header=None, skiprows=8, dtype=str).iloc[:, [0, 1, 4, 5, 8]]
+zs0 = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv").set_index("ZoneId"); zc = np.array([int(zs0.COUNTYFIPS[int(z)]) for z in ids])
+acs = pd.read_excel(f"{ROOT}/scenarios/i695_pricing/data/census/acs_commuting_flows_2016_2020.xlsx", header=None, skiprows=8, dtype=str).iloc[:, [0, 1, 4, 5, 8]]
 acs.columns = ["hs", "hc", "ws", "wc", "nw"]; acs = acs.dropna(subset=["hs", "hc", "ws", "wc", "nw"]); acs = acs[acs.hc.str.strip().str.isdigit() & acs.wc.str.strip().str.isdigit()]; acs["nw"] = pd.to_numeric(acs.nw, errors="coerce")
 acs["h"] = (acs.hs.str.zfill(2) + acs.hc.str.zfill(3)).astype(int); acs["w"] = (acs.ws.str[-2:].str.zfill(2) + acs.wc.str.zfill(3)).astype(int)
 cset = set(zc.tolist()); acs = acs[acs.h.isin(cset) & acs.w.isin(cset)]
@@ -88,13 +88,13 @@ emp["zone"] = ids[dest]; emp["id"] = np.arange(1, len(emp) + 1)
 jj = emp[["id", "zone", "pp_id"]].rename(columns={"pp_id": "personId"}).assign(type="job"); jj.to_parquet(f"{OUT}/jj.parquet", index=False)
 pd.DataFrame({"pp_id": emp.pp_id.values, "workplace": emp.id.values}).to_parquet(f"{OUT}/workplace.parquet", index=False)
 # ---- checks
-zs = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv").set_index("ZoneId"); emp["t"] = T[emp.i.values, dest]; emp["km"] = Dk[emp.i.values, dest]
+zs = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv").set_index("ZoneId"); emp["t"] = T[emp.i.values, dest]; emp["km"] = Dk[emp.i.values, dest]
 emp["home_cty"] = emp.zone_id.map(zs.COUNTYFIPS); emp["work_cty"] = emp.zone.map(zs.COUNTYFIPS)
 mdres = emp[emp.zone_id.map(zs.STFIPS) == 24]
 same = (mdres.home_cty == mdres.work_cty).mean(); bmr = mdres[mdres.home_cty.isin([24003, 24005, 24013, 24025, 24027, 24510]) & mdres.work_cty.isin([24003, 24005, 24013, 24025, 24027, 24510])]
 mod_pmf = emp.groupby(emp.t.round().clip(1, 120)).size(); mod_pmf = mod_pmf / mod_pmf.sum()
 ks = np.abs(mod_pmf.reindex(range(1, 121), fill_value=0).cumsum() - obs_pmf.reindex(range(1, 121), fill_value=0).cumsum()).max()
-jobs_cty = emp.groupby("work_cty").size(); lodes = F[F.State == 24].groupby("FIPS").TOT2016.sum() * (1 - json.load(open(f"{V}/1_vae/vacancy_rate.json"))["job_openings_rate_2016"])
+jobs_cty = emp.groupby("work_cty").size(); lodes = F[F.State == 24].groupby("FIPS").TOT2016.sum() * (1 - json.load(open(f"{V}/VAE/vacancy_rate.json"))["job_openings_rate_2016"])
 chk = pd.DataFrame({"filled_jobs": jobs_cty, "lodes_2016": lodes}).dropna(); chk["ratio"] = chk.filled_jobs / chk.lodes_2016
 print(f"Maryland residents working in their own county: {same:.3f} (survey 2023: 0.58; ACS 2016-20 flows: 0.625 incl. work-from-home); six-county residents working in the six counties: {(bmr.home_cty == bmr.work_cty).mean():.3f}")
 mod_km_pmf = emp.groupby(emp.km.round().clip(1, 150)).size(); mod_km_pmf = mod_km_pmf / mod_km_pmf.sum()
@@ -103,4 +103,4 @@ print(f"commute time: modelled mean {emp.t.mean():.1f} min, median {emp.t.median
 print(f"commute distance: modelled mean {emp.km.mean():.1f} km, median {emp.km.median():.1f} (survey mean {target_km:.1f}); KS {ks_km:.3f}")
 print(f"filled jobs by Maryland county / LODES 2016: median {chk.ratio.median():.3f}, range {chk.ratio.min():.3f}-{chk.ratio.max():.3f}")
 chk.assign(same_county_share=same, six_county_share=(bmr.home_cty == bmr.work_cty).mean(), county_pair_corr=np.corrcoef(S[mask], Ctar[mask])[0, 1], county_pair_mean_abs_dev=np.abs(S[mask] / Ctar[mask] - 1).mean(),
-           beta=beta, deterrence_unit=unit, mean_commute=emp.t.mean(), ks=ks, mean_commute_km=emp.km.mean(), survey_mean_km=target_km, ks_km=ks_km).to_csv(f"{V}/data/stage1_workplace_check_v8.csv")
+           beta=beta, deterrence_unit=unit, mean_commute=emp.t.mean(), ks=ks, mean_commute_km=emp.km.mean(), survey_mean_km=target_km, ks_km=ks_km).to_csv(f"{V}/scenarios/validation_2026/data/stage1_workplace_check_v8.csv")

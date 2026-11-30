@@ -1,6 +1,6 @@
 # Destinations and stops
 
-Location models of DAYMAP (Daily Activity Model for Agent Plans) over the full choice set of 1,588 zones, estimated on the survey estimation half. Each model has one attraction variable, entered as its own log term, β ln(1 + x), and ln zone area where a density term would otherwise be needed. The four stop models read the logsum of the tour mode models and are estimated again whenever those models change.
+Location models of TOMO (Tour-based Mobility Orchestrator) over the full choice set of 1,588 zones, estimated on the survey estimation half. Each model has one attraction variable, entered as its own log term, β ln(1 + x), and ln zone area where a density term would otherwise be needed. The four stop models read the logsum of the tour mode models and are estimated again whenever those models change.
 
 !!! note "Reading the tables"
     Coefficient: maximum-likelihood estimate, with significance stars \*\*\* p < 0.01, \*\* p < 0.05, \* p < 0.10; robust (sandwich) standard error; two-sided p-value. N: observations; K: estimated parameters; LL(β̂): log-likelihood at the estimates; ρ̄²: adjusted rho-square. Hold-out: fit on the held-out half of the data, which was also used in the specification search. "Reference": the omitted category; "—": removed from the model.
@@ -9,7 +9,7 @@ Location models of DAYMAP (Daily Activity Model for Agent Plans) over the full c
 
 One logit for shopping, recreation, accompanying and other errands, from home, with a scale for each purpose. Level of service: piecewise car distance and car generalised time.
 
-<!-- est:DAYMAP/01_primary_destination_pooled -->
+<!-- est:TOMO/01_primary_destination_pooled -->
 
 <div class="estfit"><span>N = 14,341</span><span>K = 61</span><span>LL(β̂) = −49,427.5</span><span>ρ̄² = 0.532</span><span>Hold-out: LL per record −3.370</span></div>
 
@@ -112,7 +112,7 @@ One logit for shopping, recreation, accompanying and other errands, from home, w
 
 Location of an intermediate shopping stop by its detour between the previous location and the next anchor, with the logsum of the tour mode models over the detour.
 
-<!-- est:DAYMAP/02_stop_shopping -->
+<!-- est:TOMO/02_stop_shopping -->
 
 <div class="estfit"><span>N = 3,979</span><span>K = 22</span><span>LL(β̂) = −9,967.0</span><span>ρ̄² = 0.659</span><span>Hold-out: LL per record −2.526</span></div>
 
@@ -158,7 +158,7 @@ Location of an intermediate shopping stop by its detour between the previous loc
 
 Location of an intermediate recreation stop.
 
-<!-- est:DAYMAP/03_stop_recreation -->
+<!-- est:TOMO/03_stop_recreation -->
 
 <div class="estfit"><span>N = 5,064</span><span>K = 20</span><span>LL(β̂) = −15,846.5</span><span>ρ̄² = 0.575</span><span>Hold-out: LL per record −3.201</span></div>
 
@@ -202,7 +202,7 @@ Location of an intermediate recreation stop.
 
 Location of an intermediate drop-off or pick-up stop.
 
-<!-- est:DAYMAP/04_stop_accompanying -->
+<!-- est:TOMO/04_stop_accompanying -->
 
 <div class="estfit"><span>N = 3,515</span><span>K = 21</span><span>LL(β̂) = −12,483.1</span><span>ρ̄² = 0.517</span><span>Hold-out: LL per record −3.386</span></div>
 
@@ -247,7 +247,7 @@ Location of an intermediate drop-off or pick-up stop.
 
 Location of an intermediate stop for other errands.
 
-<!-- est:DAYMAP/05_stop_other -->
+<!-- est:TOMO/05_stop_other -->
 
 <div class="estfit"><span>N = 8,055</span><span>K = 19</span><span>LL(β̂) = −24,638.9</span><span>ρ̄² = 0.585</span><span>Hold-out: LL per record −3.028</span></div>
 
@@ -290,7 +290,7 @@ Location of an intermediate stop for other errands.
 
 Location of the first stop of an outing that starts and ends at the workplace.
 
-<!-- est:DAYMAP/06_outing_first_stop_destination -->
+<!-- est:TOMO/06_outing_first_stop_destination -->
 
 <div class="estfit"><span>N = 1,180</span><span>K = 10</span><span>LL(β̂) = −3,112.3</span><span>ρ̄² = 0.663</span><span>Hold-out: LL per record −2.707</span></div>
 
@@ -324,7 +324,7 @@ Location of the first stop of an outing that starts and ends at the workplace.
 
 Location of work-business episodes, with home and workplace as anchors.
 
-<!-- est:DAYMAP/07_work_business_usual_workplace -->
+<!-- est:TOMO/07_work_business_usual_workplace -->
 
 <div class="estfit"><span>N = 1,539</span><span>K = 17</span><span>LL(β̂) = −8,442.4</span><span>ρ̄² = 0.309</span><span>Hold-out: LL per record −5.557</span></div>
 
@@ -364,7 +364,7 @@ Location of work-business episodes, with home and workplace as anchors.
 
 Location of work-business episodes of persons without a usual workplace.
 
-<!-- est:DAYMAP/08_work_business_other_persons -->
+<!-- est:TOMO/08_work_business_other_persons -->
 
 <div class="estfit"><span>N = 1,259</span><span>K = 16</span><span>LL(β̂) = −6,819.3</span><span>ρ̄² = 0.292</span><span>Hold-out: LL per record −5.625</span></div>
 
@@ -406,7 +406,7 @@ Location of work-business episodes of persons without a usual workplace.
 
 Location of the work trips of persons whose usual workplace is home.
 
-<!-- est:DAYMAP/09_work_trips_home_workers -->
+<!-- est:TOMO/09_work_trips_home_workers -->
 
 <div class="estfit"><span>N = 366</span><span>K = 5</span><span>LL(β̂) = −1,640.9</span><span>ρ̄² = 0.430</span><span>Hold-out: LL per record −4.389</span></div>
 
@@ -435,7 +435,7 @@ Location of the work trips of persons whose usual workplace is home.
 
 One pooled model for school episodes of persons without a school record and daycare of children under 5, with a purpose scale.
 
-<!-- est:DAYMAP/10_school_daycare_without_record_pooled -->
+<!-- est:TOMO/10_school_daycare_without_record_pooled -->
 
 <div class="estfit"><span>N = 846</span><span>K = 9</span><span>LL(β̂) = −3,798.5</span><span>ρ̄² = 0.440</span><span>Hold-out: LL per record −4.396</span></div>
 

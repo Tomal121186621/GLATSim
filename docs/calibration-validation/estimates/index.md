@@ -1,6 +1,6 @@
 # Estimated models
 
-Every estimated choice model of MILES with its full results. Each page groups the models of one stage. The fit of all
+Every estimated choice model of GLATSim with its full results. Each page groups the models of one stage. The fit of all
 models side by side is on [Estimation](../estimation.md).
 
 | Page | Models |

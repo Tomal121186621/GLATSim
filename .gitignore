@@ -8,5 +8,5 @@ site/
 *.xml.gz
 *.csv.gz
 *.omx
-miles.toml
+glatsim.toml
 *.egg-info/

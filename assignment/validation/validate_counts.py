@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Count validation of the MATSim 2024 stage (validation study, 2026-11-02): five assignment seeds against the MDOT SHA 2024 counts.
 
-Model   : residents of the Baltimore region only (DAYMAP 2024 replication closest to the median, BMR residents, no cordon gateways,
+Model   : residents of the Baltimore region only (TOMO 2024 replication closest to the median, BMR residents, no cordon gateways,
           no external-external, background or truck traffic), network 2024 (Key Bridge closed), harbor tunnel tolls, USDOT value
           of time, 10 % sample, 100 iterations, seeds 1-5.  Nothing is fitted to the counts.
           Link volume (the bus fix of PRICING_HOME/00_research/validation_core.py): cars = (final link stats, averaged over iterations
@@ -17,13 +17,13 @@ Standards: FDOT 2008 %RMSE by volume group and volume/count by facility (Tenness
           by volume (Tennessee Table 6); UK TAG M3.1: GEH < 5 for > 85 % of hourly flows.
 Seeds   : every statistic per seed, then mean, s.d. and the range over the seeds (smallest to largest; the *_p5 / *_p95 columns hold the min and max).
 Run     : python3 validate_counts.py   (env RUN_ROOT, IT, SEEDS for tests) -> data/*.csv, data/tables.json, figures/*.pdf|png"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, re, json, glob, gzip, warnings, numpy as np, pandas as pd; warnings.filterwarnings("ignore")
-V = f"{WORKSPACE}"; H = f"{V}/4_matsim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
-sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps
-RUN_ROOT = os.environ.get("RUN_ROOT", f"{V}/pipeline/runs/matsim"); IT = int(os.environ.get("IT", "100"))
+V = f"{WORKSPACE}"; H = f"{V}/MATSim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
+sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps
+RUN_ROOT = os.environ.get("RUN_ROOT", f"{V}/scenarios/validation_2026/pipeline/runs/matsim"); IT = int(os.environ.get("IT", "100"))
 LH = os.environ.get("LINK_HOURS", f"{H}/data/link_hours"); OUTB = os.environ.get("OUT", H); DATA = f"{OUTB}/data"; FIG = f"{OUTB}/figures"; os.makedirs(DATA, exist_ok=True); os.makedirs(FIG, exist_ok=True)
 SEEDS = [int(s) for s in os.environ["SEEDS"].split(",")] if os.environ.get("SEEDS") else sorted({int(m.group(1)) for f in glob.glob(f"{LH}/link_hours_s*.csv.gz") if (m := re.search(r"link_hours_s(\d+)\.csv\.gz$", f))})
 EXP = 10; Z90 = 1.645
@@ -48,8 +48,8 @@ def model_seed(s):
     return car, bus.reindex(LS.index).fillna(0)
 
 def stations():
-    M = pd.read_csv(f"{V}/data/count_stations_matched.csv", dtype={"link_NE": str, "link_SW": str})
-    Sp = pd.read_csv(f"{V}/data/count_stations_split.csv")[["LOCATION_ID", "split"]]
+    M = pd.read_csv(f"{V}/scenarios/validation_2026/data/count_stations_matched.csv", dtype={"link_NE": str, "link_SW": str})
+    Sp = pd.read_csv(f"{V}/scenarios/validation_2026/data/count_stations_split.csv")[["LOCATION_ID", "split"]]
     A = M.merge(Sp, on="LOCATION_ID")                       # matched, unambiguous, with a 2024 count
     g = json.load(open(f"{PRICING_HOME}/data/mdot_aadt_statewide_2015-2024.geojson"))
     P = pd.DataFrame([f["properties"] for f in g["features"]]).drop_duplicates("LOCATION_ID").set_index("LOCATION_ID")
@@ -146,7 +146,7 @@ def seed_tables(A0, B=None):
 def counters(car, bus):
     TG = pd.read_csv(f"{PRICING_HOME}/data/corridor_fit/targets_v7.csv"); TG = TG[(TG.kind == "hourly") & (TG.hour >= 0)].copy()
     TG["lk"] = TG.links.astype(str).str.replace("|", ";").str.split(";")
-    M = pd.read_csv(f"{V}/data/count_stations_matched.csv", dtype={"link_NE": str, "link_SW": str})
+    M = pd.read_csv(f"{V}/scenarios/validation_2026/data/count_stations_matched.csv", dtype={"link_NE": str, "link_SW": str})
     l2s = {}
     for r in M.itertuples():
         for l in (r.link_NE, r.link_SW):

@@ -20,7 +20,7 @@ ap.add_argument("--seeds", nargs="+", default=[f"oos_respec_s{i}" for i in range
 ap.add_argument("--mean", default="oos_respec_mean")
 ap.add_argument("--calib", default="calib_respecF_r4")
 ap.add_argument("--test-window", default="2021-2024")
-ap.add_argument("--seed-choice", default=f"{V}/side_experiments/respec_2026-11/engine_check/tables/p01_seed_choice.csv")
+ap.add_argument("--seed-choice", default=f"{V}/scenarios/validation_2026/experiments/respec_2026-11/engine_check/tables/p01_seed_choice.csv")
 ap.add_argument("--acs-commute", default=f"{V}/3_abit/temporal_2024/data")
 ap.add_argument("--out", default=f"{OUTDIR}/silo_validation.pdf")
 ap.add_argument("--work", default=f"{OUTDIR}/work/silo")
@@ -301,7 +301,7 @@ P = T.pop(); Pl = P[P.year == T.yl].set_index("county")
 J = T.R[(T.R.section == "D jobs") & T.md & (T.R.year == T.yl)].groupby("geo")[["model", "observed"]].sum(); J.index = J.index.astype(int)
 Dc = T.constr(); Cc = C.constr()
 Pc = C.pop(); Pcl = Pc[Pc.year == C.yl].set_index("county")
-pep = pd.read_csv(f"{V}/data/raw/pep/co-est2025-alldata.csv", encoding="latin-1", dtype={"STATE": str, "COUNTY": str}); pep = pep[(pep.SUMLEV == 50) & (pep.STATE == "24")]
+pep = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/pep/co-est2025-alldata.csv", encoding="latin-1", dtype={"STATE": str, "COUNTY": str}); pep = pep[(pep.SUMLEV == 50) & (pep.STATE == "24")]
 pep = pep.set_index((pep.STATE + pep.COUNTY).astype(int))[f"POPESTIMATE{T.yl}"]
 rows = []
 order = Pl.sort_values("observed", ascending=False).index

@@ -2,9 +2,9 @@
 """Workplace choice: household car availability x car time on the simplified model S3 (2026-11-17).  car0 = household without a
 car, car1 = fewer cars than workers... as the car segment of the estimation data (car_seg 0 / 1; 2 = enough cars, reference); centred
 like the other time interactions.  Kept if BIC falls and the hold-out LL rises.   ->  w09_fit.csv, w09_coef.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 from scipy.stats import norm

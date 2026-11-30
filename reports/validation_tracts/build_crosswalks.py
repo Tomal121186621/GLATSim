@@ -8,13 +8,13 @@ Outputs (out/):  blocks2020.parquet  (block, tract, county, zone, pop, gq, hhpop
                  blocks2010.parquet  (block10, tract10, zone, hu_occ10)
                  lodes_block_zone.parquet (every MD 2020 block: block, tract, zone)  -- for LODES WAC/OD
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, geopandas as gpd, numpy as np, os
 from shapely import points
 ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"
-RAW = f"{V}/data/raw"; OUT = f"{V}/5_reports/validation_tracts/out"; os.makedirs(OUT, exist_ok=True)
+RAW = f"{V}/scenarios/validation_2026/data/raw"; OUT = f"{V}/scenarios/validation_2026/reports/validation_tracts/out"; os.makedirs(OUT, exist_ok=True)
 CTY = ["24003", "24005", "24013", "24025", "24027", "24510"]
 Z = gpd.read_file(f"{ABIT_HOME}/input/mito_los/Zonal/SMZ_RMZ_02152011inMSTM_EPSG26918.shp").to_crs(4326)[["SMZRMZ", "geometry"]].rename(columns={"SMZRMZ": "zone"})
 

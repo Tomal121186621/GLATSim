@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copy of side_experiments/respec_2026-11/step_by_step/workplace/w03_steps.py
+# Copy of scenarios/validation_2026/experiments/respec_2026-11/step_by_step/workplace/w03_steps.py
 # (manual-estimation package; only file paths changed, marked "# PATH (package)")
 """Workplace choice, step 0 (existing models) and step 3 (main effects in the order of the literature review).
 All models on the estimation half; fit compared by BIC on the sampled choice sets and by the full-set log-likelihood per worker
@@ -10,7 +10,7 @@ import numpy as np, pandas as pd
 import wdc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-V = os.environ.get("MILES_WORKSPACE", "")
+V = os.environ.get("GLATSIM_WORKSPACE", "")
 TPER = ["t*female", "t*young", "t*old", "t*g1", "t*g3", "t*g4", "t*lic", "t*hhs", "t*rurh", "t*kids", "t*w2"]
 CURRENT = (["t", "lt", "t*female", "t*young", "t*old", "t*g1", "t*g3", "t*g4", "t*lic", "t*hhs", "t*rurh", "ls", "intra", "cc", "cs",
             "cs*g4", "cs*hva", "dcw", "reg_bc", "reg_mopg", "reg_dcr", "reg_nvc", "reg_nvo", "reg_mdo", "reg_oth",
@@ -28,7 +28,7 @@ STEPS = [("W1", "size term only (four job types)", [], False),
 def silo_rule():
     """original SILO rule at zone level: P(j) proportional to f(t_hj) x jobs_j, f = 'Utility' column of the survey commute-time
     curve (0 beyond 200 min, as in the code; a floor of 1e-12 keeps the log finite)"""
-    f = pd.read_csv(f"{V}/2_silo/input/hts_work_tripLengthFrequencyDistribution.csv").set_index("TravelTime").Utility
+    f = pd.read_csv(f"{V}/SILO/input/hts_work_tripLengthFrequencyDistribution.csv").set_index("TravelTime").Utility
     fv = np.zeros(201); fv[f.index.values] = f.values
     P = wdc.persons(True); tot = 0.0; zero = 0; jobs = wdc.JOBS[wdc.AZ].sum(1)
     for s in range(0, len(P["g"]), 500):

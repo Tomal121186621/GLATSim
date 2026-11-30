@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Unit check of the schools step of the chain (landuse/schools/assign_schools.py with --coefficients
-2_silo/schoolchoice/apply/school_choice_coefficients_respec.csv) against the estimation utility of the final school models (l07,
+SILO/schoolchoice/apply/school_choice_coefficients_respec.csv) against the estimation utility of the final school models (l07,
 school_likelihood Design 'full'):
 for 60 students per segment of the estimation half, every (student, possible home zone) row, a synthetic person file places one student
 of the same type (car availability, income group, sex, band) at that home zone; assign_schools.py --dump-utilities writes V_hkj = mu ln S_hkj +
 sum b x over all school zones of the band (no shadow prices), compared with V_hj of the estimation code (mu ln S + X b).
     python3 landuse/checks/check_school_location.py <scratch dir>   ->  c04_school_check.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, subprocess
 import numpy as np, pandas as pd
-V = f"{WORKSPACE}"; SCD = f"{V}/2_silo/schoolchoice"   # school-choice data (apply/, work/)
-HERE = f"{V}/side_experiments/respec_2026-11/engine_check"; SCR = sys.argv[1] if len(sys.argv) > 1 else HERE   # outputs (workspace)
+V = f"{WORKSPACE}"; SCD = f"{V}/SILO/schoolchoice"   # school-choice data (apply/, work/)
+HERE = f"{V}/scenarios/validation_2026/experiments/respec_2026-11/engine_check"; SCR = sys.argv[1] if len(sys.argv) > 1 else HERE   # outputs (workspace)
 L = f"{ESTIMATION_RESULTS}/locations"
-sys.path.insert(0, f"{MILES_HOME}/landuse/schools"); import school_likelihood as G; import school_stepwise as S4   # noqa: E402
+sys.path.insert(0, f"{GLATSIM_HOME}/landuse/schools"); import school_likelihood as G; import school_stepwise as S4   # noqa: E402
 SEGB = {"k8": "k8", "hs": "hs", "col": "college"}; AGE = {"elementary": 8, "middle": 12, "high": 15, "postsec": 20}; INC = {1: 20000, 2: 57500, 3: 100000, 4: 200000}
 
 
@@ -22,7 +22,7 @@ def v64(D, c, r, A):
     """estimation utility of row r over zones A recomputed in double precision (school_likelihood holds times, terms and sizes in float32)"""
     import school_common as SC
     if "T64" not in G.__dict__:
-        sk = pd.read_csv(f"{V}/2_silo/input/skims/auto_peak_time.csv.gz"); zi = SC.zidx(); T = np.full((G.NZ, G.NZ), np.nan)
+        sk = pd.read_csv(f"{V}/SILO/input/skims/auto_peak_time.csv.gz"); zi = SC.zidx(); T = np.full((G.NZ, G.NZ), np.nan)
         T[zi[sk.FROM].values, zi[sk.TO].values] = sk.VALUE.values; G.T64 = T; G.M64 = {}
     seg = D.seg; i = D.rec[r]; h = D.h[r]; b = D.band[i]; t = G.T64[h, A]
     if seg == "col": NK = np.stack([G.SIZE[b].get(k, np.zeros(G.NZ))[A] for k in D.comps]).astype(float)
@@ -82,8 +82,8 @@ def main():
             pp.append(dict(id=pid, hhID=h, age=40, gender=1, occupation=1, driversLicense="True", income=INC[r.g] / drivers)); pid += 1
     for n, x in (("pp", pp), ("hh", hh), ("dd", dd)): pd.DataFrame(x).to_csv(f"{SCR}/c04_{n}.csv", index=False)
     out = f"{SCR}/c04_dump.csv"
-    r = subprocess.run(["python3", f"{MILES_HOME}/landuse/schools/assign_schools.py", "--pp", f"{SCR}/c04_pp.csv", "--hh", f"{SCR}/c04_hh.csv", "--dd", f"{SCR}/c04_dd.csv",
-                        "--schools", f"{V}/2_silo/input/schools_2016.csv", "--year", "2016", "--out", f"{SCR}/c04_out", "--align", "0",
+    r = subprocess.run(["python3", f"{GLATSIM_HOME}/landuse/schools/assign_schools.py", "--pp", f"{SCR}/c04_pp.csv", "--hh", f"{SCR}/c04_hh.csv", "--dd", f"{SCR}/c04_dd.csv",
+                        "--schools", f"{V}/SILO/input/schools_2016.csv", "--year", "2016", "--out", f"{SCR}/c04_out", "--align", "0",
                         "--coefficients", f"{SCD}/apply/school_choice_coefficients_respec.csv", "--dump-utilities", out], capture_output=True, text=True)
     if r.returncode: raise SystemExit(r.stdout[-3000:] + r.stderr[-3000:])
     Dm = pd.read_csv(out)

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Coefficient set with one attraction variable per destination model (2026-11-17): a copy of coef_respec_v2_C (the set of the current 2024 runs) with dest_choice_mnl.csv
-rebuilt from side_experiments/respec_2026-11/step_by_step/size_logs/final_single_coef.csv (s_single.py, chosen variants in
+rebuilt from scenarios/validation_2026/experiments/respec_2026-11/step_by_step/size_logs/final_single_coef.csv (s_single.py, chosen variants in
 final_single_fit.csv).  The engine's size term mu_size ln(1 + sum_c w_c x_c) with the one variable at weight 1 and mu_size = beta is
 beta ln(1 + x); ln(zone area) is the zone variable lnarea (MarylandDestinationChoice, 2026-11-17).  Pooled models: the engine has no
 scale, so every coefficient of purpose p is scale_p x the V-unit estimate (as build_coef_respec.pooled_primary).  Stops: the
 sequential-anchor coefficients are also those of the two-anchor form (_stop), the logsum 'ls' is the engine's 'lstour'.
     python3 activity/build_parameters_single_attraction.py   ->  WORKSPACE/3_abit/coef_respec_v3 (its dest_choice_mnl.csv is activity/parameters/dest_choice_mnl.csv)"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, re, shutil, hashlib, json
 import numpy as np, pandas as pd
 A3 = f"{WORKSPACE}/3_abit"; V = WORKSPACE   # coefficient sets are built in the workspace
 SRC, OUT = f"{A3}/coef_respec_v2_C", f"{A3}/coef_respec_v3"
-FIN = f"{V}/side_experiments/respec_2026-11/step_by_step/size_logs/final_single_coef.csv"
+FIN = f"{V}/scenarios/validation_2026/experiments/respec_2026-11/step_by_step/size_logs/final_single_coef.csv"
 LIN_OK = re.compile(r"^(d_\d+_(\d+|inf)|dt_\d+_(\d+|inf)|d|dt|lnd|lndt|lnd_\w+|lndt_\w+|ctime|cgt|ls|lstour|intra|intra_a|intra_b|bc|dcz|va|othst|cbd|mix|lnarea|xcounty|xstate|ptav|ptav_car0)$")
 ABBR = {"SHOPPING": "S", "RECREATION": "R", "ACCOMPANY": "A", "OTHER": "O", "l02_nonstud": "N", "l01_daycare": "D"}
 STOP = {"s_shop": "SHOPPING", "s_rec": "RECREATION", "s_acc": "ACCOMPANY", "s_oth": "OTHER"}

@@ -2,13 +2,13 @@
 """Pick the SILO seed closest to the five-seed mean of the key 2024 outputs (smallest sum of squared relative deviations):
 MD county populations (24), MD households, MD employed persons, students by school band, mean commute (silo_final_tables_seeds.csv).
 Output: final_2024/seed_choice.csv, seed_choice_detail.csv."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, numpy as np
-V = f"{WORKSPACE}"; S = f"{V}/2_silo"; O = f"{V}/3_abit/final_2024"
+V = f"{WORKSPACE}"; S = f"{V}/SILO"; O = f"{V}/3_abit/final_2024"
 zc = pd.read_csv(f"{ABIT_HOME}/input/maryland/zone_attributes.csv").set_index("id").countyfips.astype(int)
-tab = pd.read_csv(f"{V}/data/silo_final_tables_seeds.csv")
+tab = pd.read_csv(f"{V}/scenarios/validation_2026/data/silo_final_tables_seeds.csv")
 rows = []
 for k in range(1, 6):
     F = f"{S}/run/base/scenOutput/oos_s{k}/microData/futureYears"; R = f"{S}/schoolchoice/runs/oos_s{k}/2024"

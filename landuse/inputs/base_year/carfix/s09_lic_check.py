@@ -1,12 +1,12 @@
 # base_v8 (2026-11-16b): copy of base_v7/carfix/s09_lic_check.py with v7 -> v8
 """base_v8 (2026-11-15d) copy of carfix_1115/s09_lic_check.py: 2016 files of run/base_v8."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 """Licence rate 16+ by age band x area in a SILO run (pp/hh/dd of each year) against the targets of input/drivers_license_targets_md.csv.
     python3 s09_lic_check.py <scenario> <years...>"""
 import sys, os, pandas as pd, numpy as np
-V = WORKSPACE; S = f"{V}/2_silo"
+V = WORKSPACE; S = f"{V}/SILO"
 name, years = sys.argv[1], [int(y) for y in sys.argv[2:]]; O = f"{S}/run/base/scenOutput/{name}/microData"
 z = pd.read_csv(f"{S}/input/zoneSystem.csv", usecols=["ZoneId", "COUNTYFIPS"]).set_index("ZoneId").COUNTYFIPS
 T = pd.read_csv(f"{S}/input/drivers_license_targets_md.csv")

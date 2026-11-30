@@ -160,7 +160,7 @@ print(f"connectivity: largest SCC holds {R.in_scc.mean():.2%} of car links ({np.
 jpath = f"{DATA}/osm_motorway_junctions.csv"
 if not os.path.exists(jpath):
     rows = []
-    for o in osmium.FileProcessor(f"{ROOT}/inputs/osm/maryland-latest.osm.pbf", osmium.osm.NODE).with_filter(osmium.filter.KeyFilter("highway")):
+    for o in osmium.FileProcessor(f"{ROOT}/scenarios/validation_2026/data/inputs/osm/maryland-latest.osm.pbf", osmium.osm.NODE).with_filter(osmium.filter.KeyFilter("highway")):
         if o.tags.get("highway") == "motorway_junction": rows.append((o.id, o.location.lon, o.location.lat, o.tags.get("ref", ""), o.tags.get("name", "")))
     J = pd.DataFrame(rows, columns=["node", "lon", "lat", "ref", "name"]); J = gpd.GeoDataFrame(J, geometry=gpd.points_from_xy(J.lon, J.lat), crs=4326).to_crs(CRS)
     J["x"] = J.geometry.x; J["y"] = J.geometry.y; J.drop(columns="geometry").to_csv(jpath, index=False)

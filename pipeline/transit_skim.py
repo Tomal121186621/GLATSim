@@ -9,7 +9,7 @@ network year, routed with MATSim's SwissRailRaptor (pipeline/TransitSkim.java on
      full schedule (ALL) and on the bus-only schedule (BUS); RAILSHARE = share of departures whose best path uses light rail,
      metro or MARC
   3. matrices in the conventions of the 2016 base skims: SILO transit_peak_time = ALL (1000 = no transit path, 5.0 intra-zonal);
-     DAYMAP bus_tt = BUS (1000, 5.0); DAYMAP rail_tt00 = ALL where the best path uses rail in at least half of the departures, else 0
+     TOMO bus_tt = BUS (1000, 5.0); TOMO rail_tt00 = ALL where the best path uses rail in at least half of the departures, else 0
      (0 = no rail path, 0 intra-zonal).  Pairs with an off-network endpoint keep the prior (the base skims); on-network pairs
      without a path are unreachable (1000 / 0) - the MTA feeds are the transit supply of the modelled region.
   4. output: <out_dir>/{transit_peak_time,bus_tt,rail_tt00}.csv.gz (FROM,TO,VALUE minutes; door to door), transit_peak_time_ivtwait.csv.gz
@@ -18,14 +18,14 @@ network year, routed with MATSim's SwissRailRaptor (pipeline/TransitSkim.java on
      raptor table <out_dir>/raptor_pairs.csv.gz.
 Usage: python pipeline/transit_skim.py <network_pt.xml.gz> <schedule.xml.gz> <vehicles.xml.gz> <out_dir> [--peak 7 9] [--step 15] [--radius 4000]
        [--extension 2000] [--threads 4] [--xmx 6g] [--prior-silo DIR] [--prior-abit DIR]"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import sys, os, re, gzip, json, time, argparse, subprocess, numpy as np, pandas as pd, geopandas as gpd
 from scipy.spatial import cKDTree
 ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"
-JAR = f"{MATSIM_HOME}/code/matsim-run/target/baltimore-matsim-1.0.jar"; CLASSES = f"{V}/pipeline/java/classes"; JAVA_SRC = f"{MILES_HOME}/pipeline/TransitSkim.java"   # compiled into WORKSPACE/pipeline/java/classes
-SHP = f"{ABIT_HOME}/input/mito_los/Zonal/SMZ_RMZ_02152011inMSTM_EPSG26918.shp"; ZONES_CSV = f"{V}/2_silo/input/zoneSystem.csv"
+JAR = f"{MATSIM_HOME}/code/matsim-run/target/baltimore-matsim-1.0.jar"; CLASSES = f"{V}/scenarios/validation_2026/pipeline/java/classes"; JAVA_SRC = f"{GLATSIM_HOME}/pipeline/TransitSkim.java"   # compiled into WORKSPACE/pipeline/java/classes
+SHP = f"{ABIT_HOME}/input/mito_los/Zonal/SMZ_RMZ_02152011inMSTM_EPSG26918.shp"; ZONES_CSV = f"{V}/SILO/input/zoneSystem.csv"
 UNREACH, INTRA = 1000.0, 5.0
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -33,7 +33,7 @@ ap.add_argument("network"); ap.add_argument("schedule"); ap.add_argument("vehicl
 ap.add_argument("--peak", nargs=2, type=float, default=[7, 9]); ap.add_argument("--step", type=float, default=15, help="departure draws every STEP minutes")
 ap.add_argument("--radius", type=float, default=1600, help="walk access/egress radius around a centroid [m]: one mile; the assignment router searches 4,000 m (sensitivity in TRANSIT_BUILD.md)"); ap.add_argument("--extension", type=float, default=0)
 ap.add_argument("--max-tt", type=float, default=180, help="minutes; a departure arriving later does not count, a pair needs half the departures within it"); ap.add_argument("--threads", type=int, default=4); ap.add_argument("--xmx", default="6g")
-ap.add_argument("--prior-silo", default=f"{V}/2_silo/input/skims"); ap.add_argument("--prior-abit", default=f"{V}/3_abit/skims")
+ap.add_argument("--prior-silo", default=f"{V}/SILO/input/skims"); ap.add_argument("--prior-abit", default=f"{V}/3_abit/skims")
 a = ap.parse_args(); os.makedirs(a.out_dir, exist_ok=True); t0 = time.time()
 JAVA = subprocess.run(["/usr/libexec/java_home", "-v", "21"], capture_output=True, text=True).stdout.strip() + "/bin/java"
 

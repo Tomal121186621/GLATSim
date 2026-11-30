@@ -7,9 +7,9 @@ hold-out (validation half, full choice set) as w06_respec.py; each step removes 
   S3  S2 without the time interactions that are not significant (children, two or more workers)
   S4  S3 without the job-type share x person terms (office share x income <40k / 125k+, retail share x age <30, industrial x woman)
     WDC_LOGSUM=logsum_new.npy python3 w07_simplify.py   ->  w07_fit.csv, w07_coef.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 from scipy.stats import norm

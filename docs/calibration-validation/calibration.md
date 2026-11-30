@@ -46,7 +46,7 @@ District share of Maryland workers remains a test against the ACS.
 
 ## Not calibrated
 
-- DAYMAP (Daily Activity Model for Agent Plans) is applied without frequency factors or constant adjustments.
+- TOMO (Tour-based Mobility Orchestrator) is applied without frequency factors or constant adjustments.
 - Residential location, workplace choice and school location are applied as estimated.
 - The transit router's weights for waiting, walking and transfers are taken from the literature.
 - The road network is not calibrated to counts.

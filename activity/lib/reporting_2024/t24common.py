@@ -1,4 +1,4 @@
-"""Shared definitions of the 2024 temporal validation of DAYMAP (3_abit/temporal_2024): paths, geography, the decoding of the
+"""Shared definitions of the 2024 temporal validation of TOMO (3_abit/temporal_2024): paths, geography, the decoding of the
 ACS journey-to-work variables, the episode-to-activity rule for the ATUS diaries and the activity measures computed in the
 same way for the model, the travel surveys and the time-use diaries.
 
@@ -7,15 +7,15 @@ start = arrival time, duration = departure of the next trip minus the arrival (n
 work, school, shopping, other, return home.  Model types: WORK, EDUCATION -> school, SHOPPING, HOME -> return home; RECREATION,
 ACCOMPANY, OTHER and SUBTOUR (work-based sub-tour stops) -> other.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, re, zipfile, io
 import numpy as np
 import pandas as pd
 
 ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"
-A3 = f"{V}/3_abit"; T24 = f"{A3}/temporal_2024"; RAW = f"{V}/data/raw"; DATA = f"{V}/data"
+A3 = f"{V}/3_abit"; T24 = f"{A3}/temporal_2024"; RAW = f"{V}/scenarios/validation_2026/data/raw"; DATA = f"{V}/scenarios/validation_2026/data"
 OUT = f"{T24}/data"                      # derived tables of this study
 # model under test (2026-10-23): T24_MODEL=final -> the model of record (TASHA-style generation with the estimated components,
 # behavioural set 3_abit/coef_tasha, frozen in temporal_2024/frozen_final); run and measure names carry the prefix 'fin_'.
@@ -26,7 +26,7 @@ MODEL = _os.environ.get("T24_MODEL", "frozen"); PFX = {"final": "fin_", "mc": "m
 RTS = f"{ABIT_HOME}/input/rts"
 ZONE_ATTR = f"{ABIT_HOME}/input/maryland/zone_attributes.csv"
 ZONES_SHP = f"{ABIT_HOME}/input/mito_los/Zonal/SMZ_RMZ_02152011inMSTM_EPSG26918.shp"
-PUMS1 = f"{RAW}/pums_2024_1yr"; PUMS5_2024 = f"{ROOT}/inputs/pums_2024_5yr"; PUMS5_2019 = f"{ROOT}/inputs/pums_2019_5yr"
+PUMS1 = f"{RAW}/pums_2024_1yr"; PUMS5_2024 = f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2024_5yr"; PUMS5_2019 = f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2019_5yr"
 CODELIST = f"{RAW}/pums_docs/ACSPUMS2024CodeLists.xls"; DICT24 = f"{RAW}/pums_docs/PUMS_Data_Dictionary_2024.csv"
 TYPES = ["WORK", "SCHOOL", "SHOPPING", "OTHER", "HOME"]
 TLAB = {"WORK": "Work", "SCHOOL": "School", "SHOPPING": "Shopping", "OTHER": "Other", "HOME": "Return home", "ALL": "Total"}

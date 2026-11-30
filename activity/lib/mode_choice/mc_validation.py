@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Tour mode shares of the DAYMAP runs (output/mc_tours.csv) against the RTS tours, 10 replications, and the figures of the mode
+"""Tour mode shares of the TOMO runs (output/mc_tours.csv) against the RTS tours, 10 replications, and the figures of the mode
 choice validation.
 
     python3 activity/lib/mode_choice/mc_validation.py tables      -> results/abit_mode_validation.csv, results/reallocation.csv
-    python3 activity/lib/mode_choice/mc_validation.py figures     -> 5_reports/figures/fig_mc_*.pdf/png (+ article/figures)
+    python3 activity/lib/mode_choice/mc_validation.py figures     -> scenarios/validation_2026/reports/figures/fig_mc_*.pdf/png (+ article/figures)
 
-Settings (Roorda et al. 2008 design; mode choice of the tours DAYMAP generates):
+Settings (Roorda et al. 2008 design; mode choice of the tours TOMO generates):
   verification  survey-population runs of the estimation half (run_survey/svy_est_<v>_s01..10), person weights of the half
   validation    survey-population runs of the held-out half (svy_val_<v>_s..), person weights
   chain         synthetic population, 5 % household sample (run/val_<v>_s..), unweighted, persons living in the counties of the
@@ -16,9 +16,9 @@ Groups: purpose of the main activity, one-way home - main distance band (car-dis
 car sufficiency (0 cars / fewer cars than drivers / cars >= drivers), household income group, home county, all.
 The observed-tour test (mode choice isolated) is mc_apply.py observed -> results/obs_validation.csv.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, CODE)
@@ -57,7 +57,7 @@ _SILO = {}
 
 def persons_silo():
     if "p" in _SILO: return _SILO["p"]
-    md = f"{V}/2_silo/input/microData"
+    md = f"{V}/SILO/input/microData"
     pp = pd.read_csv(f"{md}/pp_2016.csv", usecols=["id", "hhid", "driversLicense", "income"]) if False else pd.read_csv(f"{md}/pp_2016.csv")
     hc = "hhid" if "hhid" in pp else "hhID"
     pp["lic"] = pp.driversLicense.astype(str).str.lower().eq("true"); pp["inc_m"] = np.floor(pp.income / 12.0)
@@ -115,8 +115,8 @@ PLAB = {"WORK": "Work", "EDUCATION": "School", "SHOPPING": "Shopping", "RECREATI
 
 
 def figures():
-    sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps; import matplotlib.pyplot as plt
-    OUT = f"{V}/5_reports/figures"; ART = f"{V}/5_reports/article/figures"
+    sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps; import matplotlib.pyplot as plt
+    OUT = f"{V}/scenarios/validation_2026/reports/figures"; ART = f"{V}/scenarios/validation_2026/reports/article/figures"
     obs = pd.read_csv(f"{M.RES}/obs_validation.csv"); ab = pd.read_csv(f"{M.RES}/abit_mode_validation.csv")
     tests = [("validation", obs[(obs.setting == "validation") & (obs.variant == "behavioural")], "obs"), ("chain", ab[(ab.setting == "chain") & (ab.variant == "behav")], "chain")]
     def bars(ax, d, cats, labels, mode):

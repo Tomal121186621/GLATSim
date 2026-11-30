@@ -1,16 +1,16 @@
-# base_v8 (2026-11-16b): copy of base_v7/b04_schools_v7.py with v7 -> v8 (hhfix population 1_vae/output_v8); nothing else changed
+# base_v8 (2026-11-16b): copy of base_v7/b04_schools_v7.py with v7 -> v8 (hhfix population VAE/output_v8); nothing else changed
 #!/usr/bin/env python3
-# base_v8 (2026-11-15d) copy of 2_silo/schools/assign_students.py: persons/households/dwellings of input/microData/*_2016_v8a.csv; writes pp_2016_v8b.csv (v8a + schoolId), schools_v8.csv / schools_v8_2016.csv and data/schools_assignment_validation*_v8.csv (record files untouched; the engine recounts occupancy at setup)
+# base_v8 (2026-11-15d) copy of SILO/schools/assign_students.py: persons/households/dwellings of input/microData/*_2016_v8a.csv; writes pp_2016_v8b.csv (v8a + schoolId), schools_v8.csv / schools_v8_2016.csv and data/schools_assignment_validation*_v8.csv (record files untouched; the engine recounts occupancy at setup)
 """Stage 2b: give every 2016 synthetic student a school record (schoolId) by grade band, distance and capacity.
 
 Run with `python3 -I assign_students.py` from this folder (about 5 minutes, most of it reading and writing the
 12.5 million person records).
 
 Inputs
-  2_silo/input/microData/pp_2016.csv, hh_2016.csv, dd_2016.csv   persons (occupation 3 = STUDENT), household -> dwelling -> zone
-  2_silo/input/schools.csv                                       school records by grade band (build_schools.py)
-  2_silo/input/skims/auto_peak_time.csv.gz                       zone-to-zone car travel time, minutes (FROM,TO,VALUE)
-  2_silo/input/zones.shp, zoneSystem.csv                         zone centroids (EPSG:26918) and county of each zone
+  SILO/input/microData/pp_2016.csv, hh_2016.csv, dd_2016.csv   persons (occupation 3 = STUDENT), household -> dwelling -> zone
+  SILO/input/schools.csv                                       school records by grade band (build_schools.py)
+  SILO/input/skims/auto_peak_time.csv.gz                       zone-to-zone car travel time, minutes (FROM,TO,VALUE)
+  SILO/input/zones.shp, zoneSystem.csv                         zone centroids (EPSG:26918) and county of each zone
   ABIT/input/rts/rts_trips_clean.csv                             survey trips to school (d_activity 4), distance in miles
 
 Rule (the same as SchoolDataMd in the engine, applied offline to all students at once)
@@ -23,17 +23,17 @@ Rule (the same as SchoolDataMd in the engine, applied offline to all students at
 
 Outputs
   pp_2016.csv                       the same file with a schoolId column appended (-1 for non-students)
-  2_silo/input/schools.csv          occupancy column filled with the students assigned
-  2_silo/input/schools_2016.csv     the file SILO reads (school.file.ascii = input/schools, start year 2016)
+  SILO/input/schools.csv          occupancy column filled with the students assigned
+  SILO/input/schools_2016.csv     the file SILO reads (school.file.ascii = input/schools, start year 2016)
   WORKSPACE/data/schools_assignment_validation.csv          by home county (county of the zone, zoneSystem.csv):
                                                                   students vs capacity by band, share of students in a
                                                                   school of their own county, mean distance
   WORKSPACE/data/schools_assignment_validation_by_band.csv  by band: mean/median distance and car time of the
                                                                   assignment vs the survey school trips (RTS 2023)
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os
 import sys
 import time
@@ -42,7 +42,7 @@ import numpy as np
 import pandas as pd
 
 V = WORKSPACE
-S = f"{V}/2_silo"
+S = f"{V}/SILO"
 PP = f"{S}/input/microData/pp_2016_v8a.csv"; PP_OUT = f"{S}/input/microData/pp_2016_v8b.csv"; assert not os.path.exists(PP_OUT)
 HH = f"{S}/input/microData/hh_2016_v8a.csv"
 DD = f"{S}/input/microData/dd_2016_v8a.csv"
@@ -52,8 +52,8 @@ SKIM = f"{S}/input/skims/auto_peak_time.csv.gz"
 ZONES_SHP = f"{S}/input/zones.shp"
 ZONE_SYSTEM = f"{S}/input/zoneSystem.csv"
 RTS = f"{V}/../ABIT/input/rts/rts_trips_clean.csv"
-VAL_COUNTY = f"{V}/data/schools_assignment_validation.csv"
-VAL_BAND = f"{V}/data/schools_assignment_validation_by_band.csv"
+VAL_COUNTY = f"{V}/scenarios/validation_2026/data/schools_assignment_validation.csv"
+VAL_BAND = f"{V}/scenarios/validation_2026/data/schools_assignment_validation_by_band.csv"
 
 SEED = 1
 STUDENT = 3                       # Occupation.STUDENT code (PersonReaderMstm / Occupation.java)

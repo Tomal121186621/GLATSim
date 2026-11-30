@@ -7,9 +7,9 @@ r14_puma_two_level.py (imported; race in, dynamic share in application):
   PUMA      main    ln market size, car time 20-60 / > 60 min, same migration PUMA, bordering, same state, commute, crime,
                     density, own-race share                                                                                  (11)
 Writes r15_fit.csv, r15_coef.csv."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 os.environ["RACE_TEST"] = "1"
 import numpy as np, pandas as pd

@@ -1,6 +1,6 @@
-# Applying MILES
+# Applying GLATSim
 
-MILES answers "what if" questions by changing an input of one stage and running the chain from that stage on.
+GLATSim answers "what if" questions by changing an input of one stage and running the chain from that stage on.
 
 | To test… | Change | Run from |
 |---|---|---|

@@ -1,16 +1,16 @@
 # Like-for-like car trip length (straight line between tract internal points), model population vs RTS 2017/18 (2026-11-04).
 # Usage: python3 assignment/validation/gap_triplength.py <population.xml.gz> <second population.xml.gz> <out.csv>   (results: WORKSPACE/4_matsim/validation/previews/gap/tract_l4l.csv)
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import gzip, re, sys, numpy as np, pandas as pd, geopandas as gpd
-sys.path.insert(0, f"{MILES_HOME}/activity/survey")
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/survey")
 from survey_population import tract_zone, geoid
 V=f"{WORKSPACE}"; ROOT=f"{PROJECT_ROOT}"
 CO={"24003","24005","24013","24025","24027","24510"}
 B=[0,1,2,5,10,20,1e9]; LAB=["0-1","1-2","2-5","5-10","10-20","20+"]
 TZ=tract_zone().set_index("geoid")[["x","y"]]       # tract internal point, EPSG:26918
-TR=pd.concat([gpd.read_file(f"{V}/data/raw/tiger_tracts_2010/tl_2010_{s}_tract10/tl_2010_{s}_tract10.shp")[["GEOID10","geometry"]] for s in ["24","11","42","10","51","54"]]).to_crs(26918)
+TR=pd.concat([gpd.read_file(f"{V}/scenarios/validation_2026/data/raw/tiger_tracts_2010/tl_2010_{s}_tract10/tl_2010_{s}_tract10.shp")[["GEOID10","geometry"]] for s in ["24","11","42","10","51","54"]]).to_crs(26918)
 def grp(a,b):
     s={a,b}; return "work" if "work" in s else "school" if "education" in s else "shopping" if "shopping" in s else "other"
 def model(path):

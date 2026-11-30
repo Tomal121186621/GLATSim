@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zone-level destinations and home->work flows of the DAYMAP 2024 runs (fin24_tw_s01..s10, the current runs with the 2024 telework
+"""Zone-level destinations and home->work flows of the TOMO 2024 runs (fin24_tw_s01..s10, the current runs with the 2024 telework
 input), weekday = day 1 of activities_full.parquet (days 2-7 hold only the overnight home stay).  Each run is a 10 % household
 sample (sample.fraction = 0.1 in the properties) -> expansion factor 10.  Locations are unaffected by the latest component.
 
@@ -9,12 +9,12 @@ Output (out/cache/):
   abit_flows.parquet  rep, hzone, wzone, workers                  (distinct persons with a work activity: home zone -> zone of
                       their first work activity of the day; expanded x10)
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, pyarrow.parquet as pq, pyarrow.compute as pc, os, re
 V = f"{WORKSPACE}"
-RUN = os.environ.get("ABIT_RUN_DIR", f"{V}/3_abit/final_2024/run"); OUT = os.environ.get("TRACT_CACHE", f"{V}/5_reports/validation_tracts/out/cache"); os.makedirs(OUT, exist_ok=True)
+RUN = os.environ.get("ABIT_RUN_DIR", f"{V}/3_abit/final_2024/run"); OUT = os.environ.get("TRACT_CACHE", f"{V}/scenarios/validation_2026/reports/validation_tracts/out/cache"); os.makedirs(OUT, exist_ok=True)
 REPS = [f"{os.environ.get('ABIT_REP_PREFIX', 'fin24_tw_s')}{i:02d}" for i in range(1, 11)]   # env: ABIT_RUN_DIR, ABIT_REP_PREFIX (e.g. fin24_s), TRACT_CACHE
 
 def sample_fraction(rep):

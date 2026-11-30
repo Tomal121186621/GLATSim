@@ -1,6 +1,6 @@
 # Zones, skims and census geography
 
-MILES uses the zone system of the Maryland Statewide Transportation Model (MSTM) for land use and activities, the zone-to-zone car skims of that model, transit skims computed on the 2024 schedule, and census tract geography to link survey and census records to zones. The zone system and the car skims are released by the Maryland Department of Transportation on request [[21]](../inputs.md#sources) and are not distributed with MILES; this page reports only aggregate statistics of them.
+GLATSim uses the zone system of the Maryland Statewide Transportation Model (MSTM) for land use and activities, the zone-to-zone car skims of that model, transit skims computed on the 2024 schedule, and census tract geography to link survey and census records to zones. The zone system and the car skims are released by the Maryland Department of Transportation on request [[21]](../inputs.md#sources) and are not distributed with GLATSim; this page reports only aggregate statistics of them.
 
 ## Zone system
 
@@ -43,7 +43,7 @@ The study area (Baltimore City and five counties) has 599 zones with a median ar
 
 ## Skims
 
-Zone-to-zone matrices of all 2,521,744 ordered pairs (1,588²), stored as gzipped CSV with columns `FROM`, `TO`, `VALUE`. Car time and distance come from the MSTM base year [[21]](../inputs.md#sources); the transit matrices are computed by MILES on the 2024 transit schedule (see [Transit](transit.md)). In the transit and bus matrices the value 1,000 marks a pair without a connection; in the rail matrix 0 marks a pair without a rail path.
+Zone-to-zone matrices of all 2,521,744 ordered pairs (1,588²), stored as gzipped CSV with columns `FROM`, `TO`, `VALUE`. Car time and distance come from the MSTM base year [[21]](../inputs.md#sources); the transit matrices are computed by GLATSim on the 2024 transit schedule (see [Transit](transit.md)). In the transit and bus matrices the value 1,000 marks a pair without a connection; in the rail matrix 0 marks a pair without a rail path.
 
 ### Codebook
 

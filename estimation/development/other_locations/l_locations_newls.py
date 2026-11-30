@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """l_locations.py with the mode-choice logsum (block 14b, variable `ls`) of the RE-ESTIMATED tour mode models
-(../accessibility/mode_logsum_new.py) in place of the old DAYMAP mode model (dc_common.mode_logsum, 3_abit/coef_calibrated,
+(../accessibility/mode_logsum_new.py) in place of the old TOMO mode model (dc_common.mode_logsum, 3_abit/coef_calibrated,
 called by dc_model.features; nothing cached, the variable is computed when the data of a model are built).  Everything else is
 l_locations.py, imported unchanged (same records, block order, rule, guards, final check, validation half).
 
@@ -15,9 +15,9 @@ than one episode (0 if the episode is in no closed chain).
     TAZ_THREADS=6 python3 estimation/development/other_locations/l_locations_newls.py check                 # plumbing check (old function reproduced) + old / new summary
     TAZ_THREADS=6 python3 estimation/development/other_locations/l_locations_newls.py l01_daycare [...]     # sequences -> <name>_fit.csv, _coef.csv, .log
     TAZ_THREADS=6 python3 estimation/development/other_locations/l_locations_newls.py revise l01_daycare [...]   # final stage of 2026-11-09 only (l_locations.Run.revise)"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 sys.dont_write_bytecode = True
 os.environ.setdefault("TAZ_THREADS", "6")
@@ -28,7 +28,7 @@ import l_locations as LL                   # noqa: E402
 M, C = LL.M, LL.C
 sys.path.insert(0, f"{os.path.dirname(CODE)}/accessibility")
 import mode_logsum_new as MN               # noqa: E402
-sys.path.insert(0, f"{MILES_HOME}/activity/lib/mode_choice")
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/mode_choice")
 import prep_tours as PT                    # noqa: E402
 import te_common as T                      # noqa: E402
 
@@ -83,7 +83,7 @@ def person_new(rec):
 
 
 def ls_old(rec, alts, purpose, sk):
-    """dc_model.features 'ls' (old DAYMAP mode model), written out with the same legs"""
+    """dc_model.features 'ls' (old TOMO mode model), written out with the same legs"""
     mp = purpose if purpose in C.DISC + ["WORK"] else "OTHER"; p = M.person(rec); o = rec.home_idx.values
     f = lambda oo, dd, pp: C.mode_logsum(mp, oo, dd, pp, sk)
     if (rec.kind.values == "stop").all():

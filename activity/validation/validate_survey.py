@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 3: verification and validation of DAYMAP in the design of Roorda, Miller & Habib (2008), Transportation Research Part A
+"""Stage 3: verification and validation of TOMO in the design of Roorda, Miller & Habib (2008), Transportation Research Part A
 42, 360-375 ("Validation of TASHA"): activity frequency and distance by activity type (their Tables 1-2), activity start-time
 distributions (Figs. 2, 6), activity durations by start time (Figs. 3, 7), trips per chain (Fig. 4) and distance by start
 time (Figs. 5, 8).
@@ -7,11 +7,11 @@ time (Figs. 5, 8).
     python3 activity/validation/validate_survey.py [--settings verification,validation,chain] [--figures-only]
 
 Settings (10 replications each, seeds 1-10; model = mean and standard deviation over the replications, ddof = 1)
-  verification  DAYMAP on the observed population of the ESTIMATION half of the 2017/18 RTS (survey_population.py), compared
+  verification  TOMO on the observed population of the ESTIMATION half of the 2017/18 RTS (survey_population.py), compared
                 with the observed travel of these households (the data the calibration targets were built from).
-  validation    DAYMAP on the observed population of the VALIDATION half, compared with the travel of these households (never
+  validation    TOMO on the observed population of the VALIDATION half, compared with the travel of these households (never
                 used by the calibration).
-  chain         the chain runs 3_abit/run/val_s01..10: DAYMAP on a 5 % sample of the synthetic 2016 base population, compared with
+  chain         the chain runs 3_abit/run/val_s01..10: TOMO on a 5 % sample of the synthetic 2016 base population, compared with
                 the validation half of the survey (error of the activity model plus the error of the synthetic population).
   validation_mnl, chain_mnl   the same with the estimated destination MNL (3_abit/destination_choice, 2026-10-22): runs
                 svy_est_mnl_s01..10 (verification_mnl), svy_val_mnl_s01..10 and val_mnl_s01..10 (skims: base car, 2024 door-to-door transit, 3_abit/skims/base_transit2024).
@@ -27,8 +27,8 @@ survey's reported (address-to-address driving) distance is kept as a secondary c
 diff_km_pct_reported; observed_reported in the distance-by-hour curves).  Types (Roorda Table 1): work, school (EDUCATION), shopping, other (RECREATION, ACCOMPANY, OTHER and
 work-based subtour activities, also reported separately), return home.
 Exclusions (Roorda: trips external to the region, facilitate-passenger trips, children under 11):
-  base     persons under 5 (DAYMAP does not schedule activities for children under 5) and survey trips with an end outside the
-           model zone system (tract point outside every zone); accompany trips are kept, since DAYMAP generates them.
+  base     persons under 5 (TOMO does not schedule activities for children under 5) and survey trips with an end outside the
+           model zone system (tract point outside every zone); accompany trips are kept, since TOMO generates them.
   roorda   in addition persons under 11 and accompany (drop-off / pick-up) activities: the closest analogue of Roorda's rule.
 Weights and scale: survey trips carry the person weight; in the survey-population runs every model person carries the weight
 of the survey person it represents (imputed non-travellers: the household weight), so both sides estimate the same weighted
@@ -45,14 +45,14 @@ distributions of the individual start times (minutes, day from 4:00) or duration
 Outputs: data/abit_roorda_tables.csv (Table 1/2 rows), data/abit_roorda_ks.csv, data/abit_roorda_extra.csv (area, person
 type, chains), data/abit_roorda_curves.parquet (figure data), 3_abit/roorda_tables.md, figures 3_abit/figures/fig_s3r_*.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, os, sys, time
 import numpy as np
 import pandas as pd
 from scipy.special import kolmogorov
-sys.path.insert(0, f"{MILES_HOME}/activity/lib"); sys.path.insert(0, f"{MILES_HOME}/activity/survey")
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib"); sys.path.insert(0, f"{GLATSIM_HOME}/activity/survey")
 from rts_common import V, ROOT, RTS, ACT_PURPOSE, MI_KM, DIST_CAP_KM, ks_stat, kish_n, load_split
 from activity_metrics import dist_matrix, zone_county, persons_2016
 from survey_population import tract_zone, geoid, OUTD, RUNROOT
@@ -125,7 +125,7 @@ def ptype_of(occ, age):
 
 
 def atype(p):
-    """DAYMAP purpose (or survey ACT_PURPOSE) -> (Roorda type, sub-type of 'other')."""
+    """TOMO purpose (or survey ACT_PURPOSE) -> (Roorda type, sub-type of 'other')."""
     p = pd.Series(p).astype(str)
     t = p.map({"WORK": "WORK", "EDUCATION": "SCHOOL", "SHOPPING": "SHOPPING", "HOME": "HOME"}).fillna("OTHER")
     s = np.where(t.eq("OTHER"), np.where(p.isin(["RECREATION", "ACCOMPANY"]), p, "OTHER_OTHER"), "")
@@ -441,7 +441,7 @@ def md_tables(T, K, E):
 def figures(C, K):
     """Figures R2-R5 per setting, paperstyle strict rules (no statistics inside plots: the KS values are in Tables R5-R7;
     fonts >= 7.5 pt; height <= 0.85 textheight).  Revised 2026-10-22."""
-    sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps; import matplotlib.pyplot as plt
+    sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps; import matplotlib.pyplot as plt
     ps.use(); out = []
     hl = [f"{h}" for h in HOUR_ORDER]; x = np.arange(24); tk = x[::4]
     for s in [x_ for x_ in MAIN if x_ in set(C.setting)]:
@@ -487,7 +487,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--settings", default=",".join(s for s in ALLSET if os.path.exists(f"{SETTINGS[s][3]}/{SETTINGS[s][2][-1]}")))
     ap.add_argument("--figures-only", action="store_true")
     a = ap.parse_args()
-    fT, fK, fE, fC = f"{V}/data/abit_roorda_tables.csv", f"{V}/data/abit_roorda_ks.csv", f"{V}/data/abit_roorda_extra.csv", f"{V}/data/abit_roorda_curves.parquet"
+    fT, fK, fE, fC = f"{V}/scenarios/validation_2026/data/abit_roorda_tables.csv", f"{V}/scenarios/validation_2026/data/abit_roorda_ks.csv", f"{V}/scenarios/validation_2026/data/abit_roorda_extra.csv", f"{V}/scenarios/validation_2026/data/abit_roorda_curves.parquet"
     if not a.figures_only:
         res = [run_setting(s) for s in a.settings.split(",")]
         T, K, E, C = (pd.concat([r[i] for r in res], ignore_index=True) for i in range(4))

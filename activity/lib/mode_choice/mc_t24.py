@@ -3,19 +3,19 @@
 with the estimated tour mode choice, temporal_2024 T24_MODEL=mc) against the ACS 2024 1-year PUMS (JWTRNS of commuters: at
 work last week, not working at home; carpools split as in t24common.acs_mode_shares), and the NTD 2024 ridership of the MTA.
 
-    python3 activity/lib/mode_choice/mc_t24.py       -> results/t24_commute_mode_county.csv, results/ntd_mta.csv, 5_reports/figures/fig_mc_t24_county.pdf
+    python3 activity/lib/mode_choice/mc_t24.py       -> results/t24_commute_mode_county.csv, results/ntd_mta.csv, scenarios/validation_2026/reports/figures/fig_mc_t24_county.pdf
 
 Model: tours with a WORK main activity of employed persons of the 2024 observed population (setting acs2024: ACS 2024 PUMS
-households placed in zones) by home county, 10 replications (mean); mode as DAYMAP writes it (car driver, car passenger, bus, train,
+households placed in zones) by home county, 10 replications (mean); mode as TOMO writes it (car driver, car passenger, bus, train,
 walk, bike).  Counties with fewer than 200 ACS commuter records are not shown."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{WORKSPACE}/3_abit/mode_choice"; A3 = os.path.dirname(HERE); V = os.path.dirname(A3)
-sys.path.insert(0, f"{MILES_HOME}/activity/lib/reporting_2024"); sys.path.insert(0, CODE)
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/reporting_2024"); sys.path.insert(0, CODE)
 os.environ.setdefault("T24_MODEL", "mc")
 import t24common as C   # noqa: E402
 import mc_common as M   # noqa: E402
@@ -44,14 +44,14 @@ def model_county(setting="acs2024"):
 
 
 def ntd():
-    d = pd.read_csv(f"{V}/data/raw/ntd_2024/ntd_monthly_mta_30034.csv"); d["year"] = pd.to_datetime(d.date).dt.year
+    d = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/ntd_2024/ntd_monthly_mta_30034.csv"); d["year"] = pd.to_datetime(d.date).dt.year
     lab = {"MB": "Local bus", "CB": "Commuter bus", "LR": "Light rail", "HR": "Metro subway", "CR": "MARC commuter rail", "DR": "Demand response"}
     t = d[d.year.isin([2017, 2018, 2024])].groupby(["mode", "year"]).upt.sum().unstack(); t.index = t.index.map(lab); t.to_csv(f"{M.RES}/ntd_mta.csv")
     return t
 
 
 def figure(r):
-    sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps
+    sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps
     fig, axs = ps.figure(height=3.4, ncols=2)
     col = {m: ps.CAT[i] for i, m in enumerate(MODES)}
     for ax, ms, lo, hi in [(axs[0], ["Car, driver"], 40, 100), (axs[1], [m for m in MODES if m != "Car, driver"], 0, None)]:
@@ -64,8 +64,8 @@ def figure(r):
     for ax in axs:
         a, b = ax.get_legend_handles_labels(); h += a; l += b
     fig.legend(h, l, loc="outside lower center", ncol=6)
-    out = f"{V}/5_reports/figures/fig_mc_t24_county"; ps.finish(fig, out, panel_labels=["a", "b"])
-    import shutil; shutil.copy(out + ".pdf", f"{V}/5_reports/article/figures/fig_mc_t24_county.pdf")
+    out = f"{V}/scenarios/validation_2026/reports/figures/fig_mc_t24_county"; ps.finish(fig, out, panel_labels=["a", "b"])
+    import shutil; shutil.copy(out + ".pdf", f"{V}/scenarios/validation_2026/reports/article/figures/fig_mc_t24_county.pdf")
 
 
 if __name__ == "__main__":

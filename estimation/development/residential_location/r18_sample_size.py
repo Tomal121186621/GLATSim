@@ -3,9 +3,9 @@
 J = 30 (model of record, seed 20261117), J = 30 with a second draw, J = 60 and J = 100 (the mover's dwelling + J - 1 drawn uniformly
 from the PUMA's market).  The seed also redraws the 200 dwellings of the inclusive value.  Estimation half only.
 Writes r18_coef.csv (coefficient, robust s.e., difference from the model of record in its s.e.) and r18_fit.csv."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 os.environ["RACE_TEST"] = "1"
 import numpy as np, pandas as pd

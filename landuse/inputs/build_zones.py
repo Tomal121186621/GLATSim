@@ -2,12 +2,12 @@
 """Zone table for the rebuilt SILO: the 1,588-zone MSTM system with ONE REGION PER MARYLAND COUNTY (region id = county FIPS);
 the other states keep the original MSTM region groupings (ids unchanged).  Output: WORKSPACE/2_silo/input/zoneSystem.csv
 plus regions.csv (region id, name, state, counties) used by every control and calibration file."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, os
 ROOT = f"{PROJECT_ROOT}"; OUT = f"{WORKSPACE}/2_silo/input"; os.makedirs(OUT, exist_ok=True)
-z = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv")
+z = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv")
 z["Region_mstm"] = z.Region
 z["Region"] = z.apply(lambda r: int(r.COUNTYFIPS) if r.STFIPS == 24 else int(r.Region_mstm), axis=1)
 z.to_csv(f"{OUT}/zoneSystem.csv", index=False)

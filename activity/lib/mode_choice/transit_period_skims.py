@@ -13,19 +13,19 @@ Access:
            1.3), egress walk within 1,600 m.  Used for the drive-access transit alternative (park and ride, kiss and ride).
 Raw output per period and access: work/skims/raptor_<access>_<P>.csv.gz with FROM,TO,ALL,BUS,RAILSHARE,ACCESS,EGRESS,WAIT,TRANSFERS
 (minutes; in-vehicle time incl. transfer walks and waits = ALL - ACCESS - EGRESS - WAIT).  Pairs not in the file have no path."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, os, subprocess, time
 ROOT = PROJECT_ROOT; V = WORKSPACE
 HERE = f"{V}/3_abit/mode_choice"; OUT = f"{HERE}/work/skims"; CLS = f"{HERE}/work/tsclasses"
 JAR = f"{MATSIM_HOME}/code/matsim-run/target/baltimore-matsim-1.0.jar"
-# regional schedule: every feed of 4_matsim/transit/merge_gtfs.py without the clip to the Maryland road network (merge_gtfs_full.py:
+# regional schedule: every feed of MATSim/transit/merge_gtfs.py without the clip to the Maryland road network (merge_gtfs_full.py:
 # WMATA Metrorail and Metrobus in DC and Virginia, Ride On, TheBus, MTA, MARC, Amtrak), converted unmapped by pt2matsim
 # Gtfs2TransitSchedule (service day Wednesday 2026-10-21); TransitSkim gives unmapped routes artificial links (the raptor routes on
-# the timetable).  The assignment's mapped schedule (4_matsim/transit/transitSchedule_2024) stops at the Maryland network.
-NET = f"{V}/4_matsim/transit/network_2024_pt.xml.gz"; SCH = f"{HERE}/work/gtfs_full/schedule_unmapped.xml.gz"; VEH = f"{HERE}/work/gtfs_full/vehicles.xml.gz"
-CENT = f"{V}/pipeline/test/skims/transit_2024/centroids.csv"
+# the timetable).  The assignment's mapped schedule (MATSim/transit/transitSchedule_2024) stops at the Maryland network.
+NET = f"{V}/MATSim/transit/network_2024_pt.xml.gz"; SCH = f"{HERE}/work/gtfs_full/schedule_unmapped.xml.gz"; VEH = f"{HERE}/work/gtfs_full/vehicles.xml.gz"
+CENT = f"{V}/scenarios/validation_2026/pipeline/test/skims/transit_2024/centroids.csv"
 PERIODS = {"AM": (6, 9, 15), "MD": (9, 15, 30), "PM": (15, 19, 15), "NT": (19, 23, 30)}
 ACCESS = {"walk": [], "drive": ["-Dskim.access.speed=9.0", "-Dskim.access.radius=15000"]}
 

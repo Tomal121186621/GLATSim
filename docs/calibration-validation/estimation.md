@@ -43,7 +43,7 @@ Hold-out: log-likelihood per observation on held-out data.
 | School location: K–8 (1,144 zones) | 1,509 | 13 | −2,885.6 | 0.721 | −1.953 |
 | School location: high school (719 zones) | 668 | 6 | −1,217.0 | 0.722 | −1.810 |
 | School location: college (141 zones) | 673 | 9 | −1,810.4 | 0.454 | −2.789 |
-| ***DAYMAP: locations*** | | | | | |
+| ***TOMO: locations*** | | | | | |
 | Main activity, four purposes (pooled) (1,588 zones) | 14,341 | 61 | −49,427.5 | 0.532 | −3.370 |
 | Stop: shopping (1,588 zones) | 3,979 | 22 | −9,967.0 | 0.659 | −2.526 |
 | Stop: recreation (1,588 zones) | 5,064 | 20 | −15,846.5 | 0.575 | −3.201 |
@@ -54,11 +54,11 @@ Hold-out: log-likelihood per observation on held-out data.
 | Work business: other persons (1,588 zones) | 1,259 | 16 | −6,819.3 | 0.292 | −5.625 |
 | Work trips of home workers (1,588 zones) | 366 | 5 | −1,640.9 | 0.430 | −4.389 |
 | School without record; daycare (pooled) (1,588 zones) | 846 | 9 | −3,798.5 | 0.440 | −4.396 |
-| ***DAYMAP: tour formation*** | | | | | |
+| ***TOMO: tour formation*** | | | | | |
 | Outing from the workplace (2) | 8,613 | 7 | −3,069.1 | 0.485 | −0.361 |
 | Mode of the outing (2) | 1,177 | 7 | −360.6 | 0.549 | −0.260 |
 | Return home (2) | 28,349 | 33 | −13,697.0 | 0.301 | −0.486 |
-| ***DAYMAP: modes*** | | | | | |
+| ***TOMO: modes*** | | | | | |
 | Tour mode: work (6) | | | | | with the final runs |
 | Tour mode: school (6) | | | | | with the final runs |
 | Tour mode: shopping (6) | | | | | with the final runs |
@@ -72,7 +72,7 @@ Hold-out: log-likelihood per observation on held-out data.
 <p class='estnote'>Residential location, PUMA: weighted by the expected in-area share of origin and destination; inclusive value of the dwelling level with coefficient 1. Workplace: the hold-out is evaluated on the full choice set of 1,587 zones with jobs, the estimation on 100 sampled zones. Car ownership: household and location terms from the ACS, constants and licence terms from the travel survey with the ACS utility fixed up to one scale. Tour and leg mode models: being estimated again with the availability rules of the simulation; their results are posted with the final runs.</p>
 
 The synthetic population (CVAE) is not a likelihood model; its fit is reported in [validation](validation/index.md). The activity
-distributions of DAYMAP are 3,946 weighted relative frequencies of the estimation half.
+distributions of TOMO are 3,946 weighted relative frequencies of the estimation half.
 
 ## Linking logsums
 

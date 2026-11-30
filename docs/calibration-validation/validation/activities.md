@@ -1,6 +1,6 @@
 # Activities
 
-DAYMAP (Daily Activity Model for Agent Plans) is tested as TASHA was (Roorda, Miller and Habib, 2008), with the
+TOMO (Tour-based Mobility Orchestrator) is tested as TASHA was (Roorda, Miller and Habib, 2008), with the
 hold-out half of the travel survey in the place of a second survey year, and with independent sources for 2024.
 
 !!! note "Results with the final runs"
@@ -11,10 +11,10 @@ hold-out half of the travel survey in the place of a second survey year, and wit
 
 TASHA was estimated on the 1996 Transportation Tomorrow Survey of Toronto and validated on the 2001 survey, a
 different year. No regional travel diary has been collected in Baltimore and Washington since the 2017/18 Regional
-Travel Survey, so DAYMAP replaces the second survey year with a split of the households and with independent sources
+Travel Survey, so TOMO replaces the second survey year with a split of the households and with independent sources
 for the forecast year.
 
-| | TASHA (Roorda et al., 2008) | DAYMAP |
+| | TASHA (Roorda et al., 2008) | TOMO |
 |---|---|---|
 | Estimation data | Toronto travel survey, 1996 | Regional Travel Survey 2017/18, estimation half (10,889 households) |
 | Verification | Same survey, same households | The model run on the observed households of the estimation half |
@@ -22,7 +22,7 @@ for the forecast year.
 | Forecast year | 2001 households | The 2024 population of the land-use model against ATUS 2021–24 time use, the ACS 2024 commute and LODES flows |
 | Measures | Start time, duration by start hour, trips per chain, distance by start hour; Kolmogorov–Smirnov statistic on hourly values | The same four, the same statistic; plus activities, distances and modes by type |
 
-Every distribution, frequency and coefficient of DAYMAP comes from the estimation half; none is adjusted to the
+Every distribution, frequency and coefficient of TOMO comes from the estimation half; none is adjusted to the
 hold-out half or to 2024 data.
 
 ## What is compared

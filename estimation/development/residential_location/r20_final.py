@@ -5,9 +5,9 @@ Recomputed: geography and PUMA attributes, SILO 2016 dwellings of each PUMA (mem
 turnover r_p = PUMS in-area movers / SILO 2016 dwellings; the estimation M (PUMS movers x coverage) is unchanged.  Same 28 terms,
 seed, J = 30, robust s.e.  Writes r20_fit.csv, r20_coef.csv (+ change vs r19 in r19 s.e.), r20_vif.csv, r20_mover_filters.csv and the
 export-ready engine files *_1118m.csv (this folder; not copied to 2_silo/input)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); HERE = f"{ESTIMATION_RESULTS}/residential"; sys.path.insert(0, CODE)   # HERE: results of this step (data); CODE: this folder

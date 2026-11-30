@@ -1,6 +1,6 @@
 # Tour formation
 
-Binary logits that shape the tours of DAYMAP (Daily Activity Model for Agent Plans): outings from the workplace, their mode, and returns home between episodes.
+Binary logits that shape the tours of TOMO (Tour-based Mobility Orchestrator): outings from the workplace, their mode, and returns home between episodes.
 
 !!! note "Reading the tables"
     Coefficient: maximum-likelihood estimate, with significance stars \*\*\* p < 0.01, \*\* p < 0.05, \* p < 0.10; robust (sandwich) standard error; two-sided p-value. N: observations; K: estimated parameters; LL(β̂): log-likelihood at the estimates; ρ̄²: adjusted rho-square. Hold-out: fit on the held-out half of the data, which was also used in the specification search. "Reference": the omitted category; "—": removed from the model.
@@ -9,7 +9,7 @@ Binary logits that shape the tours of DAYMAP (Daily Activity Model for Agent Pla
 
 Whether a work episode at the usual workplace contains at least one outing.
 
-<!-- est:DAYMAP/11_outing_generation -->
+<!-- est:TOMO/11_outing_generation -->
 
 <div class="estfit"><span>N = 8,613</span><span>K = 7</span><span>LL(β̂) = −3,069.1</span><span>ρ̄² = 0.485</span><span>Hold-out: LL per episode −0.361</span></div>
 
@@ -37,7 +37,7 @@ Whether a work episode at the usual workplace contains at least one outing.
 
 Whether the outing is walked or keeps the mode of the work tour; 7 parameters. The term for fewer cars than drivers is not in the model.
 
-<!-- est:DAYMAP/12_outing_mode -->
+<!-- est:TOMO/12_outing_mode -->
 
 <div class="estfit"><span>N = 1,177</span><span>K = 7</span><span>LL(β̂) = −360.6</span><span>ρ̄² = 0.549</span><span>Hold-out: LL per outing −0.260</span></div>
 
@@ -65,7 +65,7 @@ Whether the outing is walked or keeps the mode of the work tour; 7 parameters. T
 
 Whether a person goes home between two consecutive out-of-home episodes; 33 parameters. The term for fewer cars than drivers is kept: the household car allocation does not cover this choice.
 
-<!-- est:DAYMAP/13_return_home -->
+<!-- est:TOMO/13_return_home -->
 
 <div class="estfit"><span>N = 28,349</span><span>K = 33</span><span>LL(β̂) = −13,697.0</span><span>ρ̄² = 0.301</span><span>Hold-out: LL per pair −0.486</span></div>
 

@@ -8,7 +8,7 @@
     | **Code** | `assignment/` |
     | **Road network** | OpenStreetMap via pt2matsim; 214,716 nodes, 474,037 links |
     | **Transit** | 18 GTFS feeds, one weekday, mapped with pt2matsim |
-    | **Demand** | DAYMAP (Daily Activity Model for Agent Plans) weekday plans, 10 % sample, modes fixed |
+    | **Demand** | TOMO (Tour-based Mobility Orchestrator) weekday plans, 10 % sample, modes fixed |
     | **Choices** | Route, departure time |
     | **Runs** | 100 iterations; three independent chains, seeds 1–3 |
 
@@ -23,8 +23,8 @@ changes its route or departure time. After 100 iterations the link volumes are r
 |---|---|
 | Persons | Synthetic persons of the model area with an activity in the study area on the simulated weekday: residents, in-commuters and persons who stop in the region |
 | Persons crossing the region | Synthetic persons without an activity in the study area whose car trip between two zones outside crosses it |
-| Plans | One weekday per person, from DAYMAP |
-| Modes | Car, ride, bus, train, walk, bike; fixed, the bus or train choice of DAYMAP is kept |
+| Plans | One weekday per person, from TOMO |
+| Modes | Car, ride, bus, train, walk, bike; fixed, the bus or train choice of TOMO is kept |
 | Not modelled | Trucks, commercial vehicles, visitors, and traffic from outside the model area |
 
 **Table 2.** Activity locations.
@@ -255,7 +255,7 @@ Values of the final 2024 runs.
 | Transfer walk, max. | 300 m |
 | Transfer penalty | −0.13 utils (about 10 in-vehicle minutes) |
 | Capacity constraints | on: the router skips departures that were full in the last iteration |
-| Transit sub-mode | from DAYMAP: bus trips on the bus routes with walk access; train trips on the full schedule, with car access to rail |
+| Transit sub-mode | from TOMO: bus trips on the bus routes with walk access; train trips on the full schedule, with car access to rail |
 
 <div class="tnote" markdown>
 
@@ -345,10 +345,10 @@ Validation: [Calibration and validation](../calibration-validation/validation/in
 ## Running
 
 ```bash
-miles assignment network      # road networks 2024 and 2026
-miles assignment transit      # GTFS merge, conversion, mapping
-miles assignment plans        # DAYMAP plans -> MATSim population
-miles assignment run          # one run
-miles assignment seeds        # several seeds
-miles assignment validate     # counts, screenlines, counters
+glatsim assignment network      # road networks 2024 and 2026
+glatsim assignment transit      # GTFS merge, conversion, mapping
+glatsim assignment plans        # TOMO plans -> MATSim population
+glatsim assignment run          # one run
+glatsim assignment seeds        # several seeds
+glatsim assignment validate     # counts, screenlines, counters
 ```

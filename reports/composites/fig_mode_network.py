@@ -7,7 +7,7 @@ Article
   fig_mode          tour mode share by one-way tour distance, six modes, observed tours of the held-out half (mode choice
                     alone): model mean and 5th-95th percentile of 10 replications against the survey
 Supplementary Material
-  fig_s_mode_purpose  model minus observed tour mode share by purpose (pp) in three settings: mode choice alone, tours DAYMAP
+  fig_s_mode_purpose  model minus observed tour mode share by purpose (pp) in three settings: mode choice alone, tours TOMO
                       generates for the observed held-out population, chain test (synthetic population)
   fig_s_mode_cars     car-driver and car-passenger share by car sufficiency: mode choice alone and chain test
   fig_s_net_maps      mapped transit routes, network area and Baltimore
@@ -21,14 +21,14 @@ import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import composite as K                                   # noqa: E402
 ps = K.ps; V = K.V
-sys.path.insert(0, f"{K.MILES_HOME}/assignment/transit")
+sys.path.insert(0, f"{K.GLATSIM_HOME}/assignment/transit")
 import figures_transit as TR                            # noqa: E402
 from matplotlib.lines import Line2D                     # noqa: E402
 from matplotlib.patches import Patch                    # noqa: E402
 from matplotlib.colors import LogNorm                   # noqa: E402
 from matplotlib.ticker import FixedLocator, NullFormatter   # noqa: E402
 
-RES = f"{V}/3_abit/mode_choice/results"; DATA = f"{V}/data"
+RES = f"{V}/3_abit/mode_choice/results"; DATA = f"{V}/scenarios/validation_2026/data"
 MODES = ["CAR_DRIVER", "CAR_PASSENGER", "BUS", "TRAIN", "WALK", "BIKE"]
 MLAB = {"CAR_DRIVER": "Car driver", "CAR_PASSENGER": "Car passenger", "BUS": "Bus", "TRAIN": "Train", "WALK": "Walk", "BIKE": "Bicycle"}
 MSHORT = {"CAR_DRIVER": "Car\ndriver", "CAR_PASSENGER": "Car\npassenger", "BUS": "Bus", "TRAIN": "Train", "WALK": "Walk", "BIKE": "Bicycle"}

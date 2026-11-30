@@ -1,7 +1,7 @@
 # Road network
 
 The road network of the traffic assignment is built from OpenStreetMap and checked against three MDOT State Highway
-Administration (SHA) inventories. This page describes the source data and the attributes of the 2024 network that MILES
+Administration (SHA) inventories. This page describes the source data and the attributes of the 2024 network that GLATSim
 uses. The construction steps are summarised in [Zone system and networks](../zones-networks.md).
 
 ## OpenStreetMap, Maryland extract

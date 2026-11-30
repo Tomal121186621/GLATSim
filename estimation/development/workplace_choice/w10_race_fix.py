@@ -4,9 +4,9 @@ w08_candidates.py coded race as {4 white, 2 Black, 1 Hispanic} for every person,
 BMC-region households (1 white, 2 Black, Hispanic origin only in race_ethnicity_hispanic) and TPB-region households (1 Hispanic,
 2 Black, 4 white).  The coding is identified by home county as in ../locations/l09_school_data.py.  Final model C0 of w09_cars.py
 with and without the own-race share of the workplace zone's workers (2016 synthetic population).   ->  w10_fit.csv, w10_coef.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 from scipy.stats import norm

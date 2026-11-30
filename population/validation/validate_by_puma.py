@@ -4,25 +4,25 @@
 ACS PUMS 2014-2018 5-year file of each state, households (TYPE 1, NP > 0) and persons outside group quarters.
 In the five PUMAs that the zone system covers only in part, the synthetic households stand for the covered part; shares are compared.
 Outputs: data/stage1_composition_puma96.csv (state, puma, table, bin, model, observed, diff_pp) and
-5_reports/article/figures/fig_val_pop_puma.{pdf,png} (rows: PUMAs grouped by state, largest first; columns: attribute bins)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+scenarios/validation_2026/reports/article/figures/fig_val_pop_puma.{pdf,png} (rows: PUMAs grouped by state, largest first; columns: attribute bins)."""
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import sys, zipfile, numpy as np, pandas as pd
-ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; MD = f"{V}/2_silo/input/microData"
-sys.path.insert(0, f"{MILES_HOME}/reports")
+ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; MD = f"{V}/SILO/input/microData"
+sys.path.insert(0, f"{GLATSIM_HOME}/reports")
 import paperstyle as ps, figures_validation as fv
 import matplotlib.pyplot as plt
 ST = {24: ("md", "Maryland"), 11: ("dc", "District of Columbia"), 10: ("de", "Delaware"), 42: ("pa", "Pennsylvania"), 51: ("va", "Virginia"), 54: ("wv", "West Virginia")}
 
-z = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv").set_index("ZoneId")
+z = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv").set_index("ZoneId")
 hh = pd.read_csv(f"{MD}/hh_2016.csv"); dd = pd.read_csv(f"{MD}/dd_2016.csv", usecols=["id", "zone"])
 pp = pd.read_csv(f"{MD}/pp_2016.csv", usecols=["hhID", "age", "gender", "occupation"])
 hh = hh.merge(dd.rename(columns={"id": "dwelling"}), on="dwelling"); hh["st"] = hh.zone.map(z.STFIPS); hh["puma"] = hh.zone.map(z.PUMA_10 % 100000)
 pp = pp.merge(hh[["id", "st", "puma"]].rename(columns={"id": "hhID"}), on="hhID")
 
 def pums(st, kind, cols):
-    with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_{kind}{ST[st][0]}.zip") as zf:
+    with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_{kind}{ST[st][0]}.zip") as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]; return pd.read_csv(zf.open(n), usecols=cols, low_memory=False)
 def shares(vals, w=None, order=None):
     s = pd.Series(w if w is not None else np.ones(len(vals))).groupby(np.asarray(vals)).sum(); s = s / s.sum(); return s.reindex(order, fill_value=0)
@@ -50,7 +50,7 @@ for st in ST:
                 m = shares(fm(dm), order=order); o = shares(fo(q), q.PWGTP.values, order)
             for b in order: rows.append(dict(state=st, puma=int(pu), households=int((mh.puma == pu).sum()), table=name, bin=str(b), model=m[b], observed=o[b]))
 R = pd.DataFrame(rows); R["diff_pp"] = 100 * (R.model - R.observed)
-R.to_csv(f"{V}/data/stage1_composition_puma96.csv", index=False)
+R.to_csv(f"{V}/scenarios/validation_2026/data/stage1_composition_puma96.csv", index=False)
 a = R.assign(a=R.diff_pp.abs())
 print(f"{R[['state', 'puma']].drop_duplicates().shape[0]} PUMAs; cells within ±5 pp: {(a.a <= 5).mean():.1%}")
 print(a.groupby("state").a.agg(["mean", "max", lambda s: (s <= 5).mean()]).round(2).rename(index={k: v[1] for k, v in ST.items()}))
@@ -72,4 +72,4 @@ for i, (s, p) in enumerate(order):
 ax.set_yticks([(a_ + b_) / 2 for s, a_, b_ in pos]); ax.set_yticklabels([f"{ST[s][1]} ({b_ - a_ + 1})" for s, a_, b_ in pos])
 ax.set_ylabel("PUMAs by state, largest at the top")
 fv.pp_colorbar(fig, im, ax, orientation="horizontal", label=ps.PP_LABEL.replace("\n", " "), fraction=0.03, pad=0.01, aspect=50, shrink=0.6)
-ps.finish(fig, f"{V}/5_reports/article/figures/fig_val_pop_puma_heat")   # heatmap; the article uses figure_puma_shares.py
+ps.finish(fig, f"{V}/scenarios/validation_2026/reports/article/figures/fig_val_pop_puma_heat")   # heatmap; the article uses figure_puma_shares.py

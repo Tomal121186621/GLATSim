@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Decomposition of the predicted tour mode shares on the OBSERVED hold-out tours (validation half of the 2017/18 RTS; the tours of
-the mode-choice estimation data, side_experiments/respec_2026-11/step_by_step/mode_choice m07/m08 data()), one change per step:
+the mode-choice estimation data, scenarios/validation_2026/experiments/respec_2026-11/step_by_step/mode_choice m07/m08 data()), one change per step:
   A  sample enumeration: sum of the estimated probabilities (estimation availability: m10_car_availability, simultaneous use)
   B  simulation: random-utility draws of the estimated models (MNL Gumbel; nested logit exact GEV draw, as the engine's drawU), 5 seeds,
      estimation availability, no allocation
@@ -12,18 +12,18 @@ the mode-choice estimation data, side_experiments/respec_2026-11/step_by_step/mo
      driver: the driver's u_CD, the others' u_CP), group mode = best summed utility, the group is one car-driver unit (driver's window)
   Dfix  C with the joint tours as fixed in the engine (2026-11-10): every member keeps its own choice (joint term per person, as
      estimated), no group draw; the car-driver members of a joint group are one car unit (union of windows, summed gains)
-  E  the engine on the hold-out survey population (run_survey/svy_val_respecval_s01-05, mc_tours.csv): DAYMAP's simulated tours
+  E  the engine on the hold-out survey population (run_survey/svy_val_respecval_s01-05, mc_tours.csv): TOMO's simulated tours
 Shares per segment and mode (CD, CP, WK, BK, BUS, TRAIN), unweighted and with the RTS person weights (w); observed = choice2.
 Utilities: accessibility_new/mode_logsum_new.utilities (the Python form that the unit check matched to the engine to <= 1e-7).
     ~/.venvs/biogeme/bin/python activity/checks/mode_share_decomposition.py   -> respec_decompose.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 sys.dont_write_bytecode = True
 import numpy as np, pandas as pd
 V = WORKSPACE; A3 = f"{V}/3_abit"; SBS = f"{ESTIMATION_RESULTS}"   # data
-sys.path.insert(0, f"{MILES_HOME}/estimation/development/tour_mode_choice"); sys.path.insert(0, f"{MILES_HOME}/estimation/development/accessibility"); sys.path.insert(0, f"{MILES_HOME}/activity/lib/mode_choice")
+sys.path.insert(0, f"{GLATSIM_HOME}/estimation/development/tour_mode_choice"); sys.path.insert(0, f"{GLATSIM_HOME}/estimation/development/accessibility"); sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/mode_choice")
 import m07_children as K7, m10_car_availability as CA, mode_logsum_new as LN, mc_common as M   # noqa: E402
 ALTS = LN.ALTS; SEGS = ["work", "shopping", "other", "school"]; NEST = {"CD": 0, "CP": 0, "BUS": 1, "TRAIN": 1, "WK": 2, "BK": 3}
 HALF = "validation"; SEEDS = range(1, 6)

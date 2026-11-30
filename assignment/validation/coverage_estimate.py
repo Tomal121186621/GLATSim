@@ -21,12 +21,12 @@ Sources
 Not in the project: the external trip tables of the statewide model (through trips from beyond the model area, e.g. the I-95 corridor north
 of Delaware), and a count of fleet and delivery vehicles; the ranges below say where this matters.
 Usage: python3 assignment/validation/coverage_estimate.py   (env OUT, REGIONAL_DATA) -> data/coverage_estimate.csv, coverage_through_trips.csv, coverage_sources.json"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, json, zipfile, numpy as np, pandas as pd
-V = f"{WORKSPACE}"; H = f"{V}/4_matsim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
-WORK = f"{V}/5_reports/validation_pdfs/work/matsim_respec"
+V = f"{WORKSPACE}"; H = f"{V}/MATSim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
+WORK = f"{V}/scenarios/validation_2026/reports/validation_pdfs/work/matsim_respec"
 RD = os.environ.get("REGIONAL_DATA", f"{WORK}/regional/data"); OUT = os.environ.get("OUT", H); DATA = f"{OUT}/data"; os.makedirs(DATA, exist_ok=True)
 ABIT_OUT = os.environ.get("ABIT_OUT", f"{V}/3_abit/final_2024/run_respec/fin24_s08/output")
 EXP = 10; DETOUR = (1.1, 1.2, 1.4)        # route length / straight line inside the region: low, central, high
@@ -60,7 +60,7 @@ def through_trips():
                detour_factor=DETOUR)
     # by origin side: which state / county do the through trips come from (home zone of the person: first leg start)
     hz = Lg.drop_duplicates("person_id").set_index("person_id").start_zone
-    zs = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv", usecols=["ZoneId", "COUNTYFIPS"], dtype={"ZoneId": str}).set_index("ZoneId").COUNTYFIPS
+    zs = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv", usecols=["ZoneId", "COUNTYFIPS"], dtype={"ZoneId": str}).set_index("ZoneId").COUNTYFIPS
     T["home_county"] = T.person_id.map(hz).map(zs)
     ST = {"24": "Maryland (outside the six counties)", "10": "Delaware", "11": "District of Columbia", "42": "Pennsylvania", "51": "Virginia", "54": "West Virginia"}
     T["home_state"] = T.home_county.astype(str).str[:2].map(ST).fillna("other")
@@ -75,7 +75,7 @@ def cordon_mix():
 
 
 def nhts_business_share():
-    z = zipfile.ZipFile(f"{V}/data/raw/nhts/2022_csv.zip")
+    z = zipfile.ZipFile(f"{V}/scenarios/validation_2026/data/raw/nhts/2022_csv.zip")
     N = pd.read_csv(z.open("tripv2pub.csv"), usecols=["CENSUS_D", "MSASIZE", "RAIL", "TDWKND", "DRVR_FLG", "TRPTRANS", "TRPMILES", "WHYTO", "WHYFROM", "WTTRDFIN5D"])
     N = N[(N.TDWKND == 2) & (N.DRVR_FLG == 1) & N.TRPTRANS.isin([1, 2, 3, 4]) & (N.TRPMILES > 0) & (N.WTTRDFIN5D > 0)]
     biz = (N.WHYTO == 4) | (N.WHYFROM == 4)           # 4 = work-related meeting or trip

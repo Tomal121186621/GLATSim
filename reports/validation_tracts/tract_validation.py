@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small-area validation of land use (SILO, five seeds) and destinations / commuting (DAYMAP 2024, ten replications) in the six
+"""Small-area validation of land use (SILO, five seeds) and destinations / commuting (TOMO 2024, ten replications) in the six
 Baltimore-region counties.  Validation only: nothing is fitted or adjusted.
 
 Geography (see build_crosswalks.py):
@@ -17,17 +17,17 @@ Inputs: out/blocks2020.parquet, out/blocks2010.parquet, out/lodes_block_zone.par
         (abit_extract.py); data/raw/acs_tract (ACS tract tables); data/raw/lodes_wac, lodes_od, bps.
 Outputs: out/*.csv (unit-level comparisons + metrics_summary.csv); figures by tract_figures.py.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, numpy as np, json, glob, os, networkx as nx
 V = f"{WORKSPACE}"
-D0 = f"{V}/5_reports/validation_tracts/out"; RAW = f"{V}/data/raw"
+D0 = f"{V}/scenarios/validation_2026/reports/validation_tracts/out"; RAW = f"{V}/scenarios/validation_2026/data/raw"
 # env: TRACT_CACHE (extracts of the runs), TRACT_OUT (outputs), SILO_BASE (2016 microdata folder of the land-use runs)
 C = os.environ.get("TRACT_CACHE", f"{D0}/cache"); D = os.environ.get("TRACT_OUT", D0); os.makedirs(D, exist_ok=True)
 SILO_BASE = os.environ.get("SILO_BASE", "microData")
 CTY = [24003, 24005, 24013, 24025, 24027, 24510]
-ZS = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv").set_index("ZoneId"); Z6 = ZS.index[ZS.COUNTYFIPS.isin(CTY)]
+ZS = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv").set_index("ZoneId"); Z6 = ZS.index[ZS.COUNTYFIPS.isin(CTY)]
 DIST = ZS.PUMA_10                                   # district of each zone (2010 PUMA)
 INC_EDGES = [0, 25e3, 50e3, 75e3, 100e3, 150e3, 200e3, np.inf]; INC_LAB = ["<25k", "25-50k", "50-75k", "75-100k", "100-150k", "150-200k", "200k+"]
 DW = ["SFD", "SFA", "MF234", "MF5plus", "MH"]
@@ -229,7 +229,7 @@ def puma_bench(X, Y):
     return pd.Series((pX / pY).reindex(CLP.reindex(k_).values).values, index=k_)
 A16 = {a: to_units(silo(f"autos{a}", 2016), "cluster")[0] for a in range(4)}; At16 = sum(A16.values())
 D16 = pd.DataFrame({t: to_units(silo(f"dw_{t}", 2016), "cluster")[0] for t in DW})
-_b = pd.read_csv(f"{V}/2_silo/run/base/{SILO_BASE}/hh_2016.csv", usecols=["dwelling", "income"]); _d = pd.read_csv(f"{V}/2_silo/run/base/{SILO_BASE}/dd_2016.csv", usecols=["id", "zone"])
+_b = pd.read_csv(f"{V}/SILO/run/base/{SILO_BASE}/hh_2016.csv", usecols=["dwelling", "income"]); _d = pd.read_csv(f"{V}/SILO/run/base/{SILO_BASE}/dd_2016.csv", usecols=["id", "zone"])
 _b = _b.merge(_d.rename(columns={"id": "dwelling"}), on="dwelling"); _b = _b[_b.zone.isin(Z6)]; _b["cl"] = _b.zone.map(ZC)
 med16 = _b.groupby("cl").income.median() * 1.307
 kv = vt.index[vt > 0]; kd = DT.index[DT > 0]; ki = IT.index[IT > 0]
@@ -295,7 +295,7 @@ dJ = F22.sub(silo("jobs_filled", 2016).reindex(Z6).fillna(0)[0], axis=0); dW = W
 add("A4 jobs 2022 vs LODES 2022", "filled jobs, change 2016->2022", "zone", len(Z6), "R2", r2, dJ, dW)
 pd.DataFrame({"lodes_2016": W16.C000, "lodes_2022": W22.C000, "silo_jobs_2022": J22.mean(axis=1), "silo_filled_2022": F22.mean(axis=1), "silo_filled_2016": silo("jobs_filled", 2016).reindex(Z6).fillna(0)[0]}).rename_axis("zone").to_csv(f"{D}/a4_zone_jobs.csv")
 
-# =================================================================== B1/B2  DAYMAP destinations (zones in the study area), shares
+# =================================================================== B1/B2  TOMO destinations (zones in the study area), shares
 ad = pd.read_parquet(f"{C}/abit_dest.parquet")
 def abit(purpose, col="activities"):
     x = ad[ad.purpose == purpose].pivot_table(index="zone", columns="rep", values=col, aggfunc="sum"); return x.reindex(Z6).fillna(0)

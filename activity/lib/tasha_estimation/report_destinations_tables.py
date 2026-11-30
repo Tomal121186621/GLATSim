@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Tables and figures of the short destination-model report (5_reports/estimation_manual/destinations_short/), 2026-10-29;
+"""Tables and figures of the short destination-model report (scenarios/validation_2026/reports/estimation_manual/destinations_short/), 2026-10-29;
 outings (OTHER_wbs) and the activity-model table updated 2026-11-03.  python3 activity/lib/tasha_estimation/report_destinations_tables.py [records estimates collin seconddraw heldout roorda outing]
 TAZ re-estimate with the specification of record (results/*_taz.csv; the rows of coef_tasha_taz2)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, shutil, sys
 import numpy as np
 import pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, CODE)
 HERE = f"{WORKSPACE}/3_abit/tasha_estimation"   # data folder; CODE = this folder
 from compare_dc_taz import tex, lab, RES, FIG, DISC          # noqa: E402
-V = os.path.dirname(os.path.dirname(HERE)); OUT = f"{V}/5_reports/estimation_manual/destinations_short"
+V = os.path.dirname(os.path.dirname(HERE)); OUT = f"{V}/scenarios/validation_2026/reports/estimation_manual/destinations_short"
 T = f"{OUT}/tables"; F = f"{OUT}/figures"; os.makedirs(T, exist_ok=True); os.makedirs(F, exist_ok=True)
 PN = {"SHOPPING": "Shopping", "RECREATION": "Recreation", "ACCOMPANY": "Accompany", "OTHER": "Other errands"}
 PSEG = [f"{p}_primary" for p in DISC]; SSEG = [f"{p}_stop" for p in DISC]
@@ -138,7 +138,7 @@ def heldout():
 
 
 def roorda():
-    C = pd.read_csv(f"{V}/data/abit_roorda_compare_taz.csv"); B = pd.read_csv(f"{V}/data/abit_roorda_bench_compare_behavnow_rec1029.csv"); T_ = pd.read_csv(f"{V}/data/abit_roorda_tables.csv"); T_ = T_[T_.variant == "base"]; rows = []
+    C = pd.read_csv(f"{V}/scenarios/validation_2026/data/abit_roorda_compare_taz.csv"); B = pd.read_csv(f"{V}/scenarios/validation_2026/data/abit_roorda_bench_compare_behavnow_rec1029.csv"); T_ = pd.read_csv(f"{V}/scenarios/validation_2026/data/abit_roorda_tables.csv"); T_ = T_[T_.variant == "base"]; rows = []
     types = ["WORK", "SCHOOL", "SHOPPING", "OTHER", "HOME", "ALL"]
     for k in ["verification", "validation"]:
         # model of record after the 2 November 2026 re-estimation (runs *_reest); the earlier runs (*_rec1029) as 'before'

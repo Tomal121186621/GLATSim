@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Vacant housing units per MSTM zone in 2016 from the Censuses (block counts, total minus occupied; 2010 and 2020 interpolated to
 2016 like the occupied units in zone_weights_2016.py). The synthetic dwelling stock contains occupied dwellings only; SILO needs the
-vacant stock for the moves, construction and pricing models.  Output: 1_vae/output/zone_vacancy_2016.csv (zone_id, county_fips,
+vacant stock for the moves, construction and pricing models.  Output: VAE/output/zone_vacancy_2016.csv (zone_id, county_fips,
 vacant_2010, vacant_2020, vacant_2016, occupied_2016, vacancy_rate_2016)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, geopandas as gpd, os
 from shapely import points
-ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; OUT = f"{V}/1_vae/output"
+ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; OUT = f"{V}/VAE/output"
 Z = gpd.read_file(f"{ABIT_HOME}/input/mito_los/Zonal/SMZ_RMZ_02152011inMSTM_EPSG26918.shp").to_crs(4326)[["SMZRMZ", "geometry"]].rename(columns={"SMZRMZ": "zone_id"})
 def to_zone(df, lon, lat, key):
     pts = gpd.GeoDataFrame(df, geometry=points(df[lon].astype(float).values, df[lat].astype(float).values), crs=4326)
@@ -18,11 +18,11 @@ def to_zone(df, lon, lat, key):
         j.loc[miss, "zone_id"] = near.set_index(key).zone_id.reindex(j.loc[miss, key]).values
     return j
 # 2020
-b20 = pd.read_csv(f"{V}/data/raw/census2020/md_blocks_2020_housing.csv", dtype={"GEOCODE": str}); b20["vacant"] = b20.H1_total - b20.H1_occupied
-xw = pd.read_csv(f"{V}/data/raw/lodes_wac/md_xwalk.csv.gz", usecols=["tabblk2020", "blklatdd", "blklondd"], dtype={"tabblk2020": str}).dropna()
+b20 = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/census2020/md_blocks_2020_housing.csv", dtype={"GEOCODE": str}); b20["vacant"] = b20.H1_total - b20.H1_occupied
+xw = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/lodes_wac/md_xwalk.csv.gz", usecols=["tabblk2020", "blklatdd", "blklondd"], dtype={"tabblk2020": str}).dropna()
 b20 = b20.merge(xw, left_on="GEOCODE", right_on="tabblk2020"); j20 = to_zone(b20, "blklondd", "blklatdd", "GEOCODE"); v20 = j20.groupby("zone_id").vacant.sum()
 # 2010: re-parse segment 2 for H1 total and vacant
-RAW = f"{V}/data/raw/census2010"; rows = []
+RAW = f"{V}/scenarios/validation_2026/data/raw/census2010"; rows = []
 with open(f"{RAW}/mdgeo2010.pl", encoding="latin-1") as f:
     for line in f:
         if line[8:11] == "750": rows.append((line[18:25], line[27:29] + line[29:32] + line[54:60] + line[61:65]))

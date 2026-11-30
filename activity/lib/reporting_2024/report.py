@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Tables and figures of the 2024 forecast validation of DAYMAP in the form of Roorda, Miller & Habib (2008), section 5 and Table 2.
+"""Tables and figures of the 2024 forecast validation of TOMO in the form of Roorda, Miller & Habib (2008), section 5 and Table 2.
 
     python3 activity/lib/reporting_2024/report.py      -> temporal_2024/tables/*.md|*.tex|*.csv, temporal_2024/figures/fig_t24_*.pdf|png
-                              (figures and LaTeX tables also copied to 5_reports/paper/figures and 5_reports/paper/sections/t24_tables)
+                              (figures and LaTeX tables also copied to scenarios/validation_2026/reports/paper/figures and scenarios/validation_2026/reports/paper/sections/t24_tables)
 
 Reads the per-replication measures (measures.py: data/measures/<setting>_s<NN>.pkl) and the observed benchmarks (bench_acs.py,
 bench_atus.py, bench_lodes.py, obs_surveys.py).  Model = mean and standard deviation (ddof = 1) over the replications present.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import glob, os, pickle, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, pandas as pd
 import t24common as C
-sys.path.insert(0, f"{MILES_HOME}/reports")
+sys.path.insert(0, f"{GLATSIM_HOME}/reports")
 import paperstyle as ps                                    # noqa: E402
 import matplotlib.pyplot as plt                            # noqa: E402
 from matplotlib.patches import Patch                       # noqa: E402
@@ -22,10 +22,10 @@ from matplotlib.lines import Line2D                        # noqa: E402
 from matplotlib.ticker import MultipleLocator              # noqa: E402
 
 # T24_NO_OUTPUT=1: main() writes no table, csv or figure and returns the figure arguments (ARGS) for the composite figure
-# (5_reports/composites/fig_forecast.py)
+# (scenarios/validation_2026/reports/composites/fig_forecast.py)
 WRITE = os.environ.get("T24_NO_OUTPUT", "") != "1"; ARGS = {}
 MD = f"{C.OUT}/measures"; TAB = f"{C.T24}/tables"; FIG = f"{C.T24}/figures"
-PFIG = f"{C.V}/5_reports/paper/figures"; PTAB = f"{C.V}/5_reports/paper/sections/t24_tables"
+PFIG = f"{C.V}/scenarios/validation_2026/reports/paper/figures"; PTAB = f"{C.V}/scenarios/validation_2026/reports/paper/sections/t24_tables"
 for d in (TAB, FIG, PTAB): os.makedirs(d, exist_ok=True)
 HOUR_ORDER = list(range(4, 24)) + list(range(0, 4))
 COL = {"acs2024": ps.MODEL, "silo2024": "#86b6ef", "obs": ps.OBSERVED, "obs2": "#b5b3ab"}
@@ -112,7 +112,7 @@ def ptxt(p): return "P < 0.001" if p < 0.001 else f"P = {p:.3f}"
 
 
 def clear_space(fig, ax, artists, grow=1.12, tries=16):
-    sys.path.insert(0, f"{MILES_HOME}/reports"); import tasha_stage3 as TS
+    sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import tasha_stage3 as TS
     return TS.clear_space(fig, ax, artists, grow, tries)
 
 

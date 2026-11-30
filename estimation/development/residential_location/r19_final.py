@@ -13,9 +13,9 @@ Same 28 terms as r17 (18 dwelling, 10 PUMA; inclusive value held at 1); J = 30; 
 Estimation half; validation half (hold-out, already used in model development) once.
 Writes r19_fit.csv, r19_coef.csv, r19_vif.csv, r19_est_corr_<level>.csv and the export-ready engine coefficient files
 resloc_dwelling_coef_1118k.csv, resloc_puma_coef_1118k.csv, resloc_puma_turnover_1118k.csv (this folder; not copied to 2_silo/input)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 os.environ["RACE_TEST"] = "1"
 import numpy as np, pandas as pd

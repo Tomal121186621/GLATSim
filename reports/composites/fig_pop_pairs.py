@@ -7,12 +7,12 @@ household x household pairs use households.  Reference: the training split again
 Outputs: WORKSPACE/data/pop_pairs_srmse.csv, WORKSPACE/5_reports/article/figures/fig_val_pop_quality.{pdf,png}:
   SRMSE of every pair of attributes: below the diagonal the synthetic population, above it the training split, both against the test split
   (single-attribute errors are in the CSV; the article shows the single attributes against the ACS in fig_val_stage1)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import sys, json, itertools, numpy as np, pandas as pd
 V = f"{WORKSPACE}"; VAE = f"{VAE_HOME}"   # generator data (outputs/); the generator code is population/cvae
-sys.path.insert(0, f"{MILES_HOME}/population/cvae"); sys.path.insert(0, f"{MILES_HOME}/reports")
+sys.path.insert(0, f"{GLATSIM_HOME}/population/cvae"); sys.path.insert(0, f"{GLATSIM_HOME}/reports")
 import torch
 from vaelib import config, crosswalks, validate as VV
 from vaelib.model import CVAE, CVAEConfig
@@ -63,7 +63,7 @@ for i, a in enumerate(ALL):
     for b in ALL[i + 1:]:
         lev = "h" if a[3] == b[3] == "h" else "p"
         s = srm(a[:3], b[:3], lev); rows.append(dict(a=a[0], b=b[0], synthetic=s[0], training=s[1], tv_synthetic=s[2], tv_training=s[3]))
-P = pd.DataFrame(rows); P.to_csv(f"{V}/data/pop_pairs_srmse.csv", index=False)
+P = pd.DataFrame(rows); P.to_csv(f"{V}/scenarios/validation_2026/data/pop_pairs_srmse.csv", index=False)
 pr = P[P.b != ""]; print(f"pairs {len(pr)}: synthetic median {pr.synthetic.median():.3f} max {pr.synthetic.max():.3f}; training median {pr.training.median():.3f} max {pr.training.max():.3f}")
 print(pr.sort_values("synthetic", ascending=False).head(8).round(3).to_string(index=False))
 
@@ -84,4 +84,4 @@ a2.set_xticks(range(n)); a2.set_xticklabels(names, rotation=45, ha="right", rota
 a2.tick_params(length=0)
 a2.set_title("Below the diagonal: synthetic population; above: training split", loc="center", fontsize=ps.TICK, fontweight="normal", color=ps.INK2)
 cb = fig.colorbar(im, ax=a2, fraction=0.035, pad=0.02); cb.set_label("SRMSE against held-out households (–)"); cb.outline.set_visible(False)
-ps.finish(fig, f"{V}/5_reports/article/figures/fig_val_pop_quality")
+ps.finish(fig, f"{V}/scenarios/validation_2026/reports/article/figures/fig_val_pop_quality")

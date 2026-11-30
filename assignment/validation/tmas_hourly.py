@@ -12,19 +12,19 @@ classification counts, else its class; validate_counts.stations()).
 Model: residents' cars by link and hour, it.100 linkstats x 10 minus transit vehicles (validate_counts.model_seed), every finished seed.
 Fit: model / count of the summed volumes by period and road group; GEH of each station-direction-hour (UK TAG: GEH < 5 for 85 %).
 Usage: python3 assignment/validation/tmas_hourly.py [out_dir]  -> out_dir/data/tmas_*.csv, figures/fig_net_tmas_hourly; article table and figure."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, glob, re, numpy as np, pandas as pd
-V = f"{WORKSPACE}"; H = f"{V}/4_matsim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, f"{MILES_HOME}/reports")
+V = f"{WORKSPACE}"; H = f"{V}/MATSim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, f"{GLATSIM_HOME}/reports")
 import validate_counts as vc   # noqa: E402  (model_seed, stations, PERIODS, geh)
 import paperstyle as ps        # noqa: E402
 OUT = sys.argv[1] if len(sys.argv) > 1 else f"{H}/previews/tmas"
-ART = f"{V}/5_reports/article"
+ART = f"{V}/scenarios/validation_2026/reports/article"
 os.makedirs(f"{OUT}/data", exist_ok=True); os.makedirs(f"{OUT}/figures", exist_ok=True)
-VOL = f"{V}/data/raw/tmas_2024/md_vol"
-STA = f"{V}/data/raw/tmas_2024/MD_2024 (TMAS).STA"
+VOL = f"{V}/scenarios/validation_2026/data/raw/tmas_2024/md_vol"
+STA = f"{V}/scenarios/validation_2026/data/raw/tmas_2024/MD_2024 (TMAS).STA"
 SIX = {"003", "005", "013", "025", "027", "510"}
 HOL = {(1, 1), (1, 15), (2, 19), (5, 27), (6, 19), (7, 4), (9, 2), (10, 14), (11, 11), (11, 28), (11, 29), (12, 25)}   # 2024 federal holidays (+ day after Thanksgiving)
 DIRN = {1: "Northbound", 3: "Eastbound", 5: "Southbound", 7: "Westbound"}

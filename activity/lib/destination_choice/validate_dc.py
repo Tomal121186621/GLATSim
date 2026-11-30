@@ -2,12 +2,12 @@
 """Validation of the estimated destination choice on the held-out VALIDATION half (stage 3, 2026-10-22).
 
     python3 activity/lib/destination_choice/validate_dc.py heldout      # full-choice-set predictions for every record of both halves
-    python3 activity/lib/destination_choice/validate_dc.py sim          # simulated DAYMAP runs (survey population of the validation half, chain): before / after
+    python3 activity/lib/destination_choice/validate_dc.py sim          # simulated TOMO runs (survey population of the validation half, chain): before / after
     python3 activity/lib/destination_choice/validate_dc.py figures      # figures (paperstyle, strict checks)
 
 heldout: for every segment and both halves, the probabilities of all 1,588 zones under
-  mnl      the estimated MNL (Biogeme estimates, results/biogeme_<segment>.csv), exactly as DAYMAP applies it;
-  gravity  primary destinations: the calibrated gravity form of DAYMAP (MarylandDestinationChoice, coef_calibrated:
+  mnl      the estimated MNL (Biogeme estimates, results/biogeme_<segment>.csv), exactly as TOMO applies it;
+  gravity  primary destinations: the calibrated gravity form of TOMO (MarylandDestinationChoice, coef_calibrated:
            P_j ~ attraction_j x [(t+1)^b1 e^(b2 t) + w2 (t+1)^p2 e^(b3 t)] x exp(band constant of d_ij));
            stops: the corridor rule of MarylandStopModel (point at U(0.15, 0.85) of the home - primary segment with a lateral
            offset U(-0.15, 0.15) x segment length, nearest zone centroid), probabilities by Monte Carlo (400 draws per record);
@@ -20,13 +20,13 @@ coincidence ratio; destination area shares; intrazonal share; county-to-county f
 county; dissimilarity index = half the sum of absolute share differences).  All observed and predicted summaries are weighted
 with the survey trip weight.  Outputs: results/heldout_*.csv.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, pickle, json
 import numpy as np
 import pandas as pd
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, f"{MILES_HOME}/activity/lib"); sys.path.insert(0, f"{MILES_HOME}/activity/survey")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib"); sys.path.insert(0, f"{GLATSIM_HOME}/activity/survey")
 import dc_common as C
 from rts_common import DIST_BINS, DIST_LABELS
 

@@ -1,4 +1,4 @@
-# base_v8 (2026-11-16b): copy of base_v7/b08_job_controls_v7.py with v7 -> v8 (hhfix population 1_vae/output_v8); nothing else changed
+# base_v8 (2026-11-16b): copy of base_v7/b08_job_controls_v7.py with v7 -> v8 (hhfix population VAE/output_v8); nothing else changed
 #!/usr/bin/env python3
 # base_v8 (2026-11-15d) copy of input_build/build_job_controls_qcew.py: 2016 jobs of jj_2016_v8d -> input/assumptions/jobControlTotals_qcew_v8.csv, data/silo_job_controls_qcew_check_v8.csv
 """Job control totals from QCEW growth and state JOLTS openings rates (2026-10-28, author decision; replaces for the runs the rule of
@@ -16,21 +16,21 @@ zone x type (input/assumptions/jobControlTotals_lodes.csv, Y over 2016), renorma
 LODES jobs in 2016 keeps its base share.  The 2016 column equals the base jobs exactly.
 Output: input/assumptions/jobControlTotals_qcew.csv (the old jobControlTotals.csv is kept); data/silo_job_controls_qcew_check.csv.
 Usage: build_job_controls_qcew.py"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os  # PROJECT_ROOT
 import json, numpy as np, pandas as pd
-ROOT = PROJECT_ROOT; V = f"{WORKSPACE}"; S = f"{V}/2_silo"; A = f"{S}/input/assumptions"
+ROOT = PROJECT_ROOT; V = f"{WORKSPACE}"; S = f"{V}/SILO"; A = f"{S}/input/assumptions"
 TYPES = ["RET", "OFF", "IND", "OTH"]; YRS = list(range(2016, 2027)); QY = list(range(2016, 2025))
 MERGED = {51919: [51059, 51600, 51610], 51942: [51153, 51683, 51685], 51951: [51069, 51840]}
 Z = pd.read_csv(f"{S}/input/zoneSystem.csv").set_index("ZoneId"); cty = Z.COUNTYFIPS; st = Z.STFIPS
 def qcew(c, y):
-    d = pd.read_csv(f"{V}/data/raw/qcew/qcew_{y}_{c}.csv", dtype={"area_fips": str}); r = d[(d.own_code == 0) & (d.industry_code.astype(str) == "10")]
+    d = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/qcew/qcew_{y}_{c}.csv", dtype={"area_fips": str}); r = d[(d.own_code == 0) & (d.industry_code.astype(str) == "10")]
     return float(r.annual_avg_emplvl.iloc[0])
 counties = sorted(cty.unique()); Q = pd.DataFrame({y: {c: sum(qcew(k, y) for k in MERGED.get(c, [c])) for c in counties} for y in QY})
 for y in (2025, 2026): Q[y] = Q[2024]
-js = json.load(open(f"{V}/data/raw/jolts/jolts_openings_rate_states_2016_2024.json")); vr = {}
+js = json.load(open(f"{V}/scenarios/validation_2026/data/raw/jolts/jolts_openings_rate_states_2016_2024.json")); vr = {}
 for s in js["Results"]["series"]:
     stt = int(s["seriesID"][9:11]); vals = pd.DataFrame([(int(x["year"]), float(x["value"])) for x in s["data"] if x["period"] != "M13"], columns=["y", "v"]).groupby("y").v.mean() / 100
     vr[stt] = {y: vals.get(min(y, 2024)) for y in YRS}
@@ -54,7 +54,7 @@ for y in YRS:
         out[f"{t}{yy}"] = (W[t].values * f).round(1)
     for c in Jc.index: chk.append(dict(year=y, county=c, state=int(str(c)[:2]), base_jobs_2016=Jc[c], qcew=Q.at[c, y], v=vr[int(str(c)[:2])][y], jobs=tgt[c]))
 out = out[[f"{t}{y % 100:02d}" for t in TYPES for y in YRS]].reset_index(); out.to_csv(f"{A}/jobControlTotals_qcew_v8.csv", index=False)
-C = pd.DataFrame(chk); C.to_csv(f"{V}/data/silo_job_controls_qcew_check_v8.csv", index=False)
+C = pd.DataFrame(chk); C.to_csv(f"{V}/scenarios/validation_2026/data/silo_job_controls_qcew_check_v8.csv", index=False)
 G = C.groupby(["state", "year"])[["jobs", "qcew"]].sum().unstack("year")
 print("growth % a year by state, control (jobs) and QCEW:")
 print(((G["jobs"].pct_change(axis=1)) * 100).round(2).iloc[:, 1:9].to_string()); print(((G["qcew"].pct_change(axis=1)) * 100).round(2).iloc[:, 1:9].to_string())

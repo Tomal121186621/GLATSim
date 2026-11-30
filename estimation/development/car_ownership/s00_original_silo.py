@@ -8,9 +8,9 @@ rounded), 10 job-density classes (thresholds 0, .143, .437, .865, 1.324, 1.8778,
 SILO divides jobs by square miles; the thresholds look like jobs per acre, so both are computed.
 PUMS has no zone: the probability of a household is the mean over the zones of its PUMA, weighted by housing units.
 Outputs: s00_original.csv.   Usage: python3 estimation/development/car_ownership/s00_original_silo.py"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os
 import numpy as np, pandas as pd
 from mnl import fit
@@ -38,9 +38,9 @@ def dens_class(x):  # 1..10 as getJobDensityCategoryOfZone
 
 
 def zone_inputs():
-    zs = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv", usecols=["ZoneId", "AREA_SQMI"]).set_index("ZoneId")
-    jobs = pd.read_csv(f"{V}/2_silo/input/microData/jj_2016.csv", usecols=["zone"]).zone.value_counts().reindex(zs.index).fillna(0)
-    t = pd.read_csv(f"{V}/2_silo/resloc/work/transit_peak_time_d2d_2024.csv.gz")
+    zs = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv", usecols=["ZoneId", "AREA_SQMI"]).set_index("ZoneId")
+    jobs = pd.read_csv(f"{V}/SILO/input/microData/jj_2016.csv", usecols=["zone"]).zone.value_counts().reindex(zs.index).fillna(0)
+    t = pd.read_csv(f"{V}/SILO/resloc/work/transit_peak_time_d2d_2024.csv.gz")
     t = t[t.VALUE < 999]
     acc = (jobs.reindex(t.TO).values ** 1.2 * np.exp(-0.3 * t.VALUE.values))
     acc = pd.Series(acc).groupby(t.FROM.values).sum().reindex(zs.index).fillna(0)
@@ -59,7 +59,7 @@ def original_probs(hhsize, workers, ic, ta, dc):
 def main():
     d = pd.read_parquet(f"{HERE}/hh.parquet"); d = d[d.half == "estimation"].reset_index(drop=True)
     z = zone_inputs()
-    pz = pd.read_csv(f"{V}/2_silo/resloc/work/geo_puma_zone.csv"); pz = pz[(pz.puma7 // 100000 == 24) & (pz.hu > 0)]
+    pz = pd.read_csv(f"{V}/SILO/resloc/work/geo_puma_zone.csv"); pz = pz[(pz.puma7 // 100000 == 24) & (pz.hu > 0)]
     pz = pz.join(z, on="zone"); pz["wt"] = pz.hu / pz.groupby("puma7").hu.transform("sum")
     print("share of Maryland housing units by density class (jobs per sq mile, as SILO):",
           (pz.groupby("dens_sqmi").hu.sum() / pz.hu.sum()).round(3).to_dict())
@@ -81,8 +81,8 @@ def main():
     # re-estimated with the same variables (PUMA means of transit accessibility; PUMA job-density class per acre)
     g = pz.groupby("puma7")
     d["transitAcc"] = d.puma7.map(g.apply(lambda x: np.average(x.transitAcc, weights=x.hu))).values
-    jobs_p = pd.read_csv(f"{V}/2_silo/input/microData/jj_2016.csv", usecols=["zone"]).zone.value_counts()
-    zs = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv", usecols=["ZoneId", "AREA_SQMI"]).set_index("ZoneId")
+    jobs_p = pd.read_csv(f"{V}/SILO/input/microData/jj_2016.csv", usecols=["zone"]).zone.value_counts()
+    zs = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv", usecols=["ZoneId", "AREA_SQMI"]).set_index("ZoneId")
     pz["jobs"] = pz.zone.map(jobs_p).fillna(0) * pz.hu / pz.groupby("zone").hu.transform("sum")
     pz["acres"] = pz.zone.map(zs.AREA_SQMI) * 640 * pz.hu / pz.groupby("zone").hu.transform("sum")
     dj = pz.groupby("puma7").jobs.sum() / pz.groupby("puma7").acres.sum(); dc = pd.Series(dens_class(dj.values), index=dj.index)

@@ -3,9 +3,9 @@
 All models on the estimation half; fit compared by BIC on the sampled choice sets and by the full-set log-likelihood per worker
 on the estimation half (all 1,587 zones; comparable with the original SILO rule, which has no estimated coefficients).
 The validation half is not used here (step 6).   Outputs: w03_fit.csv, w03_coef.csv.   Usage: python3 estimation/development/workplace_choice/w03_steps.py"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os
 import numpy as np, pandas as pd
 import wdc
@@ -30,7 +30,7 @@ STEPS = [("W1", "size term only (four job types)", [], False),
 def silo_rule():
     """original SILO rule at zone level: P(j) proportional to f(t_hj) x jobs_j, f = 'Utility' column of the survey commute-time
     curve (0 beyond 200 min, as in the code; a floor of 1e-12 keeps the log finite)"""
-    f = pd.read_csv(f"{V}/2_silo/input/hts_work_tripLengthFrequencyDistribution.csv").set_index("TravelTime").Utility
+    f = pd.read_csv(f"{V}/SILO/input/hts_work_tripLengthFrequencyDistribution.csv").set_index("TravelTime").Utility
     fv = np.zeros(201); fv[f.index.values] = f.values
     P = wdc.persons(True); tot = 0.0; zero = 0; jobs = wdc.JOBS[wdc.AZ].sum(1)
     for s in range(0, len(P["g"]), 500):

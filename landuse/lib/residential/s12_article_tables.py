@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Article estimation tables of the residential location levels and the car-ownership model, written from the estimation outputs
-(2026-10-27, income groups 40/75/125k): 5_reports/article/sections/est/est_{region,zone,dwelling,cars}.tex.  Layout and wording are
+(2026-10-27, income groups 40/75/125k): scenarios/validation_2026/reports/article/sections/est/est_{region,zone,dwelling,cars}.tex.  Layout and wording are
 those of the earlier tables (kept as est_<name>_inc3060.tex.bak, used as templates): every coefficient row is refilled from
 tables/region_R8c_final.csv, zone_final_final.csv, dwelling_final_numpy.csv, car_ownership_estimates.csv, the fit lines from the
 specification-search tables, car_ownership_estimates_fit.csv and biogeme_summary.csv.  Usage: python3 landuse/lib/residential/s12_article_tables.py"""
 import re, numpy as np, pandas as pd
 from scipy.stats import norm
 from rc import *
-EST = f"{V}/5_reports/article/sections/est"
+EST = f"{V}/scenarios/validation_2026/reports/article/sections/est"
 GRP = {"very high income": "VERY_HIGH", "medium income": "MEDIUM", "high income": "HIGH", "low income": "LOW"}   # 'very high' before 'high'
 NEWLAB = {"LOW": "income under \\$40k", "MEDIUM": "income \\$40--75k", "HIGH": "income \\$75--125k", "VERY_HIGH": "income \\$125k or more"}
 num = lambda x, d=4: f"{x:,.{d}f}".replace("-", "$-$")

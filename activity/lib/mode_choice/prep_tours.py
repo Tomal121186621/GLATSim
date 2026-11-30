@@ -10,7 +10,7 @@ home (the first chain of a day that begins away from home) or do not end at home
 episode (PW, SW, WB, WAHB, in this order), else the school episode, else the longest episode (MarylandTashaGenerator.mainOf).
 The tour has stops when it has more than one episode.
 
-Tour mode (main-mode hierarchy).  DAYMAP gives one mode to every leg of a tour, so the survey tour gets the highest mode used on any
+Tour mode (main-mode hierarchy).  TOMO gives one mode to every leg of a tour, so the survey tour gets the highest mode used on any
 of its trips:  transit (rail or bus) > car driver > car passenger > bike > walk.  A transit tour is drive access when any of its
 transit trips has access or egress by park and ride, kiss and ride or taxi, or the tour also has a car-driver trip; else walk
 access.  Survey modes as rts_common.MODE_MAP (school bus, paratransit, taxi and ride hailing are car passenger); tours with an
@@ -19,9 +19,9 @@ air, water or other trip are dropped.
 Level of service.  mc_common.tour_los on the home zone and the zone of the main episode (tract internal point), outbound period
 = start of the main activity (arrival), return period = its end (departure of the next trip).
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, CODE)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """School-tour mode-choice logsums by zone pair (the method of jobchoice/rts_02_logsum.py for the school segment).
 
-Model: the estimated DAYMAP tour mode choice for school tours (3_abit/mode_choice, model of record 'mnl' for school: MNL, generalised
+Model: the estimated TOMO tour mode choice for school tours (3_abit/mode_choice, model of record 'mnl' for school: MNL, generalised
 cost GC = T + 60 C / VOT, VOT = 0.5 x household income / 2,080 h; coefficients results/gc_school_mnl.csv; LOS mc_common.tour_los2),
 evaluated with mc_apply.utilities (no calibration shift); logsum = ln sum_m exp(V_m) over the available modes.
 Segments: school segment (k8, hs, col) x car availability (0 = no car, 1 = fewer cars than drivers, 2 = at least as many) x land-use
@@ -12,12 +12,12 @@ over licence (share of licence holders; car driver available only with a licence
 VOT: the median income of the 2016 base households of the group (2016 $) x 245.120 / 240.007 (2017 $ of the mode choice).
 Time of day: the (outbound, return) period pairs of the estimation-half school tours with a share of at least 5 % (re-normalised).
 Outputs work/logsum.npy (3 x 3 x 4 x 1588 x 1588 float32, zone index order), tables/logsum_segments.csv.   Usage: python3 landuse/schools/school_logsums.py"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import school_common as C   # noqa: E402
-MC = f"{MILES_HOME}/activity/lib/mode_choice"; sys.path.insert(0, MC); import mc_common as M; import mc_apply as A   # noqa: E402
+MC = f"{GLATSIM_HOME}/activity/lib/mode_choice"; sys.path.insert(0, MC); import mc_common as M; import mc_apply as A   # noqa: E402
 b = A.coef()["school"]
 z = M.C.zones(); n = len(z); assert (z.id.values == C.zones().zone.values).all()
 p = pd.read_parquet(f"{C.W}/students.parquet"); p = p[p.half == "estimation"]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Coefficient set activity/parameters (formerly 3_abit/coef_respec): a copy of the model of record <workspace>/3_abit/coef_tasha
-with the re-specified DAYMAP models of the estimation results (ESTIMATION_RESULTS, adopted 2026-11-09) written into the engine's
+with the re-specified TOMO models of the estimation results (ESTIMATION_RESULTS, adopted 2026-11-09) written into the engine's
 files.  coef_tasha is never written.  Paths in run_params.csv are written with the placeholders {PARAMETERS} (the coefficient
 directory of the run) and {WORKSPACE}; activity/write_properties.py substitutes them.  build_state.json and TASHA_STATE.json
 record workspace paths as <workspace>/...
@@ -31,14 +31,14 @@ primary_destination_pooled/t_pooled.py; folder names below are the result folder
                                 of 2026-11-09, switched on by the term's key)
     python3 activity/build_parameters.py [--force]
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import hashlib, json, os, pickle, re, shutil, sys, time
 import numpy as np, pandas as pd
 
 V = WORKSPACE; A3 = f"{V}/3_abit"                        # data: coef_tasha, mode_choice/results, estimation_distributions
-SRC, OUT = f"{A3}/coef_tasha", f"{MILES_HOME}/activity/parameters"
+SRC, OUT = f"{A3}/coef_tasha", f"{GLATSIM_HOME}/activity/parameters"
 
 
 def ws_text(p):

@@ -1,12 +1,12 @@
 # Schools
 
-The school location models of the land-use stage assign every student of the synthetic population to a school. They need an inventory of schools with a location and a capacity. MILES builds it from three federal collections of the National Center for Education Statistics (NCES): the Common Core of Data (public schools) and the Private School Universe Survey (private schools) [[12]](../inputs.md#sources), and the Integrated Postsecondary Education Data System (colleges and universities) [[13]](../inputs.md#sources). The School Attendance Boundary Survey [[14]](../inputs.md#sources) gives the attendance zones of public schools. All four are public and are downloaded from the NCES web site into `data/raw/nces/`, `data/raw/ipeds/` and `data/raw/sabs/`.
+The school location models of the land-use stage assign every student of the synthetic population to a school. They need an inventory of schools with a location and a capacity. GLATSim builds it from three federal collections of the National Center for Education Statistics (NCES): the Common Core of Data (public schools) and the Private School Universe Survey (private schools) [[12]](../inputs.md#sources), and the Integrated Postsecondary Education Data System (colleges and universities) [[13]](../inputs.md#sources). The School Attendance Boundary Survey [[14]](../inputs.md#sources) gives the attendance zones of public schools. All four are public and are downloaded from the NCES web site into `data/raw/nces/`, `data/raw/ipeds/` and `data/raw/sabs/`.
 
 The inventory covers the six states with model zones: Maryland, the District of Columbia, Delaware, Pennsylvania, Virginia and West Virginia. Enrolment is taken as the capacity of a school. The inventory built from the most recent releases is used for the base year 2016 and for all later years.
 
 ## Common Core of Data, public schools
 
-School directory and school membership files of the 2024–25 school year [[12]](../inputs.md#sources), with the EDGE geocodes of public schools for coordinates and county. The membership file is in long format (one row per school, grade and student group); MILES reads the school totals and the counts by grade.
+School directory and school membership files of the 2024–25 school year [[12]](../inputs.md#sources), with the EDGE geocodes of public schools for coordinates and county. The membership file is in long format (one row per school, grade and student group); GLATSim reads the school totals and the counts by grade.
 
 ### Codebook
 
@@ -172,7 +172,7 @@ Share of public enrolment of the inventory whose school has a boundary covering 
 
 *Share of public enrolment of the inventory whose school has an attendance boundary in the 2015–16 survey, by state and grade band.*
 
-## School inventory used by MILES
+## School inventory used by GLATSim
 
 The three collections are combined into one file, one record per school and grade band (`schools.csv` of the land-use input). Its columns:
 

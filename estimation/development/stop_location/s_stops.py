@@ -31,14 +31,14 @@ Block order (fixed before estimation; ln detour = ln(1 + detour)):
   13   ln detour x direction (inbound stop: on the way home)
   14   ln detour x time of day of the arrival (AM 6-9, PM 15-19, evening 19-6)
   15   impedance by mode: 15a car generalised detour time (time + cost / value of time), 15b mode-choice logsum of the detour
-       (DAYMAP mode model), 15c both
+       (TOMO mode model), 15c both
   16   transit availability (bus door-to-door time from the previous location < 120 min) x household without a car
 (Second run, 2026-11-08: a first run, logs *_firstrun_extra_blocks.log, also carried the original search's person under 18,
 household with children, worker and work-tour interactions inside blocks 9, 11, 12 and 13; it was stopped before any decision
 was final and the household / person / tour blocks restricted to the list of the brief.)
 Identification guards, fixed before estimation: a person / tour / time-of-day flag enters only if at least 20 records have it
 and 20 do not; a zone dummy or boundary term only if at least 5 observed destinations (zone of the tract point) have it.
-All variables exist in the estimation records and are producible by the simulation chain (SILO persons and households, DAYMAP
+All variables exist in the estimation records and are producible by the simulation chain (SILO persons and households, TOMO
 tours, zone data, skims); race is not used.
 
 Rule: a block is KEPT when the LR test against the current model is significant at 5 %, BIC falls and every sign-checked term
@@ -68,9 +68,9 @@ FINAL STAGE (revision 2026-11-09, collinearity/abit_notes.md; steps R1, R2, ...;
   re-estimated 2026-11-09) and then the final stage; the current specification is re-estimated with the same logsum.
     TAZ_THREADS=4 python3 estimation/development/stop_location/s_stops.py s_shop [s_rec ...]
 Outputs <name>_fit.csv, <name>_coef.csv, <name>.log in ESTIMATION_RESULTS/dest_stop."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, time
 sys.dont_write_bytecode = True
 os.environ.setdefault("TAZ_THREADS", "4")
@@ -81,7 +81,7 @@ from scipy.optimize import minimize
 CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{ESTIMATION_RESULTS}/dest_stop"   # results of this step (data); CODE = this folder
 TE = f"{WORKSPACE}/3_abit/tasha_estimation"                     # data (work/, results/)
-sys.path.insert(0, f"{MILES_HOME}/activity/lib/tasha_estimation")
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/tasha_estimation")
 import estimate_fullset_taz as F_       # noqa: E402  (records, full-set chunks; wraps dc_model)
 import dc_taz_engine as X               # noqa: E402
 import dc_model as M                    # noqa: E402

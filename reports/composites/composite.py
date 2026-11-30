@@ -1,4 +1,4 @@
-"""One visual system for every data figure of the article and its Supplementary Material (5_reports/composites/fig_*.py).
+"""One visual system for every data figure of the article and its Supplementary Material (scenarios/validation_2026/reports/composites/fig_*.py).
 
 Standard (after the validation figures of Roorda, Miller & Habib 2008, TR-A 42:360-375):
   - one kind of comparison per figure, at most six panels in a regular grid of equal panels, shared axes where meaningful;
@@ -11,19 +11,19 @@ Standard (after the validation figures of Roorda, Miller & Habib 2008, TR-A 42:3
   - text: sans 8 pt labels, 7.5 pt ticks, 9 pt bold panel titles "(a) Heading" at the top left of every panel;
   - one legend per figure, above the panels (outside the data area);
   - exactly \\textwidth wide, drawn at print size, checked by paperstyle.finish() (no text < 7.5 pt, no overlap, no cropping).
-Output: 5_reports/figures/<name>.pdf/png, copied to 5_reports/article/figures/<name>.pdf.
+Output: scenarios/validation_2026/reports/figures/<name>.pdf/png, copied to scenarios/validation_2026/reports/article/figures/<name>.pdf.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, shutil, sys
 import numpy as np
 V = f"{WORKSPACE}"
-sys.path.insert(0, f"{MILES_HOME}/reports")
+sys.path.insert(0, f"{GLATSIM_HOME}/reports")
 import paperstyle as ps   # noqa: E402
 from matplotlib.lines import Line2D   # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
-OUT = f"{V}/5_reports/figures"; ART = f"{V}/5_reports/article/figures"
+OUT = f"{V}/scenarios/validation_2026/reports/figures"; ART = f"{V}/scenarios/validation_2026/reports/article/figures"
 LIGHT_MODEL = "#86b6ef"          # second model (former model, forecast population, chain test)
 OUTSIDE = "#eb6834"              # accent: outside the tolerance band
 MODEL, OBSERVED = ps.MODEL, ps.OBSERVED

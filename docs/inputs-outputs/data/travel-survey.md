@@ -1,9 +1,9 @@
 # Regional Travel Survey 2017/18
 
-The 2017/18 Regional Travel Survey (RTS) is the household travel survey of the Baltimore and Washington regions. MILES uses
+The 2017/18 Regional Travel Survey (RTS) is the household travel survey of the Baltimore and Washington regions. GLATSim uses
 it to estimate the activity models (tour formation, scheduling, destination, stop and mode choice), the workplace and
 school location models, and to validate the activity model on households not used in estimation. This page gives the
-codebook of the variables MILES reads and aggregate statistics of the survey.
+codebook of the variables GLATSim reads and aggregate statistics of the survey.
 
 ## Source and access
 
@@ -15,14 +15,14 @@ codebook of the variables MILES reads and aggregate statistics of the survey.
 | Files read | One flat file in which every trip row carries its household and person fields; a cleaned trip file; a tour file built from the cleaned trips; the codebook (sheets Household, Person, Vehicle, Trip) |
 | Weights | `wthhfin` (household), `wtperfin` (person), `wttrdfin` (trip) |
 | Survey zone systems | BMC TAZ 2010 and TPB TAZ 3722 [[16]](../inputs.md#sources) |
-| Access | Released by the agencies on request. The survey files are not redistributed with MILES. |
+| Access | Released by the agencies on request. The survey files are not redistributed with GLATSim. |
 
 The tables show aggregate statistics only. Shares are weighted with the weight of the unit of observation; a share or
 statistic resting on fewer than 10 unweighted records is shown as "—".
 
 ## Codebook
 
-Variables MILES reads, with names as in the files. Codes follow the survey codebook; −9 marks a missing or not
+Variables GLATSim reads, with names as in the files. Codes follow the survey codebook; −9 marks a missing or not
 applicable value.
 
 | Variable | Description | Type | Values / categories / units | Used in |
@@ -384,7 +384,7 @@ households whose home tract lies inside the zone system.
 
 The survey codes locations by 2010 census tract and by the zones of the two regional models. The BMC TAZ 2010 layer
 has 2,922 zones (1,387 in the BMC region, the rest copies of TPB zones); the TPB TAZ 3722 layer has
-3,669 zones. MILES places survey locations in its own zones through the census tract (internal point of the 2010
+3,669 zones. GLATSim places survey locations in its own zones through the census tract (internal point of the 2010
 tract), because neither survey zone system has a crosswalk to the statewide model zones.
 
 ## Figures

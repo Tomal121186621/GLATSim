@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-# Copy of side_experiments/respec_2026-11/step_by_step/car_ownership/s01_data.py
+# Copy of scenarios/validation_2026/experiments/respec_2026-11/step_by_step/car_ownership/s01_data.py
 # (manual-estimation package; only file paths changed, marked "# PATH (package)")
 """Car ownership, step by step. Step 1-2 data: one row per ACS PUMS 2014-2018 Maryland household with every candidate variable
 that is both in PUMS and producible by the chain.  Output: hh.parquet (small).   Usage: python3 s01_data.py"""
 import os, zipfile, hashlib
 import numpy as np, pandas as pd
 
-ROOT = os.environ.get("MILES_PROJECT_ROOT", "")
-V = f"{ROOT}/Validation_2026"
+ROOT = os.environ.get("GLATSIM_PROJECT_ROOT", "")
+V = f"{ROOT}"
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))   # PATH (package): manual_estimation/SILO
 SH = f"{PKG}/00_shared_data"; RAWD = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../data/raw"))   # PATH (package)

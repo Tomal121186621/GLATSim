@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Selection and robustness of the DAYMAP location models under one base specification (re-specification 2026-11-06).
+"""Selection and robustness of the TOMO location models under one base specification (re-specification 2026-11-06).
 
     TAZ_THREADS=5 python3 estimation/development/selection/loc_select.py select   SEG[,SEG..]   -> <folder>/work/sel_<SEG>.pkl, <folder>/selection_log_<SEG>.csv
     TAZ_THREADS=5 python3 estimation/development/selection/loc_select.py finalize SEG[,SEG..]   -> round 2 (candidates kept in another segment of the family),
@@ -25,9 +25,9 @@ Candidates (in this order within each block) and expected signs: CANDIDATES.md.
 Rule (each candidate added to the current model of the segment): expected sign, robust |t| >= 1.96, BIC lower and hold-out
 (validation-half) log-likelihood higher.  Base terms are kept unless their sign is wrong with |t| > 2.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, pickle, time
 import numpy as np
 import pandas as pd

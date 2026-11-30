@@ -6,9 +6,9 @@ own steps 05 (workplaces and jobs) and 06 (dwellings, SILO schema) unchanged, wi
 WORKSPACE/1_vae/vae_outputs (01_preprocessed linked from the original run, 04_generated = corrected hh/pp).
 The workplace step needs the MSTM peak travel-time skim; the original OMX is not on this Mac, the equivalent 1,588-zone
 skim of the activity model (traveltime_auto.omx, matrix mat1) is used.  Output: vae_outputs/06_silo_input/{hh,pp,dd,jj}_2016.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, shutil, runpy
 from pathlib import Path
 ROOT = Path(PROJECT_ROOT); VAE = Path(VAE_HOME); V = Path(WORKSPACE) / "1_vae"

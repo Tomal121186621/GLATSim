@@ -4,23 +4,23 @@
 ACS-style table household size (1, 2, 3, 4+) x vehicles available (0, 1, 2, 3+) = B08201 computed from PUMS (WGTP, VEH; check only).
 ACS vacancy: market vacant units (VACS 1-4, the definition of the base's vacant stock) and all vacant units, over occupied + vacant.
 Outputs: base_v8/r01_report_v8.csv, base_v8/r01_size_x_cars_v8.csv (+ printed)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, numpy as np, zipfile, os
 ROOT = PROJECT_ROOT; V = f"{WORKSPACE}"; HERE = f"{WORKSPACE}/2_silo/input_build/base_v8"
-MD = f"{V}/2_silo/run/base_v8/microData"; SIX = [24003, 24005, 24013, 24025, 24027, 24510]
+MD = f"{V}/SILO/run/base_v8/microData"; SIX = [24003, 24005, 24013, 24025, 24027, 24510]
 GEOS = [(str(c), [c]) for c in SIX[:-1]] + [("Baltimore City", [24510]), ("six counties", SIX)]
-z = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv", usecols=["ZoneId", "COUNTYFIPS"]).set_index("ZoneId").COUNTYFIPS
+z = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv", usecols=["ZoneId", "COUNTYFIPS"]).set_index("ZoneId").COUNTYFIPS
 dd = pd.read_csv(f"{MD}/dd_2016.csv", usecols=["id", "zone", "hhID"]); dd["county"] = dd.zone.map(z)
 hh = pd.read_csv(f"{MD}/hh_2016.csv", usecols=["id", "dwelling", "hhSize", "autos"]); hh["county"] = hh.dwelling.map(dd.set_index("id").county)
 pp = pd.read_csv(f"{MD}/pp_2016.csv", usecols=["hhID", "age", "driversLicense"]); pp["county"] = pp.hhID.map(hh.set_index("id").county)
 pp["lic"] = pp.driversLicense.astype(str).str.lower().eq("true")
 # ---- ACS PUMS 2014-18 (PUMAs of the study counties nest in them)
 pcty = {**{p: 24003 for p in (1201, 1202, 1203, 1204)}, **{p: 24005 for p in range(501, 508)}, 400: 24013, 601: 24025, 602: 24025, 901: 24027, 902: 24027, **{p: 24510 for p in range(801, 806)}}
-with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_hmd.zip") as zf:
+with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_hmd.zip") as zf:
     n = [x for x in zf.namelist() if x.endswith(".csv")][0]; H = pd.read_csv(zf.open(n), usecols=["PUMA", "WGTP", "NP", "TYPE", "VEH", "VACS"], low_memory=False)
-with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_pmd.zip") as zf:
+with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_pmd.zip") as zf:
     n = [x for x in zf.namelist() if x.endswith(".csv")][0]; Pm = pd.read_csv(zf.open(n), usecols=["PUMA", "PWGTP", "RELP"], low_memory=False)
 H = H[H.TYPE == 1].copy(); H["county"] = H.PUMA.map(pcty).fillna(0).astype(int); Ho = H[H.NP > 0]; Hv = H[H.NP == 0]
 Pm = Pm[~Pm.RELP.isin([16, 17])].copy(); Pm["county"] = Pm.PUMA.map(pcty).fillna(0).astype(int)

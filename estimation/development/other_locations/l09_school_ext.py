@@ -15,9 +15,9 @@ with the same K as the current model (non-nested: City in-boundary 0, commuting 
 Validation half used once at the end: final model, cleanup model (step 0), final model without race (and, as asked, the
 step-5 college size alternatives, reported only).
     python3 l09_school_ext.py k8|hs|col   ->  l09_school_<band>_fit.csv, _coef.csv, .log"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, time
 sys.dont_write_bytecode = True
 import numpy as np, pandas as pd

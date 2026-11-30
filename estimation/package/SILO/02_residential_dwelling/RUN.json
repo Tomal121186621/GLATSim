@@ -25,7 +25,7 @@
     "csv_pwv.zip"
    ],
    "notes": [
-    "URL: the folder of the documented 2019 and 2024 5-Year files (2_silo/data_sources.md) with the year 2018: verify.",
+    "URL: the folder of the documented 2019 and 2024 5-Year files (SILO/data_sources.md) with the year 2018: verify.",
     "The package copy is 00_shared_data/acs_pums_2014_2018_5yr/ (project: ../inputs/pums_2018_5yr/). The package scripts read the package copy; replace its files by your download."
    ]
   },
@@ -40,7 +40,7 @@
    ],
    "notes": [
     "Project location: data/raw/resloc/ (read by s01_geography.py through RAW).",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/geo/\" ../../../data/raw/resloc (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/geo/\" ../../../data/raw/resloc (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -54,7 +54,7 @@
    ],
    "notes": [
     "Project location: data/raw/resloc/.",
-    "The project scripts read the project locations given in 'notes' (paths relative to Validation_2026/). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/geo/\" ../../../data/raw/resloc (run from the model folder; back up the existing folder first)."
+    "The project scripts read the project locations given in 'notes' (paths relative to ). After downloading into place_in, link it there, e.g. ln -s \"$PWD/../00_shared_data/raw/geo/\" ../../../data/raw/resloc (run from the model folder; back up the existing folder first)."
    ]
   },
   {
@@ -84,7 +84,7 @@
    ],
    "notes": [
     "verify: landing page only; the data are MDOT-provided.",
-    "Project copies: 2_silo/input/zoneSystem.csv, ../ABIT/input/mito_los/Zonal/*.shp, 2_silo/input/skims/auto_peak_time.csv.gz; package copies in 00_shared_data/zone_system and 00_shared_data/skims (used by the package scripts)."
+    "Project copies: SILO/input/zoneSystem.csv, ../ABIT/input/mito_los/Zonal/*.shp, SILO/input/skims/auto_peak_time.csv.gz; package copies in 00_shared_data/zone_system and 00_shared_data/skims (used by the package scripts)."
    ]
   },
   {
@@ -103,13 +103,13 @@
   {
    "step": 1,
    "what": "SILO base-year microdata (upstream project stage; output provided (redo only for a rebuild from raw data; writes into the project folders: back them up first))",
-   "cwd": "../../../2_silo/input_build",
+   "cwd": "../../../SILO/input_build",
    "command": "/opt/homebrew/anaconda3/bin/python3 build_microdata.py && /opt/homebrew/anaconda3/bin/python3 build_base_v2.py",
    "reads": [
     "1_vae outputs"
    ],
    "creates": [
-    "2_silo/input/microData/{hh,pp,dd,jj}_2016*.csv; copy dd_2016.csv and hh_2016.csv to 00_shared_data/synthetic_population_2016/"
+    "SILO/input/microData/{hh,pp,dd,jj}_2016*.csv; copy dd_2016.csv and hh_2016.csv to 00_shared_data/synthetic_population_2016/"
    ],
    "output_provided": true,
    "minutes": "not measured (not re-run for this package)",
@@ -117,7 +117,7 @@
   },
   {
    "step": 2,
-   "what": "Geography: zone / PUMA / MIGPUMA tables (package copy; writes 00_shared_data/resloc_work/geo_*.csv). Needs jj_2016.csv in 00_shared_data/synthetic_population_2016 (copy it from 2_silo/input/microData), the tract-PUMA file in 00_shared_data/county_attributes (rc.RAW) and the Gazetteer file at rc.GAZ",
+   "what": "Geography: zone / PUMA / MIGPUMA tables (package copy; writes 00_shared_data/resloc_work/geo_*.csv). Needs jj_2016.csv in 00_shared_data/synthetic_population_2016 (copy it from SILO/input/microData), the tract-PUMA file in 00_shared_data/county_attributes (rc.RAW) and the Gazetteer file at rc.GAZ",
    "cwd": "input/code",
    "command": "/opt/homebrew/anaconda3/bin/python3 s01_geography.py",
    "reads": [

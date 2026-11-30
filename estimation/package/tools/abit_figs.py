@@ -1,4 +1,4 @@
-"""DAYMAP models of the manual-estimation package: coefficient rows from model/reference_estimates.csv and hold-out
+"""TOMO models of the manual-estimation package: coefficient rows from model/reference_estimates.csv and hold-out
 predictions (probabilities of every alternative, by Biogeme simulation of the model's own log-likelihood with the choice set to
 each alternative in turn).  Shared by the estimation PDF (5_reports/estimation_pdfs/make_abit_figures.py) and the notebooks."""
 import importlib, os, re, sys, tempfile
@@ -25,7 +25,7 @@ def tex2txt(s):
 
 
 def reference(folder):
-    r = pd.read_csv(f"{ROOT}/DAYMAP/{folder}/model/reference_estimates.csv")
+    r = pd.read_csv(f"{ROOT}/TOMO/{folder}/model/reference_estimates.csv")
     r = r[~r.parameter.isin(["LL0", "LL_beta", "LL_holdout", "N", "K"]) & r.parameter.astype(str).str.match(r"^(B_|ASC_|MU_|G_|L_|S_|LAMBDA|THETA|SCALE)", na=False)].copy()
     c = "article_coefficient" if "article_coefficient" in r and r.article_coefficient.notna().all() else "coefficient"
     s = "article_robust_se" if "article_robust_se" in r and r.article_robust_se.notna().all() else "robust_se"
@@ -61,7 +61,7 @@ def coef_rows(folder):
 
 
 def module(folder):
-    d = f"{ROOT}/DAYMAP/{folder}/model"
+    d = f"{ROOT}/TOMO/{folder}/model"
     name = next(f[:-3] for f in sorted(os.listdir(d)) if f.startswith("estimate_") and f.endswith(".py") and "_pre" not in f)
     sys.path.insert(0, d)
     try:
@@ -78,7 +78,7 @@ def holdout_probabilities(folder):
     M = module(folder); df = M.read("holdout")
     ll = M.formulas() if hasattr(M, "formulas") else M.loglike() if callable(getattr(M, "loglike", None)) else M.LOGLIKE
     ll = ll["loglike"] if isinstance(ll, dict) else ll
-    r = pd.read_csv(f"{ROOT}/DAYMAP/{folder}/model/reference_estimates.csv"); r = r[r.parameter.astype(str).str.match(r"^(B_|ASC_|MU_)")]
+    r = pd.read_csv(f"{ROOT}/TOMO/{folder}/model/reference_estimates.csv"); r = r[r.parameter.astype(str).str.match(r"^(B_|ASC_|MU_)")]
     betas = dict(zip(r.parameter, r.coefficient.astype(float)))
     alts = sorted(ALTS[folder]); P = pd.DataFrame(index=df.index)
     pr = Parameters(); pr.set_value("generate_html", False); pr.set_value("generate_yaml", False)
@@ -93,8 +93,8 @@ def holdout_probabilities(folder):
     finally:
         os.chdir(here)
     P = P.div(P.sum(1), axis=0)
-    raw = pd.read_parquet(next(f"{ROOT}/DAYMAP/{folder}/input/data/holdout/{f}" for f in ("tours.parquet", "estimation_table.parquet")
-                               if os.path.exists(f"{ROOT}/DAYMAP/{folder}/input/data/holdout/{f}")))
+    raw = pd.read_parquet(next(f"{ROOT}/TOMO/{folder}/input/data/holdout/{f}" for f in ("tours.parquet", "estimation_table.parquet")
+                               if os.path.exists(f"{ROOT}/TOMO/{folder}/input/data/holdout/{f}")))
     return raw.reset_index(drop=True), P.reset_index(drop=True)
 
 

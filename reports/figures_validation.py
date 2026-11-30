@@ -19,11 +19,11 @@ Labels are plain words with units; data-source names, acronyms and statistics ar
              fig_t3_{start,duration,chains,distance}_{verification,validation,chain}
              appendix     fig_v3_a tours (gate runs), fig_v3_b2 mode shares, fig_v3_c groups, fig_v3_e trip distance by purpose
     stage 4  fig_v4_inputs (network and transit inputs), appendix fig_v4_a (class matrix); fig_v4_main pending (assignment runs)
-Outputs: 5_reports/figures/fig_v*.pdf/png (copied to paper/figures/), 5_reports/FIGURE_CATALOGUE.md.
+Outputs: scenarios/validation_2026/reports/figures/fig_v*.pdf/png (copied to paper/figures/), scenarios/validation_2026/reports/FIGURE_CATALOGUE.md.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, glob, json, os, re, shutil, sys
 import numpy as np
 import pandas as pd
@@ -37,8 +37,8 @@ from matplotlib.colors import ListedColormap, BoundaryNorm, LogNorm
 from matplotlib.ticker import FuncFormatter, FixedLocator, NullFormatter, NullLocator, MaxNLocator
 
 ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"
-sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps   # noqa: E402
-DATA = f"{V}/data"; OUT = f"{V}/5_reports/figures"; PAPERFIG = f"{V}/5_reports/paper/figures"; os.makedirs(OUT, exist_ok=True)
+sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps   # noqa: E402
+DATA = f"{V}/scenarios/validation_2026/data"; OUT = f"{V}/scenarios/validation_2026/reports/figures"; PAPERFIG = f"{V}/scenarios/validation_2026/reports/paper/figures"; os.makedirs(OUT, exist_ok=True)
 CAT_ROWS = []
 DIST_LABELS = ["0-1", "1-2", "2-3", "3-5", "5-7.5", "7.5-10", "10-15", "15-20", "20-30", "30-50", "50+"]     # data keys
 DIST_TICKS = [s.replace("-", "–") for s in DIST_LABELS]                                                     # printed
@@ -76,7 +76,7 @@ def fig_legend(fig, keys, tol=None, ncol=None):
 def save(fig, name, panels=None):
     if panels:
         for k, ax in panels.items(): ps.panel_label(ax, k)
-    p = ps.finish(fig, f"{OUT}/{name}"); shutil.copy(p, f"{PAPERFIG}/{name}.pdf"); return f"5_reports/figures/{name}.pdf"
+    p = ps.finish(fig, f"{OUT}/{name}"); shutil.copy(p, f"{PAPERFIG}/{name}.pdf"); return f"scenarios/validation_2026/reports/figures/{name}.pdf"
 
 
 def heading(ax, txt):
@@ -85,7 +85,7 @@ def heading(ax, txt):
 
 
 def zonesys():
-    return pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv")
+    return pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv")
 
 
 def county_names():
@@ -289,8 +289,8 @@ class Stage1:
         import h5py
         h = h5py.File(f"{ABIT_HOME}/input/mito_los/skims/traveltime_auto.omx", "r"); T = h["data/mat1"][:]; ids = h["lookup/destinations"][:]; idx = {int(z): i for i, z in enumerate(ids)}
         Dk = h5py.File(f"{ABIT_HOME}/input/mito_los/skims/distance_auto.omx", "r")["data/mat1"][:] / 1000.0
-        jj = pd.read_parquet(f"{V}/1_vae/vae_outputs/05_workplace/jj.parquet", columns=["personId", "zone"])
-        pp = pd.read_parquet(f"{V}/1_vae/output/pp.parquet", columns=["pp_id", "hh_id"]); hh = pd.read_parquet(f"{V}/1_vae/output/hh.parquet", columns=["hh_id", "zone_id"])
+        jj = pd.read_parquet(f"{V}/VAE/vae_outputs/05_workplace/jj.parquet", columns=["personId", "zone"])
+        pp = pd.read_parquet(f"{V}/VAE/output/pp.parquet", columns=["pp_id", "hh_id"]); hh = pd.read_parquet(f"{V}/VAE/output/hh.parquet", columns=["hh_id", "zone_id"])
         w = jj.merge(pp, left_on="personId", right_on="pp_id").merge(hh, on="hh_id"); del pp, hh, jj
         w = w[w.zone_id.isin(idx) & w.zone.isin(idx)]; i, j = w.zone_id.map(idx).values, w.zone.map(idx).values
         t, km = T[i, j], Dk[i, j]; del T, Dk
@@ -521,8 +521,8 @@ class Stage2:
         lg.legend(handles=[H_("model"), H_("observed")] + ([H_("seed")] if self.has_sd else []) + [H_("tol", "±5 %")], loc="center")
         p = save(fig, "fig_v2_a", out)
         record(2, "a", p, f"silo_validation_{self.scen}.parquet (C events)", "Stage2.app_a", "see paper caption")
-        if self.scen.startswith("oos") or not os.path.exists(f"{V}/2_silo/calibration/calibration_log.csv"): return
-        fig = ps.new_figure(2.7); ax = fig.add_subplot(111); L = pd.read_csv(f"{V}/2_silo/calibration/calibration_log.csv"); L = L[L.ratio.notna()]
+        if self.scen.startswith("oos") or not os.path.exists(f"{V}/SILO/calibration/calibration_log.csv"): return
+        fig = ps.new_figure(2.7); ax = fig.add_subplot(111); L = pd.read_csv(f"{V}/SILO/calibration/calibration_log.csv"); L = L[L.ratio.notna()]
         NM = {"births": "Births", "marriages": "Marriages", "divorces": "Divorces", "moves": "Household moves", "construction": "New dwellings",
               "leaveParents": "Leaving the parental home", "employed": "Employed share"}
         ps.ratio_axis(ax, band=0.05, label=RLAB)
@@ -532,7 +532,7 @@ class Stage2:
         ax.set_xlabel("Calibration round (each a 2016–2020 run)"); ax.set_xticks(sorted(L["round"].unique())); ax.set_ylim(0.4, max(1.5, L.ratio.max() * 1.05))
         h, l = ax.get_legend_handles_labels(); ax.legend(h + [H_("tol", "±5 %")], l + [ps.tol_label("±5 %")], loc="center left", bbox_to_anchor=(1.01, 0.5))
         p = save(fig, "fig_v2_a2")
-        record(2, "a", p, "2_silo/calibration/calibration_log.csv", "Stage2.app_a (a2)", "see paper caption")
+        record(2, "a", p, "SILO/calibration/calibration_log.csv", "Stage2.app_a (a2)", "see paper caption")
 
     def app_b(self):
         fig = ps.new_figure(5.4); ax = fig.add_subplot(111); B = self.comp(self.yl); rows = bin_rows(B, "tbl"); B["_b"] = B["bin"].astype(str); order = self.by_size()
@@ -755,7 +755,7 @@ class Stage3:
 FDOT_GROUPS = [(0, 5000), (5000, 10000), (10000, 15000), (15000, 20000), (20000, 30000), (30000, 50000), (50000, 60000), (60000, np.inf)]
 FDOT_ACCEPT = [100, 45, 35, 30, 27, 25, 20, 19]
 OSM_ROWS = ["motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "service"]
-# classes taken as equivalent, as in 4_matsim/network/NETWORK_AUDIT.md section 1 (trunk = 2 or 3: expressway or principal arterial)
+# classes taken as equivalent, as in MATSim/network/NETWORK_AUDIT.md section 1 (trunk = 2 or 3: expressway or principal arterial)
 AGREE = {("motorway", 1), ("motorway", 2), ("trunk", 2), ("trunk", 3), ("primary", 3), ("secondary", 4), ("tertiary", 5), ("tertiary", 6), ("residential", 7),
          ("unclassified", 7), ("living_street", 7), ("service", 7)}
 FC_WORDS = {1: "Interstate", 2: "Other\nfreeway or\nexpressway", 3: "Principal\narterial", 4: "Minor\narterial", 5: "Major\ncollector", 6: "Minor\ncollector", 7: "Local"}
@@ -840,7 +840,7 @@ class Stage4:
 
 # ================================================================================================ catalogue
 def write_catalogue(scen):
-    f = f"{V}/5_reports/FIGURE_CATALOGUE.md"
+    f = f"{V}/scenarios/validation_2026/reports/FIGURE_CATALOGUE.md"
     stage = {1: "1 population synthesis (CVAE)", 2: "2 land use (SILO)", 3: "3 activity generation (ABIT)", 4: "4 assignment (MATSim)"}
     L = ["# Validation figure catalogue (generated by `reports/figures_validation.py`; do not edit by hand)", "",
          "Every figure is drawn at its printed size: exactly \\textwidth (384 pt = 5.313 in, from main.log) wide and at most 0.85 \\textheight "
@@ -851,7 +851,7 @@ def write_catalogue(scen):
          "data-source names, acronyms and statistics are in the captions. Model blue, observed grey, seed range (±2 s.d.) light blue, "
          "tolerance band light grey; ratios model ÷ observed on a linear axis with a line at 1 (log axis where ratios span more than a factor "
          "of five); share differences in percentage points on one diverging scale (−10 to +10); ratio classes written out ('Within ±10 %'). "
-         "Maps only where the spatial pattern carries information (else sorted dot charts). Files in `5_reports/figures/` (PDF + PNG), "
+         "Maps only where the spatial pattern carries information (else sorted dot charts). Files in `scenarios/validation_2026/reports/figures/` (PDF + PNG), "
          "copied to `paper/figures/`. Data paths relative to `WORKSPACE/data/` unless stated.",
          f"Land-use input file of this build: `data/silo_validation_{scen}.parquet`.", "",
          "Dimensions: a levels/totals, b composition (and joint structure), c spatial, d temporal, e length/interaction.", "",
@@ -861,7 +861,7 @@ def write_catalogue(scen):
         cells = []
         for k in "abcde":
             d = C[(C.stage == s) & (C.dim.str.startswith(k))]; st = "ready" if len(d) and (d.status == "ready").all() else ("pending" if len(d) else "–")
-            files = sorted(set(re.sub(r" \(.\)$", "", x).replace("5_reports/figures/", "").replace(".pdf", "") for x in d.fig))
+            files = sorted(set(re.sub(r" \(.\)$", "", x).replace("scenarios/validation_2026/reports/figures/", "").replace(".pdf", "") for x in d.fig))
             cells.append(f"{', '.join(files)} — **{st}**" if len(d) else "–")
         L.append(f"| {stage[s]} | " + " | ".join(cells) + " |")
     L += ["", "Stage 1 has no time dimension (base year); its spatial check is the county dot chart of fig_v1_main (a) and the PUMA dot "
@@ -885,7 +885,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("stages", nargs="*", type=int, default=[1, 2, 3, 4])
     ap.add_argument("--silo", default=None, help="scenario of data/silo_validation_<scen>.parquet (default: oos_mean if it exists, else calib_r16)")
     ap.add_argument("--silo-window", default=None, help="years of the comparison window, e.g. 2021-2024 (default from the scenario name)")
-    ap.add_argument("--matsim-runs", default=f"{V}/pipeline/runs/matsim")
+    ap.add_argument("--matsim-runs", default=f"{V}/scenarios/validation_2026/pipeline/runs/matsim")
     a = ap.parse_args(); scen = a.silo or ("oos_mean" if os.path.exists(f"{DATA}/silo_validation_oos_mean.parquet") else "calib_r16")
     if 1 in a.stages: Stage1().run()
     if 2 in a.stages: Stage2(scen, a.silo_window).run()

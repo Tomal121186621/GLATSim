@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Write the DAYMAP properties file for one chain year.  Usage: python3 activity/write_properties.py <name> <silo_scenario> <year> [sample_fraction] [skim_tag]
+"""Write the TOMO properties file for one chain year.  Usage: python3 activity/write_properties.py <name> <silo_scenario> <year> [sample_fraction] [skim_tag]
 
 Inputs are taken from the rebuilt chain: SILO microdata of <year> (run/base/scenOutput/<silo_scenario>, files resolved across
 microData/ and microData/futureYears/), gzipped-CSV skims from <workspace>/3_abit/skims/<skim_tag>/ (default: the base skims in
 3_abit/skims/; later years use the MATSim-derived skims written by pipeline/skims_from_matsim.py), and the coefficient files of the
-DAYMAP Maryland use case.  Workplaces come from the SILO persons file (stage 1 assignment carried through the land-use model), so no
-workplace re-assignment file is set.  Output: 3_abit/run/<name>.properties; DAYMAP writes to 3_abit/run/<name>/output/.
+TOMO Maryland use case.  Workplaces come from the SILO persons file (stage 1 assignment carried through the land-use model), so no
+workplace re-assignment file is set.  Output: 3_abit/run/<name>.properties; TOMO writes to 3_abit/run/<name>/output/.
 Orchestration overrides (pipeline/run_chain.py, 2026-10-22), all optional environment variables:
-  SILO_SCEN_DIR  the SILO scenario output directory (…/scenOutput/<scen>) when the run does not live under 2_silo/run/base
+  SILO_SCEN_DIR  the SILO scenario output directory (…/scenOutput/<scen>) when the run does not live under SILO/run/base
   ABIT_RUN_ROOT  directory that holds <name>.properties and <name>/ (default 3_abit/run)
   <skim_tag> may also be an absolute directory (the test runs keep their skims under pipeline/test/).
   ABIT_COEF_DIR  the coefficient directory (default ABIT/input/maryland/coef, the pristine reference); stage 3 (2026-10-22) keeps
@@ -15,26 +15,26 @@ Orchestration overrides (pipeline/run_chain.py, 2026-10-22), all optional enviro
                  <coef dir>/run_params.csv exists (key,value), its rows are appended as properties (wfh.attendance.dayfactor,
                  workplace.silo, ...), with {PARAMETERS} replaced by the coefficient directory and {WORKSPACE} by the workspace.
   ABIT_EDU_TARGETS  the education targets file (default <coef dir>/targets_education.csv if present, else 3_abit/targets_education.csv)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import sys, os
 ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; A = f"{ABIT_HOME}/input/maryland"
 COEF = os.environ.get("ABIT_COEF_DIR") or f"{A}/coef"
 name, scen, year = sys.argv[1], sys.argv[2], int(sys.argv[3]); frac = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
 skims = (sys.argv[5] if os.path.isabs(sys.argv[5]) else f"{V}/3_abit/skims/{sys.argv[5]}") if len(sys.argv) > 5 else f"{V}/3_abit/skims"
-scen_dir = os.environ.get("SILO_SCEN_DIR") or f"{V}/2_silo/run/base/scenOutput/{scen}"; run_root = os.environ.get("ABIT_RUN_ROOT") or f"{V}/3_abit/run"
+scen_dir = os.environ.get("SILO_SCEN_DIR") or f"{V}/SILO/run/base/scenOutput/{scen}"; run_root = os.environ.get("ABIT_RUN_ROOT") or f"{V}/3_abit/run"
 def micro(kind):
-    for d in [f"{V}/2_silo/input/microData"] if year == 2016 else [f"{scen_dir}/microData", f"{scen_dir}/microData/futureYears"]:
+    for d in [f"{V}/SILO/input/microData"] if year == 2016 else [f"{scen_dir}/microData", f"{scen_dir}/microData/futureYears"]:
         if os.path.exists(f"{d}/{kind}_{year}.csv"): return f"{d}/{kind}_{year}.csv"
     raise SystemExit(f"{kind}_{year}.csv not found for scenario {scen} ({scen_dir})")
 def schools():
     """School records (stage 2b): the 2016 inventory with the SILO assignment for the base year; a later year takes the
     file SILO writes at the end of its run (scenOutput/<scen>/microData/futureYears/schools_<year>.csv, same ids), else
     the 2016 file (ids are stable, only occupancy differs)."""
-    for f in [f"{V}/2_silo/input/schools_{year}.csv", f"{scen_dir}/microData/futureYears/schools_{year}.csv"]:
+    for f in [f"{V}/SILO/input/schools_{year}.csv", f"{scen_dir}/microData/futureYears/schools_{year}.csv"]:
         if os.path.exists(f): return f
-    print(f"warning: no schools_{year}.csv for scenario {scen}; using the 2016 inventory"); return f"{V}/2_silo/input/schools_2016.csv"
+    print(f"warning: no schools_{year}.csv for scenario {scen}; using the 2016 inventory"); return f"{V}/SILO/input/schools_2016.csv"
 base = f"{run_root}/{name}"; os.makedirs(base, exist_ok=True)
 for f in ["traveltime_auto", "distance_auto", "bus_tt", "rail_tt00"]:
     if not os.path.exists(f"{skims}/{f}.csv.gz"): raise SystemExit(f"skim missing: {skims}/{f}.csv.gz")

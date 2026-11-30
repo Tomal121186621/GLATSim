@@ -42,16 +42,16 @@ Usage: python3 assignment/validation/screenlines.py <validate_counts data dir> <
        -> <out>/data/screenlines_definition.geojson, screenline_crossings.csv, screenline_table.csv, screenline_by_seed.csv;
           <article>/sections/tab_net_screenlines.tex, <article>/figures/fig_net_screenlines.pdf|png
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, re, glob, json, argparse, warnings
 import numpy as np, pandas as pd, geopandas as gpd, shapely
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import linemerge, unary_union
 warnings.filterwarnings("ignore")
-V = f"{WORKSPACE}"; H = f"{V}/4_matsim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
-sys.path.insert(0, f"{MILES_HOME}/assignment/network"); sys.path.insert(0, f"{MILES_HOME}/reports")
+V = f"{WORKSPACE}"; H = f"{V}/MATSim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
+sys.path.insert(0, f"{GLATSIM_HOME}/assignment/network"); sys.path.insert(0, f"{GLATSIM_HOME}/reports")
 import netio, paperstyle as ps
 
 CRS = 26985; EXP = 10
@@ -64,7 +64,7 @@ TRACE_FWY_M = 6000.0                                 # motorway/trunk: stations 
 MAX_JUNCTIONS = 1                                    # junctions allowed between crossing and station
 CRIT = [(70000, 10), (35000, 15), (0, 20)]          # screenline total (vehicles/day) -> maximum deviation (%)
 BMR = {24003: "Anne Arundel", 24005: "Baltimore County", 24013: "Carroll", 24025: "Harford", 24027: "Howard", 24510: "Baltimore City"}
-PBF = f"{ROOT}/inputs/osm/maryland-latest.osm.pbf"
+PBF = f"{ROOT}/scenarios/validation_2026/data/inputs/osm/maryland-latest.osm.pbf"
 OSM_REL = {"Patapsco River": 17404909, "South Branch Patapsco River": 17405603}
 SL = [  # id, name, kind, (side A, side B) for county lines; direction label from A to B, from B to A
     (1, "Baltimore City cordon", "county", ({24510}, set(BMR) - {24510} | {"out"}), ("outbound", "inbound")),
@@ -81,7 +81,7 @@ SHORT = {1: "Baltimore City cordon", 2: "Patapsco River", 3: "Beltway cordon", 4
 
 # ------------------------------------------------------------------------------------------------ geometry
 def network():
-    nodes, L = netio.read_network(f"{V}/4_matsim/network/network_2024.xml.gz")
+    nodes, L = netio.read_network(f"{V}/MATSim/network/network_2024.xml.gz")
     L = L[L.car & ~L.is_pt].copy()
     return nodes, L
 
@@ -89,8 +89,8 @@ def network():
 def node_county(nodes):
     """County FIPS of every node: inside one of the six county polygons, else the nearest county (six + neighbours of the SILO zones)."""
     c6 = gpd.read_file(f"{MATSIM_HOME}/data/bmr_counties.gpkg").to_crs(CRS); c6["fips"] = c6.GEOID.astype(int)
-    z = gpd.read_file(f"{V}/2_silo/input/zones.shp").to_crs(CRS)[["id", "geometry"]]
-    zs = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv", usecols=["ZoneId", "COUNTYFIPS"])
+    z = gpd.read_file(f"{V}/SILO/input/zones.shp").to_crs(CRS)[["id", "geometry"]]
+    zs = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv", usecols=["ZoneId", "COUNTYFIPS"])
     z = z.merge(zs, left_on="id", right_on="ZoneId"); nb = z[~z.COUNTYFIPS.isin(BMR)].dissolve("COUNTYFIPS").reset_index()
     nb = nb.rename(columns={"COUNTYFIPS": "fips"})[["fips", "geometry"]]
     nb["geometry"] = nb.geometry.difference(c6.geometry.union_all())
@@ -195,7 +195,7 @@ def crossings(L, cty, rivers, ring, i695):
 
 
 def link_routes(index):
-    A = pd.read_parquet(f"{V}/data/network_audit_links.parquet", columns=["mdot_route"])
+    A = pd.read_parquet(f"{V}/scenarios/validation_2026/data/network_audit_links.parquet", columns=["mdot_route"])
     return A.mdot_route.fillna("").str.replace("IS ", "I-").replace({"MD 695": "I-695"}).reindex(index).fillna("")
 
 
@@ -239,7 +239,7 @@ class Graph:
         self.L = L; self.out = L.groupby("f").groups; self.inn = L.groupby("t").groups
         self.hwy = L.hwy.to_dict(); self.name = L.name.to_dict(); self.f = L.f.to_dict(); self.t = L.t.to_dict()
         self.len = L.length.to_dict(); self.brg = L.bearing.to_dict()
-        A = pd.read_parquet(f"{V}/data/network_audit_links.parquet", columns=["mdot_route"])
+        A = pd.read_parquet(f"{V}/scenarios/validation_2026/data/network_audit_links.parquet", columns=["mdot_route"])
         r = A.mdot_route.fillna("").str.replace("IS ", "I-").replace({"MD 695": "I-695"})
         self.route = r.reindex(L.index).fillna("").to_dict()
 
@@ -611,7 +611,7 @@ def figure_screenlines(L, c6, nb, SLG, X, T, path):
 # ------------------------------------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("vc_dir"); ap.add_argument("lh_dir"); ap.add_argument("out_dir")
-    ap.add_argument("--article", default=f"{V}/5_reports/article"); a = ap.parse_args()
+    ap.add_argument("--article", default=f"{V}/scenarios/validation_2026/reports/article"); a = ap.parse_args()
     D = f"{a.out_dir}/data"; os.makedirs(D, exist_ok=True)
     St = pd.read_csv(f"{a.vc_dir}/stations_model_vs_count.csv", low_memory=False, dtype={"link_NE": str, "link_SW": str})
     PS = pd.read_csv(f"{a.vc_dir}/stations_by_seed.csv.gz")

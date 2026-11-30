@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the tour mode choice (GC specification, estimate_gc.py) for DAYMAP (MarylandTourNestedModeChoice).
+"""Export the tour mode choice (GC specification, estimate_gc.py) for TOMO (MarylandTourNestedModeChoice).
 
     python3 activity/lib/mode_choice/export_mc.py los      -> export/los/: zones.csv (idx, id, bbsr, wmata) and float32 matrices (little endian, row-major
                                      n x n, NaN = no path): dist, car_<P>, walk_<P>_{bus,all,rail}, drive_<P>_{all,rail,acc},
@@ -7,9 +7,9 @@
     python3 activity/lib/mode_choice/export_mc.py coef     -> <set>/tour_mode_choice.csv (the model of record of each segment, estimate_gc.CHOSEN) and the
                                      run_params.csv rows mode.choice.model, mc.coef.file, mc.los.dir, mc.vot.share, mc.tours.out
                                      (+ mc.asc.adjust in the calibrated set coef_tasha_cal)"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, CODE)

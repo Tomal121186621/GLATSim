@@ -27,9 +27,9 @@ the 200 market dwellings per PUMA of the inclusive value as drawn by r14.upper_d
 estimation's 2016 zone dwellings, jobs and household race counts; Python utilities X b (+ IVd).
     python3 r18_export_silo.py              -> engine files + r18_verify/*
     python3 r18_export_silo.py check DIR    -> compares DIR/java_dwelling.csv, DIR/java_puma.csv -> r20_java_check_{dwelling,puma}.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 ARGS = list(sys.argv)   # r14 replaces sys.argv on import
 os.environ["RACE_TEST"] = "1"

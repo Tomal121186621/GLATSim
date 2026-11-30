@@ -13,7 +13,7 @@ script replaces what stands between `<!-- est:STAGE/MODEL -->` and `<!-- /est --
 between `<!-- est:overview -->` and `<!-- /est -->` (the table of all models). Nothing else on a page is touched.
 
 --sync PROJECT copies, for the models listed in MODELS, model/*.{py,csv,md} (not the data-preparation scripts of input/code) from
-PROJECT/<SILO|DAYMAP>/estimation/<model>/ and rewrites estimation/website/estimation_fit.csv. Files with a user path
+PROJECT/<SILO|TOMO>/estimation/<model>/ and rewrites estimation/website/estimation_fit.csv. Files with a user path
 are reported and not copied. Models listed in PENDING are not synced and get no numbers.
 """
 import argparse, csv, glob, json, math, os, re, sys
@@ -32,25 +32,25 @@ MODELS = {
     "SILO/06_school_location_K8": ("School location: K–8", "1,144 zones", "student", "long"),
     "SILO/07_school_location_high_school": ("School location: high school", "719 zones", "student", "long"),
     "SILO/08_school_location_college": ("School location: college", "141 zones", "student", "long"),
-    "DAYMAP/01_primary_destination_pooled": ("Main activity, four purposes (pooled)", "1,588 zones", "record", "pooled"),
-    "DAYMAP/02_stop_shopping": ("Stop: shopping", "1,588 zones", "record", "long"),
-    "DAYMAP/03_stop_recreation": ("Stop: recreation", "1,588 zones", "record", "long"),
-    "DAYMAP/04_stop_accompanying": ("Stop: accompanying", "1,588 zones", "record", "long"),
-    "DAYMAP/05_stop_other": ("Stop: other errands", "1,588 zones", "record", "long"),
-    "DAYMAP/06_outing_first_stop_destination": ("Outing from the workplace: first stop", "1,588 zones", "record", "long"),
-    "DAYMAP/07_work_business_usual_workplace": ("Work business: usual-workplace workers", "1,588 zones", "record", "long"),
-    "DAYMAP/08_work_business_other_persons": ("Work business: other persons", "1,588 zones", "record", "long"),
-    "DAYMAP/09_work_trips_home_workers": ("Work trips of home workers", "1,588 zones", "record", "long"),
-    "DAYMAP/10_school_daycare_without_record_pooled": ("School without record; daycare (pooled)", "1,588 zones", "record", "pooled"),
-    "DAYMAP/11_outing_generation": ("Outing from the workplace", "2", "episode", "long"),
-    "DAYMAP/12_outing_mode": ("Mode of the outing", "2", "outing", "long"),
-    "DAYMAP/13_return_home": ("Return home", "2", "pair", "long"),
+    "TOMO/01_primary_destination_pooled": ("Main activity, four purposes (pooled)", "1,588 zones", "record", "pooled"),
+    "TOMO/02_stop_shopping": ("Stop: shopping", "1,588 zones", "record", "long"),
+    "TOMO/03_stop_recreation": ("Stop: recreation", "1,588 zones", "record", "long"),
+    "TOMO/04_stop_accompanying": ("Stop: accompanying", "1,588 zones", "record", "long"),
+    "TOMO/05_stop_other": ("Stop: other errands", "1,588 zones", "record", "long"),
+    "TOMO/06_outing_first_stop_destination": ("Outing from the workplace: first stop", "1,588 zones", "record", "long"),
+    "TOMO/07_work_business_usual_workplace": ("Work business: usual-workplace workers", "1,588 zones", "record", "long"),
+    "TOMO/08_work_business_other_persons": ("Work business: other persons", "1,588 zones", "record", "long"),
+    "TOMO/09_work_trips_home_workers": ("Work trips of home workers", "1,588 zones", "record", "long"),
+    "TOMO/10_school_daycare_without_record_pooled": ("School without record; daycare (pooled)", "1,588 zones", "record", "pooled"),
+    "TOMO/11_outing_generation": ("Outing from the workplace", "2", "episode", "long"),
+    "TOMO/12_outing_mode": ("Mode of the outing", "2", "outing", "long"),
+    "TOMO/13_return_home": ("Return home", "2", "pair", "long"),
 }
 # models that are being re-specified: listed in the overview without numbers
 PENDING = ["Tour mode: work (6)", "Tour mode: school (6)", "Tour mode: shopping (6)", "Tour mode: other (6)",
            "Joint shopping tours", "Joint recreation and other tours", "Legs of transit tours (5)"]
 GROUPS = [("Land use and workplace", "SILO/01", "SILO/05"), ("Schools (full choice set)", "SILO/06", "SILO/08"),
-          ("DAYMAP: locations", "DAYMAP/01", "DAYMAP/10"), ("DAYMAP: tour formation", "DAYMAP/11", "DAYMAP/13")]
+          ("TOMO: locations", "TOMO/01", "TOMO/10"), ("TOMO: tour formation", "TOMO/11", "TOMO/13")]
 STAT = {"N", "K", "LL0", "LL(0)", "LL(0) (overview table)", "LL_beta", "LL(beta)"}
 PURPOSE = {"shared": "All purposes", "SHOPPING": "Shopping", "RECREATION": "Recreation", "ACCOMPANY": "Accompanying", "OTHER": "Other",
            "S+R+O": "Shopping, recreation and other", "S+O": "Shopping and other", "N+D": "School and daycare",
@@ -252,7 +252,7 @@ def overview(fit):
             _, st = read_reference(m); fr = fit.get(m, {}); rb = rho_bar(st)
             out.append(f"| {name} ({alts}) | {int(st['N']):,} | {int(st['K'])} | {f1(st['LL'])} | {f'{rb:.3f}' if rb is not None else ''} | "
                        f"{f3(float(fr['LL_holdout_per_obs'])) if fr.get('LL_holdout_per_obs') else ''} |")
-    out.append("| ***DAYMAP: modes*** | | | | | |")
+    out.append("| ***TOMO: modes*** | | | | | |")
     out += [f"| {p} | | | | | with the final runs |" for p in PENDING]
     return "\n".join(out)
 
@@ -276,12 +276,15 @@ def fill_pages():
         print("models without a block on any page (hand-kept tables):", ", ".join(missing))
 
 
+PROJECT_FOLDER = {"TOMO": "DAYMAP"}   # the project folder of the TOMO models keeps its working name
+
+
 def sync(project):
     bad, copied = [], 0
     rows = []
     for model in MODELS:
         stage, folder = model.split("/")
-        src, dst = f"{project}/{stage}/estimation/{folder}", f"{PKG}/{model}"
+        src, dst = f"{project}/{PROJECT_FOLDER.get(stage, stage)}/estimation/{folder}", f"{PKG}/{model}"
         if not os.path.isdir(src):
             sys.exit(f"missing in the project: {src}")
         pats = ["model/*.py", "model/*.csv", "model/*.md"] + (["output/*.csv"] if folder.endswith("_rts") else [])

@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""Validation of DAYMAP 2024 on the final land-use population (fin24), in the form of Roorda, Miller & Habib (2008) and of
+"""Validation of TOMO 2024 on the final land-use population (fin24), in the form of Roorda, Miller & Habib (2008) and of
 3_abit/temporal_2024 (same measures: temporal_2024/t24common.py, measures.measure).
 
     python3 activity/validation/report_2024.py measures      per-run measures -> final_2024/data/measures/<form>_s<NN>.pkl, data/run_totals.csv
     python3 activity/validation/report_2024.py report        tables/fin24_*.md|csv, figures/fig_fin24_*.pdf|png, the MATSim input choice
-    python3 activity/validation/report_2024.py matsim-csv    rewrites the chosen run's legs/activities CSV (DAYMAP format) for the MATSim converter
+    python3 activity/validation/report_2024.py matsim-csv    rewrites the chosen run's legs/activities CSV (TOMO format) for the MATSim converter
 
 Forms: fin24 (attendance from the set's base-year table), fin24_tw (with the ACS 2024 work-at-home input; the form of the MATSim
-input).  Model = mean and s.d. (ddof 1) over the 10 replications (DAYMAP seeds 1-10) on one SILO population (seed 5).
+input).  Model = mean and s.d. (ddof 1) over the 10 replications (TOMO seeds 1-10) on one SILO population (seed 5).
 Observed: ACS 2024 1-year (commute), ATUS 2021-24 Maryland diaries, LODES 2022 OD, NHTS 2017 Baltimore CBSA, RTS 2017/18; the
 2017/18 model is the survey-household run of the temporal study (mc_base, tour mode choice; survey-population tour runs are not
 affected by the gender recode).  Chain-test comparison: data/abit_roorda_tables.csv (settings *_behav)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import glob, os, pickle, sys
 import numpy as np, pandas as pd
 V = f"{WORKSPACE}"; A3 = f"{V}/3_abit"; T24 = f"{A3}/temporal_2024"
 HERE = f"{A3}/final_2024"; RUN = f"{HERE}/run"; MD = f"{HERE}/data/measures"; TAB = f"{HERE}/tables"; FIG = f"{HERE}/figures"
 for d in (MD, TAB, FIG): os.makedirs(d, exist_ok=True)
-sys.path.insert(0, f"{MILES_HOME}/activity/lib/reporting_2024"); sys.path.insert(0, f"{MILES_HOME}/reports")
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/reporting_2024"); sys.path.insert(0, f"{GLATSIM_HOME}/reports")
 import t24common as C                                      # noqa: E402
 from measures import measure                               # noqa: E402
-SCH = f"{V}/2_silo/schoolchoice/runs/oos_s5/2024"
+SCH = f"{V}/SILO/schoolchoice/runs/oos_s5/2024"
 FORMS = {"fin24": "Base-year attendance", "fin24_tw": "With 2024 telework input"}
 # 2026-11-10 (build_abit.py --single-form): one attendance form; the defaults reproduce the record report
 SINGLE = False                                   # labels without the telework form (the caller fills both forms with the same runs and drops the duplicates)
@@ -230,7 +230,7 @@ def report():
                   ["ᵃ Tour mode choice (estimated, behavioural, USDOT value of time). RTS: survey trips of Maryland survey households, person weights. The ACS commute shares are in Table F2.", REP]))
 
     # ---- F7 chain-test comparison with the survey-population runs (Roorda R1–R3, behavioural model of record)
-    R = pd.read_csv(f"{V}/data/abit_roorda_tables.csv"); R = R[(R.variant == "base") & R.setting.isin(list(ROORDA))]
+    R = pd.read_csv(f"{V}/scenarios/validation_2026/data/abit_roorda_tables.csv"); R = R[(R.variant == "base") & R.setting.isin(list(ROORDA))]
     R = R.assign(rate=R.model_total / R.persons, orate=R.observed_total / R.persons)
     rows = []
     for t in C.TYPES + ["ALL"]:

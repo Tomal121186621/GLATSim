@@ -1,12 +1,12 @@
-# DAYMAP engine
+# TOMO engine
 
-DAYMAP (Daily Activity Model for Agent Plans) is built on the ABIT code base ([msmobility/abit](https://github.com/msmobility/abit)). Its own code is the
-package `abm.models.maryland` and the run class `abm.RunAbitMarylandLos`, in `activity/engine/DAYMAP/src/main/java`.
+TOMO (Tour-based Mobility Orchestrator) is built on the ABIT code base ([msmobility/abit](https://github.com/msmobility/abit)). Its own code is the
+package `abm.models.maryland` and the run class `abm.RunAbitMarylandLos`, in `activity/engine/TOMO/src/main/java`.
 Class and property names with `Abit` or `abit` are those of the code base.
 
 !!! note "Engine source and parameter set"
     The tour mode models are being estimated again. The engine source and the parameter set of the repository
-    (`activity/engine/DAYMAP`, `activity/parameters`) will be updated together with the final runs; until then they are
+    (`activity/engine/TOMO`, `activity/parameters`) will be updated together with the final runs; until then they are
     those of the previous release, and the switches marked *final runs* below are not yet in that source.
 
 ## Classes

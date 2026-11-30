@@ -6,9 +6,9 @@
   A4  A3 with the member-65+ dummy kept
 Unweighted MNL as in step 5; BIC on the estimation sample and log-likelihood of the hold-out 20 %.
     python3 estimation/development/car_ownership/s06_age.py   ->  s06_age.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, zipfile
 import numpy as np, pandas as pd
 from mnl import fit, probs, design
@@ -20,7 +20,7 @@ HERE = f"{ESTIMATION_RESULTS}/car_ownership"   # results of this step (data); CO
 
 
 def head_age():
-    with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_pmd.zip") as zf:
+    with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_pmd.zip") as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]
         P = pd.read_csv(zf.open(n), usecols=["SERIALNO", "RELP", "AGEP"], low_memory=False, dtype={"SERIALNO": str})
     return P[P.RELP == 0].drop_duplicates("SERIALNO").set_index("SERIALNO").AGEP
@@ -29,7 +29,7 @@ def head_age():
 def oldest_age():
     """2026-11-09: age of the OLDEST member of the household (all persons), the age SILO can compute (it stores no householder);
     the final model is re-estimated with it (s08_oldest_age.py)"""
-    with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_pmd.zip") as zf:
+    with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_pmd.zip") as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]
         P = pd.read_csv(zf.open(n), usecols=["SERIALNO", "AGEP"], low_memory=False, dtype={"SERIALNO": str})
     return P.groupby("SERIALNO").AGEP.max()

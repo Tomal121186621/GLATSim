@@ -1,15 +1,15 @@
-# Copy of 2_silo/resloc/rc.py
+# Copy of SILO/resloc/rc.py
 # (manual-estimation package; only file paths changed, marked "# PATH (package)")
-"""Common paths and helpers of the residential location choice estimation (2_silo/resloc)."""
+"""Common paths and helpers of the residential location choice estimation (SILO/resloc)."""
 import os, zipfile, gzip
 import numpy as np
 import pandas as pd
 
-ROOT = os.environ.get("MILES_PROJECT_ROOT", "")
-V = f"{ROOT}/Validation_2026"
+ROOT = os.environ.get("GLATSIM_PROJECT_ROOT", "")
+V = f"{ROOT}"
 PKG = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))   # PATH (package): manual_estimation/SILO
 SH = f"{PKG}/00_shared_data"   # PATH (package)
-S2 = f"{V}/2_silo"
+S2 = f"{V}/SILO"
 RL = f"{S2}/resloc"
 WORK = f"{SH}/resloc_work"   # PATH (package)
 TAB = WORK   # PATH (package): tables of the original main() functions (not used by the package)
@@ -21,7 +21,7 @@ ZONES = f"{SH}/zone_system/zoneSystem.csv"   # PATH (package)
 SKIM_CAR = f"{SH}/skims/auto_peak_time.csv.gz"   # PATH (package)
 SKIM_PT_BASE = f"{S2}/input/skims/transit_peak_time.csv.gz"   # PATH (package): not used by the package (original location)
 SKIM_PT_D2D = f"{SH}/skims/transit_peak_time_d2d_2024.csv.gz"   # PATH (package)
-GAZ = f"{ROOT}/I695_pricing/data/census/Gaz_tracts_national.txt"
+GAZ = f"{ROOT}/scenarios/i695_pricing/data/census/Gaz_tracts_national.txt"
 TRACT_ZONE = f"{SH}/rts_2017_18/tract_zone.csv"   # PATH (package)
 RTS = f"{SH}/rts_2017_18"   # PATH (package)
 SPLIT = f"{SH}/rts_2017_18/rts_split.csv"   # PATH (package)
@@ -55,7 +55,7 @@ def read_skim(path, unreachable=999.0):
 
 def pums_read(year, kind, state, cols):
     """kind 'p' or 'h'; returns DataFrame with requested columns that exist."""
-    z = f"{SH}/acs_pums_2014_2018_5yr/csv_{kind}{state}.zip" if year == 2018 else f"{ROOT}/inputs/pums_{year}_5yr/csv_{kind}{state}.zip"   # PATH (package): 2014-2018 file copied; others original
+    z = f"{SH}/acs_pums_2014_2018_5yr/csv_{kind}{state}.zip" if year == 2018 else f"{ROOT}/scenarios/validation_2026/data/inputs/pums_{year}_5yr/csv_{kind}{state}.zip"   # PATH (package): 2014-2018 file copied; others original
     with zipfile.ZipFile(z) as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]
         head = pd.read_csv(zf.open(n), nrows=0).columns

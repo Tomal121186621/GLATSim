@@ -12,7 +12,7 @@
 
 -   :material-cog: **[Configuration](configuration.md)**
 
-    Properties files and the keys that switch on MILES's models.
+    Properties files and the keys that switch on GLATSim's models.
 
 -   :material-database-export: **[Outputs](outputs.md)**
 

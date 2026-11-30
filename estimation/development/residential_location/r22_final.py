@@ -5,9 +5,9 @@ core-city share of the PUMA (dwellings in DC or Baltimore City).  Dwelling level
 Writes r22_fit.csv, r22_coef.csv (change vs r20 in r20 robust s.e.), r22_vif.csv, r22_county_before_after.csv (both halves),
 r22_holdout_puma.csv and the hold-out map r22_holdout_map.pdf / .png of the adopted model (observed, model, model minus observed by
 PUMA; counties with the largest differences).  Redraw only: REDRAW=1."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__)); HERE = f"{ESTIMATION_RESULTS}/residential"; sys.path.insert(0, CODE); sys.path.insert(0, os.path.dirname(CODE))   # HERE: results of this step (data); CODE: this folder

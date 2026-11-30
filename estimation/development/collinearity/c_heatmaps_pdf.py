@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """collinearity_heatmaps.pdf: one model per page, heatmap of the variable correlations left, of the estimate correlations
-(robust covariance) right, in the order of the chain (SILO, then DAYMAP).  Pooled models: the left panel holds the per-purpose
+(robust covariance) right, in the order of the chain (SILO, then TOMO).  Pooled models: the left panel holds the per-purpose
 variable heatmaps (dp_pooled_var_corr.png, lp_edu_var_corr.png).  Images are downsampled to at most MAXPX pixels per side.
     python3 estimation/development/collinearity/c_heatmaps_pdf.py   ->  collinearity_heatmaps.pdf"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os
 import numpy as np
 import matplotlib; matplotlib.use("Agg")

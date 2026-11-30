@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DAYMAP validation figures in the set of Roorda, Miller & Habib (2008), "Validation of TASHA", TR-A 42:360-375, Figs. 2-8,
+"""TOMO validation figures in the set of Roorda, Miller & Habib (2008), "Validation of TASHA", TR-A 42:360-375, Figs. 2-8,
 for the behavioural model of record (ten replications) in the three settings.  Visual system: composite.py.
 
     python3 reports/composites/fig_abit_tasha.py [validation verification chain]
@@ -27,9 +27,9 @@ TYPES = ["WORK", "SCHOOL", "SHOPPING", "OTHER", "HOME", "ALL"]
 TNAME = {"WORK": "Work", "SCHOOL": "School", "SHOPPING": "Shopping", "OTHER": "Other", "HOME": "Return home", "ALL": "All activities"}
 SUF = os.environ.get("ABIT_SUFFIX", "_behav")     # setting suffix of the model runs, e.g. ABIT_SUFFIX=_respec for the re-specified models
 SETTING = {"validation": f"validation{SUF}", "verification": f"verification{SUF}", "chain": f"chain{SUF}"}
-C = pd.read_parquet(f"{K.V}/data/abit_roorda_curves.parquet")
-KS = pd.read_csv(f"{K.V}/data/abit_roorda_ks.csv")
-T = pd.read_parquet(f"{K.V}/data/abit_tasha_curves.parquet")
+C = pd.read_parquet(f"{K.V}/scenarios/validation_2026/data/abit_roorda_curves.parquet")
+KS = pd.read_csv(f"{K.V}/scenarios/validation_2026/data/abit_roorda_ks.csv")
+T = pd.read_parquet(f"{K.V}/scenarios/validation_2026/data/abit_tasha_curves.parquet")
 MIN_DRAW = 30                     # observed activities per hour from which a value is drawn as a full point (the KS threshold)
 MIN_SHOW = 10                     # ... and from which it is drawn at all (10-29: open marker)
 LEG = [K.h_obs("Observed (survey)"), __import__("matplotlib.lines").lines.Line2D([], [], ls="none", marker="o", ms=3.2, mfc="white", mec=K.OBSERVED, label="Observed, 10–29 activities in the hour (open)"), K.h_model("Model, mean of 10 replications"), K.h_band("Model, 90 % band")]

@@ -6,11 +6,11 @@ landuse/coefficients/write_*.py); record (default) writes the earlier configurat
 Produces WORKSPACE/2_silo/run/base/ (base.directory with input/, microData/ links) and WORKSPACE/2_silo/run/<scenario_name>.properties.
 All values are observed-data inputs built by landuse/inputs and population/; model parameters start at the open-source
 defaults (or the earlier study's values where the notes give them) and are then set by the calibration loop."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
-V = f"{WORKSPACE}"; S = f"{V}/2_silo"; R = f"{S}/run"; B = f"{R}/base"
+V = f"{WORKSPACE}"; S = f"{V}/SILO"; R = f"{S}/run"; B = f"{R}/base"
 name, y0, y1 = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); skim_years = sys.argv[4] if len(sys.argv) > 4 else "-1"; seed = sys.argv[5] if len(sys.argv) > 5 else "1"
 spec = sys.argv[6] if len(sys.argv) > 6 else "record"; assert spec in ("record", "respec"), spec
 os.makedirs(B, exist_ok=True)
@@ -214,7 +214,7 @@ resloc.move.search.size      = 20
 resloc.move.reference        = 1.0
 resloc.tenure.file           = input/tenure_by_age.csv
 accessibility.model          = logsum
-accessibility.logsum.file    = {V}/data/accessibility_{{year}}.csv
+accessibility.logsum.file    = {V}/scenarios/validation_2026/data/accessibility_{{year}}.csv
 # 2026-11-14: region weight of the search x min(1, vacancy / structural vacancy of the region's stock) (ReslocModel.availability);
 # false = the earlier model (set to true by run/adopted_settings.sh)
 resloc.region.vacancy.availability = false
@@ -238,10 +238,10 @@ RESPEC_NEW = f"""
 resloc.spec                  = respec
 resloc.region.adjacency      = input/residential_county_adjacency.csv
 resloc.respec.zone.attributes = input/residential_zone_attributes.csv
-resloc.respec.accessibility.file = {V}/data/accessibility_multimodal_respec_{{year}}.csv
+resloc.respec.accessibility.file = {V}/scenarios/validation_2026/data/accessibility_multimodal_respec_{{year}}.csv
 car.ownership.spec           = respec
 car.ownership.respec.location.file = input/car_ownership_puma_attributes.csv
-job.choice.accessibility.file = {V}/data/accessibility_{{year}}.csv
+job.choice.accessibility.file = {V}/scenarios/validation_2026/data/accessibility_{{year}}.csv
 """
 if spec == "respec":
     import re

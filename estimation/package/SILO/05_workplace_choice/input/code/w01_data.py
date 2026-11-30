@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-# Copy of side_experiments/respec_2026-11/step_by_step/workplace/w01_data.py
+# Copy of scenarios/validation_2026/experiments/respec_2026-11/step_by_step/workplace/w01_data.py
 # (manual-estimation package; only file paths changed, marked "# PATH (package)")
-"""Workplace choice, step by step: data. Same workers, zones and attributes as the current model (2_silo/jobchoice,
+"""Workplace choice, step by step: data. Same workers, zones and attributes as the current model (SILO/jobchoice,
 workers_v2.parquet: RTS 2017/18 workers with a usual workplace outside the home; estimation half 9,707, validation half 9,749).
 Simplification against the current model: one home zone and one workplace zone per worker (hz, wz: the most likely zone),
 instead of the location mixture. Output: data.npz (small).   Usage: python3 w01_data.py"""
 import os
 import numpy as np, pandas as pd
 
-ROOT = os.environ.get("MILES_PROJECT_ROOT", "")
-V = f"{ROOT}/Validation_2026"; JC = f"{V}/2_silo/jobchoice"
+ROOT = os.environ.get("GLATSIM_PROJECT_ROOT", "")
+V = f"{ROOT}"; JC = f"{V}/SILO/jobchoice"
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAWD = os.path.abspath(f"{HERE}/../data/raw"); SHD = os.path.abspath(f"{HERE}/../../../00_shared_data")   # PATH (package)
 GROUPS = ["LOW", "MEDIUM", "HIGH", "VERY_HIGH"]; CARS = ["nocar", "carlt", "carge"]

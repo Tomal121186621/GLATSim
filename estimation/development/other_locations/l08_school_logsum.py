@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """School-tour mode-choice logsums by zone pair from the RE-ESTIMATED school mode model (../accessibility/mode_logsum_new.py:
 round-trip distance on every mode, bus and train sharing the person and household terms), in the layout of
-2_silo/schoolchoice/work/logsum.npy (school level 3 x car class 3 x income group 4 x zone x zone) and with the representative
-students, sex and licence averaging and time-of-day weights of 2_silo/schoolchoice/school_logsums.py.  Added for the re-estimated
+SILO/schoolchoice/work/logsum.npy (school level 3 x car class 3 x income group 4 x zone x zone) and with the representative
+students, sex and licence averaging and time-of-day weights of SILO/schoolchoice/school_logsums.py.  Added for the re-estimated
 model: children under 16 in the household = share of students of the cell younger than 16 (the student counts), fewer cars than
 drivers = car class 1.
     python3 estimation/development/other_locations/l08_school_logsum.py   ->  school_logsum_new.npy, school_logsum_new_segments.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 sys.dont_write_bytecode = True
 import numpy as np, pandas as pd
@@ -16,7 +16,7 @@ CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{ESTIMATION_RESULTS}/locations"   # results of this step (data); CODE = this folder
 sys.path.insert(0, f"{os.path.dirname(CODE)}/accessibility")
 import mode_logsum_new as L   # noqa: E402
-SC = f"{MILES_HOME}/landuse/schools"   # school-choice code
+SC = f"{GLATSIM_HOME}/landuse/schools"   # school-choice code
 sys.path.insert(0, SC)
 import school_common as C   # noqa: E402
 MC = f"{C.V}/3_abit/mode_choice"

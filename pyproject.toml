@@ -3,9 +3,9 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "miles"
+name = "glatsim"
 version = "0.1.0"
-description = "MILES (Maryland Integrated Land-use and Everyday-travel Simulator): population, land use, activities and traffic for Maryland (CVAE, SILO, DAYMAP, MATSim)"
+description = "GLATSim (Generative Land-use, Activity and Travel Simulator): population, land use, activities and traffic for Maryland (CVAE, SILO, TOMO, MATSim)"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Raas Sarker Tomal", email = "rtomal@umd.edu" }]
@@ -18,7 +18,7 @@ estimation = ["biogeme==3.3.5", "ipykernel", "nbformat"]
 docs = ["mkdocs-material"]
 
 [project.scripts]
-miles = "miles_cli:main"
+glatsim = "glatsim_cli:main"
 
 [tool.setuptools]
-py-modules = ["miles_cli", "miles_env"]
+py-modules = ["glatsim_cli", "glatsim_env"]

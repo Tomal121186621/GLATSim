@@ -16,9 +16,9 @@ Step 2: candidate blocks, each added alone to the base (all PUMA x household ter
 For each: K, LL, delta LL, LR p, BIC, coefficients (robust s.e.), VIF of the PUMA design, in-sample county residuals.  The hold-out
 LL and county residuals are reported after and never used to choose.
     python3 r22_city_bias.py   ->  r22_blocks.csv, r22_block_coef.csv, r22_county_resid.csv, r22_puma_resid.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 from scipy.stats import chi2

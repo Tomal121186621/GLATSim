@@ -13,18 +13,18 @@ Sector groups -> SILO types (employment.types = RET,OFF,IND,OTH):
 Scaling: SILO's 2016 job stock (synthetic, from the VAE base) differs from LODES; the control of zone z, type t, year Y is
   SILO_jobs_2016(z,t) x LODES(z,t,Y) / LODES(z,t,2016)  (zones with no 2016 LODES jobs of that type: county growth ratio),
 so the observed growth path is imposed without a base-year jump.  Non-Maryland zones: county QCEW growth only (no LODES here).
-Outputs: 2_silo/input/assumptions/jobControlTotals.csv; data/silo_target_jobs_by_region_type_year.csv (observed, for validation)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+Outputs: SILO/input/assumptions/jobControlTotals.csv; data/silo_target_jobs_by_region_type_year.csv (observed, for validation)."""
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, numpy as np, geopandas as gpd, os, glob
 from shapely import points
-ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; RAW = f"{V}/data/raw"
-OUT = f"{V}/2_silo/input/assumptions"; os.makedirs(OUT, exist_ok=True)
+ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; RAW = f"{V}/scenarios/validation_2026/data/raw"
+OUT = f"{V}/SILO/input/assumptions"; os.makedirs(OUT, exist_ok=True)
 TYPES = {"RET": ["CNS07", "CNS18"], "OFF": ["CNS09", "CNS10", "CNS11", "CNS12", "CNS13", "CNS14", "CNS15", "CNS16", "CNS20"],
          "IND": ["CNS01", "CNS02", "CNS03", "CNS04", "CNS05", "CNS06", "CNS08"], "OTH": ["CNS17", "CNS19"]}
 YEARS_LODES = list(range(2016, 2024)); YEARS = list(range(2016, 2027))
-z = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv")
+z = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv")
 Z = gpd.read_file(f"{ABIT_HOME}/input/mito_los/Zonal/SMZ_RMZ_02152011inMSTM_EPSG26918.shp").to_crs(4326)[["SMZRMZ", "geometry"]].rename(columns={"SMZRMZ": "zone"})
 # ---- blocks -> zones
 xw = pd.read_csv(f"{RAW}/lodes_wac/md_xwalk.csv.gz", usecols=["tabblk2020", "cty", "blklatdd", "blklondd"], dtype={"tabblk2020": str, "cty": str})
@@ -49,7 +49,7 @@ def qcew(y):
 q23, q24 = qcew(2023), qcew(2024); growth = (q24 / q23).fillna(1.0)
 z2c = z.set_index("ZoneId").COUNTYFIPS
 # ---- synthetic 2016 job stock by zone and type
-jj = pd.read_csv(f"{V}/2_silo/input/microData/jj_2016.csv", usecols=["zone", "type"]); S = jj.groupby(["zone", "type"]).size().unstack(fill_value=0)
+jj = pd.read_csv(f"{V}/SILO/input/microData/jj_2016.csv", usecols=["zone", "type"]); S = jj.groupby(["zone", "type"]).size().unstack(fill_value=0)
 rows = []
 for zone in z.ZoneId:
     cty = int(z2c[zone]); gr = float(growth.get(cty, 1.0)); lz = L[L.zone == zone].set_index("year")
@@ -64,7 +64,7 @@ for zone in z.ZoneId:
             rec[f"{t}{y % 100:02d}"] = round(base * ratio, 1)   # two-digit year suffix: the engine reads <type><yy> and adds 2000
     rows.append(rec)
 T = pd.DataFrame(rows); T.to_csv(f"{OUT}/jobControlTotals.csv", index=False)
-L["region"] = L.zone.map(z.set_index("ZoneId").Region); L.groupby(["region", "year"])[list(TYPES)].sum().reset_index().to_csv(f"{V}/data/silo_target_jobs_by_region_type_year.csv", index=False)
+L["region"] = L.zone.map(z.set_index("ZoneId").Region); L.groupby(["region", "year"])[list(TYPES)].sum().reset_index().to_csv(f"{V}/scenarios/validation_2026/data/silo_target_jobs_by_region_type_year.csv", index=False)
 md = z[z.STFIPS == 24].ZoneId
 tot = {y: T.loc[T.SMZ.isin(md), [f"{t}{y % 100:02d}" for t in TYPES]].sum().sum() for y in YEARS}; lod = L.groupby("year")[list(TYPES)].sum().sum(axis=1)
 print("Maryland jobs, control file vs LODES:"); [print(f"  {y}: control {tot[y]:,.0f}" + (f"  LODES {lod[y]:,.0f}  (synthetic/LODES 2016 = {tot[2016] / lod[2016]:.3f})" if y in lod.index else "")) for y in YEARS]

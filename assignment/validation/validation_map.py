@@ -21,16 +21,16 @@ Reads the outputs of validation_diagnostics.py (data/stations_diagnostics.csv, l
 stations_direction_volumes.csv, counters_direction_detail.csv, spatial_groups.csv), data/count_stations_split.csv and the
 screenline geometry of screenlines.py.
 Usage: python3 assignment/validation/validation_map.py   (env OUT, SCREEN_DATA)"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, json, re, numpy as np, pandas as pd, geopandas as gpd, shapely
 from pyproj import Transformer
-V = f"{WORKSPACE}"; H = f"{V}/4_matsim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
-sys.path.insert(0, f"{MILES_HOME}/reports"); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+V = f"{WORKSPACE}"; H = f"{V}/MATSim/validation"; ROOT = f"{PROJECT_ROOT}"   # H: validation data and outputs (workspace)
+sys.path.insert(0, f"{GLATSIM_HOME}/reports"); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paperstyle as ps
 import map_study_area as msa
-WORK = f"{V}/5_reports/validation_pdfs/work/matsim_respec"
+WORK = f"{V}/scenarios/validation_2026/reports/validation_pdfs/work/matsim_respec"
 OUT = os.environ.get("OUT", H); DATA = f"{OUT}/data"; FIG = f"{OUT}/figures"; os.makedirs(FIG, exist_ok=True)
 SD_DIR = os.environ.get("SCREEN_DATA", f"{WORK}/screenlines/data")
 CRS = 26985; TF = Transformer.from_crs(CRS, 4326, always_xy=True); TB = Transformer.from_crs(4326, CRS, always_xy=True)
@@ -57,7 +57,7 @@ def load():
     G = pd.read_csv(f"{DATA}/spatial_groups.csv")
     R = pd.read_parquet(f"{DATA}/links_seed_stats.parquet").set_index("link")
     SDV = pd.read_csv(f"{DATA}/stations_direction_volumes.csv", dtype={"LOCATION_ID": str, "link": str})
-    SP = pd.read_csv(f"{V}/data/count_stations_split.csv", dtype={"LOCATION_ID": str}).drop_duplicates("LOCATION_ID").set_index("LOCATION_ID")["split"]
+    SP = pd.read_csv(f"{V}/scenarios/validation_2026/data/count_stations_split.csv", dtype={"LOCATION_ID": str}).drop_duplicates("LOCATION_ID").set_index("LOCATION_ID")["split"]
     return S, L, D, G, R, SDV, SP
 
 
@@ -107,7 +107,7 @@ def interactive(S, L, D, M, R, SDV, SP):
     fg_matched = FeatureGroup(name="Matched links of the count stations", show=True); fg_matched.add_to(m)
     fg_i695 = FeatureGroup(name="I-695 view: the Beltway and its stations only", show=False); fg_i695.add_to(m)
     try:        # mainline links of I-695 from the network audit (MDOT route of the link; ramps excluded)
-        A = pd.read_parquet(f"{V}/data/network_audit_links.parquet", columns=["link", "hwy", "name", "mdot_route", "is_ramp"]).reset_index()
+        A = pd.read_parquet(f"{V}/scenarios/validation_2026/data/network_audit_links.parquet", columns=["link", "hwy", "name", "mdot_route", "is_ramp"]).reset_index()
         i695_ids = set(A[(A.mdot_route == "IS 695") & A.hwy.isin(["motorway", "trunk"]) & ~A.is_ramp.fillna(False).astype(bool) & (A.name != "White Marsh Boulevard")]["link"].astype(str))
     except Exception as e: print("I-695 links:", e); i695_ids = set()
     matched_ids = set(S.link_NE.dropna()) | set(S.link_SW.dropna())
@@ -271,7 +271,7 @@ window.addEventListener('load', function() {{
     m.get_root().html.add_child(folium.Element(f"<script>{js}</script>"))
     # ---- continuous counters
     try:
-        STA = pd.read_csv(f"{V}/data/raw/tmas_2024/MD_2024 (TMAS).STA", sep="|", dtype=str).drop_duplicates("station_id").set_index("station_id")
+        STA = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/tmas_2024/MD_2024 (TMAS).STA", sep="|", dtype=str).drop_duplicates("station_id").set_index("station_id")
         fg = FeatureGroup(name="Continuous counters (hourly GEH)", show=True)
         for st, d in D.groupby("station"):
             lat = float(STA.loc[st, "latitude"]) / 1e6; lon = -float(STA.loc[st, "longitude"]) / 1e6

@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Shared definitions of the RTS school location choice (landuse/schools/school_*.py), the conventions of the workplace model (landuse/lib/jobchoice/rts_*.py).
 
-Zones: the 1,588 model zones in id order (2_silo/input/zoneSystem.csv); car peak time input/skims/auto_peak_time.csv.gz (the engine skim).
+Zones: the 1,588 model zones in id order (SILO/input/zoneSystem.csv); car peak time input/skims/auto_peak_time.csv.gz (the engine skim).
 Segments (SEG): k8 (RTS school_type 2, K-8), hs (3, 9-12), col (6/7/8, 2-year, 4-year, graduate pooled).
 Bands of the school inventory (input/schools_2016.csv, landuse/schools/build_inventory.py): elementary (K-5), middle (6-8), high (9-12),
 postsec; a K-8 student goes to the elementary band at ages <= 10 and to the middle band at 11+ (SchoolDataMd.bandForAge: 5-10, 11-13).
 Size components by zone and band (work/zone_size.parquet, school_data.py):
   K-12: pub (CCD), priv (PSS) enrolment of the band;
   college: pub4 (IPEDS SECTOR 1, public 4-year), priv4 (SECTOR 2-3, private 4-year), cc (SECTOR 4-9: 2-year and less-than-2-year)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, numpy as np, pandas as pd
-ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; S = f"{V}/2_silo"; RAW = f"{V}/data/raw"
+ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; S = f"{V}/SILO"; RAW = f"{V}/scenarios/validation_2026/data/raw"
 SC = f"{S}/schoolchoice"; W = f"{SC}/work"; T = f"{SC}/tables"; FIG = f"{SC}/figures"; JC = f"{S}/jobchoice"
 for d in (W, T, FIG): os.makedirs(d, exist_ok=True)
 CRS = 26918
@@ -41,7 +41,7 @@ def tt():
 def km():
     """zone-to-zone road distance (km) of the mode-choice LOS (3_abit/mode_choice/mc_common.los()['d'])"""
     if "km" in _c: return _c["km"]
-    import sys; sys.path.insert(0, f"{MILES_HOME}/activity/lib/mode_choice"); import mc_common as M   # noqa: E402
+    import sys; sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/mode_choice"); import mc_common as M   # noqa: E402
     d = np.asarray(M.los()["d"], np.float32); _c["km"] = d; return d
 
 

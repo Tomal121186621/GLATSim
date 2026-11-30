@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""DAYMAP 2024 on the final land-use population (fin24): the model of record (behavioural set 3_abit/coef_tasha, TASHA-type
+"""TOMO 2024 on the final land-use population (fin24): the model of record (behavioural set 3_abit/coef_tasha, TASHA-type
 generation, destination models on traffic zones, tour mode choice with the corrected gender coding, USDOT value of time), no
 code or coefficient change.  One SILO population: seed 5 (choose_replication.py, closest to the five-seed mean), 2024 state after the
-schools step.  Ten replications (DAYMAP seeds 1-10) in two forms:
+schools step.  Ten replications (TOMO seeds 1-10) in two forms:
     fin24     work attendance from the set's base-year table (frozen form)
     fin24_tw  attendance with the ACS 2024 work-at-home share by county (temporal_2024/telework/wfh_attendance_2024.csv)
-Skims 3_abit/skims/base_transit2024 (the chain's 'base' DAYMAP skims), sample 10 % (the chain's production sample).
+Skims 3_abit/skims/base_transit2024 (the chain's 'base' TOMO skims), sample 10 % (the chain's production sample).
     python3 activity/lib/replications.py snapshot
     python3 activity/lib/replications.py run --jobs 2
-After a run, legs and activities are kept as parquet (all columns as text: legs_full / activities_full, rewritable to the DAYMAP CSV)
+After a run, legs and activities are kept as parquet (all columns as text: legs_full / activities_full, rewritable to the TOMO CSV)
 plus persons.parquet; the CSVs and mc_tours.csv are deleted (13 GB free disk: one run at a time)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, csv, hashlib, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 import pyarrow.csv as pc, pyarrow.parquet as pq, pyarrow as pa
@@ -20,7 +20,7 @@ import pandas as pd
 
 V = f"{WORKSPACE}"; ROOT = PROJECT_ROOT
 A3 = f"{V}/3_abit"; HERE = f"{A3}/final_2024"; FROZEN = f"{HERE}/frozen"; RUN = f"{HERE}/run"
-SILO_SEED = 5; SCEN_DIR = f"{V}/2_silo/run/base/scenOutput/oos_s{SILO_SEED}"; SCH = f"{V}/2_silo/schoolchoice/runs/oos_s{SILO_SEED}/2024"
+SILO_SEED = 5; SCEN_DIR = f"{V}/SILO/run/base/scenOutput/oos_s{SILO_SEED}"; SCH = f"{V}/SILO/schoolchoice/runs/oos_s{SILO_SEED}/2024"
 SK = f"{A3}/skims/base_transit2024"; SAMPLE = "0.10"; TW = f"{A3}/temporal_2024/telework/wfh_attendance_2024.csv"
 LIB = f"{ABIT_HOME}/src/main/resources/lib/macosx64"; XMX = "13g"; THREADS = "6"
 
@@ -35,7 +35,7 @@ def sha(p):
 def snapshot():
     if os.path.exists(f"{FROZEN}/MANIFEST.csv"): print("snapshot exists"); return
     os.makedirs(FROZEN, exist_ok=True); src = f"{A3}/coef_tasha"
-    shutil.copytree(src, f"{FROZEN}/coef"); shutil.copytree(f"{A3}/classes", f"{FROZEN}/classes"); shutil.copy(f"{MILES_HOME}/activity/abit_classpath.txt", FROZEN)
+    shutil.copytree(src, f"{FROZEN}/coef"); shutil.copytree(f"{A3}/classes", f"{FROZEN}/classes"); shutil.copy(f"{GLATSIM_HOME}/activity/abit_classpath.txt", FROZEN)
     rp = f"{FROZEN}/coef/run_params.csv"; t = open(rp).read(); open(rp, "w").write(t.replace(f"{src}/tour_mode_choice.csv", f"{FROZEN}/coef/tour_mode_choice.csv"))
     rows = []
     for d in ["coef", "classes"]:
@@ -60,7 +60,7 @@ def to_parquet(csvf, out, strings=True):
 
 
 def reduce(d, name):
-    """legs and activities -> parquet (all columns as text, rewritable to the DAYMAP CSV), persons.parquet (person, household, home zone);
+    """legs and activities -> parquet (all columns as text, rewritable to the TOMO CSV), persons.parquet (person, household, home zone);
     the CSVs and mc_tours.csv are deleted (disk; mc_summary.csv is kept)."""
     o = f"{d}/output"; lf, af = f"{o}/legs_{name}.csv", f"{o}/activities_{name}.csv"
     a = pd.read_csv(af, usecols=["person_id", "household_id", "purpose", "zone"], engine="pyarrow")
@@ -76,7 +76,7 @@ def run(form, seed):
     if os.path.exists(f"{d}/output/legs_full.parquet"): print(f"{name}: done, skipped", flush=True); return
     os.makedirs(d, exist_ok=True); rc = f"{d}/coef"; shutil.rmtree(rc, ignore_errors=True); shutil.copytree(f"{FROZEN}/coef", rc)
     env = dict(os.environ) | {"ABIT_RUN_ROOT": RUN, "ABIT_COEF_DIR": rc, "SILO_SCEN_DIR": SCEN_DIR}
-    r = subprocess.run([sys.executable, f"{MILES_HOME}/activity/write_properties.py", name, f"oos_s{SILO_SEED}", "2024", SAMPLE, SK], capture_output=True, text=True, env=env)
+    r = subprocess.run([sys.executable, f"{GLATSIM_HOME}/activity/write_properties.py", name, f"oos_s{SILO_SEED}", "2024", SAMPLE, SK], capture_output=True, text=True, env=env)
     if r.returncode: raise SystemExit(f"write_properties failed: {r.stdout}{r.stderr}")
     props = f"{RUN}/{name}.properties"; t = open(props).read()
     for k, v in {"persons.file": f"{SCH}/pp_2024.csv", "schools.file": f"{SCH}/schools_2024.csv", "number.of.threads": THREADS, "modechoice.dir": rc}.items():

@@ -18,14 +18,14 @@ Estimation (ESTIMATION half; the validation half only for the check):
   q0  maximum likelihood (person weights) of the attendance of all usual-workplace workers of the model input (travellers and
       imputed non-travellers) given k;
   standard errors: household-cluster bootstrap (200 replications).
-In DAYMAP (MarylandTashaGenerator, tasha_params attendance.*): a worker who does not attend makes no
+In TOMO (MarylandTashaGenerator, tasha_params attendance.*): a worker who does not attend makes no
 PW / SW episode that day; a worker who attends draws PW and SW from their frequency distributions conditional on at least one
 of them.  Persons in the model input: travellers and the imputed non-travelling workers (TASHA segments of
 build_distributions.py; an imputed worker is split over the workplace types by the age-band shares, and does not attend).
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np
 import pandas as pd

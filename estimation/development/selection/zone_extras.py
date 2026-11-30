@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Candidate zone attributes that are not in the current DAYMAP models (re-specification 2026-11-06).
+"""Candidate zone attributes that are not in the current TOMO models (re-specification 2026-11-06).
 
-    python3 estimation/development/selection/zone_extras.py      -> side_experiments/respec_2026-11/abit/zone_extras.csv (one row per model zone, index order of dc_common.zones)
+    python3 estimation/development/selection/zone_extras.py      -> scenarios/validation_2026/experiments/respec_2026-11/abit/zone_extras.csv (one row per model zone, index order of dc_common.zones)
 
   leis_sh   share of the zone's jobs in arts, entertainment, recreation, accommodation and food services (LODES 8 WAC 2017,
             CNS17 + CNS18) / all jobs (C000); zones without WAC jobs: the job-weighted regional mean.  Fixed (2017) zone attribute.
@@ -9,25 +9,25 @@
   leis, hlth  the 2016 synthetic jobs of the zone (all types) x the share: size components that move with the land-use model.
   rail      the zone contains a rail stop (GTFS route types 0, 1, 2 of the merged regional timetable used for the transit skims).
   lnstopden ln(1 + transit stops per km2) of the same timetable (stops with at least one departure).
-Blocks are placed in zones by their internal point (2_silo/jobchoice/work/blocks.parquet); GTFS stops by point in polygon.
+Blocks are placed in zones by their internal point (SILO/jobchoice/work/blocks.parquet); GTFS stops by point in polygon.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np
 import pandas as pd
 V = f"{WORKSPACE}"
-sys.path.insert(0, f"{MILES_HOME}/activity/lib/destination_choice"); sys.path.insert(0, f"{MILES_HOME}/activity/lib")
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/destination_choice"); sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib")
 import dc_common as C  # noqa: E402
 
-OUT = f"{V}/side_experiments/respec_2026-11/abit/zone_extras.csv"
-RAW = f"{V}/data/raw"; GT = f"{V}/3_abit/mode_choice/work/gtfs_full"
+OUT = f"{V}/scenarios/validation_2026/experiments/respec_2026-11/abit/zone_extras.csv"
+RAW = f"{V}/scenarios/validation_2026/data/raw"; GT = f"{V}/3_abit/mode_choice/work/gtfs_full"
 
 
 def main():
     z = C.zones()
-    blk = pd.read_parquet(f"{V}/2_silo/jobchoice/work/blocks.parquet").set_index("tabblk2020").zone
+    blk = pd.read_parquet(f"{V}/SILO/jobchoice/work/blocks.parquet").set_index("tabblk2020").zone
     cols = ["w_geocode", "C000", "CNS16", "CNS17", "CNS18"]
     w = [pd.read_csv(f"{RAW}/lodes_wac/md_wac_S000_JT00_2017.csv.gz", usecols=cols, dtype={"w_geocode": str})]
     for s in ("dc", "va", "pa", "de", "wv"):

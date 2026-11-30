@@ -1,8 +1,8 @@
 # Configuration
 
-Each engine reads one properties file. The keys below are the ones that switch on MILES's models; the values are
+Each engine reads one properties file. The keys below are the ones that switch on GLATSim's models; the values are
 those of the final runs. The SILO settings of the final runs are collected in `landuse/run/adopted_settings.sh`, and
-`miles landuse …` sets the model switches for you.
+`glatsim landuse …` sets the model switches for you.
 
 ## Land use (SILO)
 
@@ -90,9 +90,9 @@ Written by `landuse/run/write_properties.py <scenario> <start> <end> [skim_years
     The adjusters are kept in `landuse/calibration/calibrated_parameters.json`; their values of the final runs are
     posted with those runs ([Calibration](../calibration-validation/calibration.md)).
 
-## Activities (DAYMAP)
+## Activities (TOMO)
 
-Properties of DAYMAP (Daily Activity Model for Agent Plans), written by `activity/write_properties.py <name> <silo_scenario> <year> [sample] [skims]`; the switches of the
+Properties of TOMO (Tour-based Mobility Orchestrator), written by `activity/write_properties.py <name> <silo_scenario> <year> [sample] [skims]`; the switches of the
 coefficient set (`activity/parameters/run_params.csv`) are appended.
 
 | Key | Value | Meaning |
@@ -144,7 +144,7 @@ Transit settings of the final runs, set by `pipeline/run_chain.py` from environm
 | System property | Value | Meaning |
 |---|---|---|
 | `pt.lineswitch`, `pt.beeline` | −0.13, 300 | transfer penalty (about 10 in-vehicle minutes); transfer walks up to 300 m |
-| `pt.submodes` | true | bus or train as chosen in DAYMAP |
+| `pt.submodes` | true | bus or train as chosen in TOMO |
 | `pt.search.radius`, `pt.extension.radius` | 1600, 200 | walk search for transit stops, metres |
 | `pt.capacity.routing` | true | the router skips departures that were full in the last iteration |
 | `pt.waiting`, `pt.walk` | −0.78, −0.78 | waiting and walking at two in-vehicle minutes (utils/h on top of performing) |

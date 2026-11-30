@@ -1,6 +1,6 @@
 # Employment
 
-Jobs enter MILES at three points: the 2016 job inventory of the synthetic population, the yearly job control totals of the land-use model, and the vacant share of jobs. Workplace counts come from the LEHD Origin–Destination Employment Statistics (LODES), county growth from the Quarterly Census of Employment and Wages (QCEW), and vacancies from the Job Openings and Labor Turnover Survey (JOLTS). All three are public. Counties marked * form the study area.
+Jobs enter GLATSim at three points: the 2016 job inventory of the synthetic population, the yearly job control totals of the land-use model, and the vacant share of jobs. Workplace counts come from the LEHD Origin–Destination Employment Statistics (LODES), county growth from the Quarterly Census of Employment and Wages (QCEW), and vacancies from the Job Openings and Labor Turnover Survey (JOLTS). All three are public. Counties marked * form the study area.
 
 ## LODES workplace area characteristics
 
@@ -210,7 +210,7 @@ Jobs held by Maryland residents in other states (`aux` file of the workplace sta
 
 ## Quarterly Census of Employment and Wages
 
-Employment and wages covered by unemployment insurance, by county, ownership and industry, annual averages, from the BLS open-data files [[6]](../inputs.md#sources). MILES uses the county total for all ownerships and industries: its growth sets the county job control totals from 2016 to 2024 (later years keep the 2024 level), and the Maryland average annual pay deflated by the CPI gives the assumed real wage growth of 0.5 % a year. 594 county files are present (66 counties, 2016–2024).
+Employment and wages covered by unemployment insurance, by county, ownership and industry, annual averages, from the BLS open-data files [[6]](../inputs.md#sources). GLATSim uses the county total for all ownerships and industries: its growth sets the county job control totals from 2016 to 2024 (later years keep the 2024 level), and the Maryland average annual pay deflated by the CPI gives the assumed real wage growth of 0.5 % a year. 594 county files are present (66 counties, 2016–2024).
 
 ### Codebook
 

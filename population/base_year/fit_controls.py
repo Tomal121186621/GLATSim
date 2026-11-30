@@ -9,13 +9,13 @@
     the household weights to housing units); persons get full weight, size shares a mild one (SIZE_WEIGHT), the deviation is reported.
  2. Placement. Households are placed in zones inside their PUMA in proportion to the 2016 occupied housing units (interpolated between the 2010 and 2020 Censuses) of each
     zone (zone_weights_2016.csv, 2010-2020 interpolated to 2016); non-Maryland PUMAs keep the original placement.
-Inputs: VAE_HOME/outputs/04_generated/{hh,pp}.parquet, PUMS 2014-2018 (centred on 2016).  Outputs: 1_vae/output/{hh,pp}.parquet
-with new ids, and 1_vae/output/rebalance_report.csv (per PUMA: households, persons, mean size before/after vs ACS)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+Inputs: VAE_HOME/outputs/04_generated/{hh,pp}.parquet, PUMS 2014-2018 (centred on 2016).  Outputs: VAE/output/{hh,pp}.parquet
+with new ids, and VAE/output/rebalance_report.csv (per PUMA: households, persons, mean size before/after vs ACS)."""
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import pandas as pd, numpy as np, zipfile, os
-ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; OUT = f"{V}/1_vae/output"; os.makedirs(OUT, exist_ok=True)
+ROOT = f"{PROJECT_ROOT}"; V = f"{WORKSPACE}"; OUT = f"{V}/VAE/output"; os.makedirs(OUT, exist_ok=True)
 BANDS = [(0, 17), (18, 34), (35, 64), (65, 120)]; rng = np.random.default_rng(2026)
 import sys; SIZE_WEIGHT = float(sys.argv[1]) if len(sys.argv) > 1 else 0.15   # exponent of the household-size constraints (persons by age use 1.0)
 hh = pd.read_parquet(f"{VAE_HOME}/outputs/04_generated/hh.parquet"); pp = pd.read_parquet(f"{VAE_HOME}/outputs/04_generated/pp.parquet")
@@ -24,11 +24,11 @@ pp["band"] = np.digitize(pp.age, [18, 35, 65]); pp["st"] = pp.puma_key.str[:2]
 ST = {"24": "md", "11": "dc", "10": "de", "42": "pa", "51": "va", "54": "wv"}
 tp, th, ts = [], [], []
 for fips, ab in ST.items():
-    with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_p{ab}.zip") as zf:
+    with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_p{ab}.zip") as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]; P = pd.read_csv(zf.open(n), usecols=["PUMA", "PWGTP", "RELP", "AGEP"], low_memory=False)
     P = P[~P.RELP.isin([16, 17])]; P["band"] = np.digitize(P.AGEP, [18, 35, 65]); P["puma_key"] = fips + "_" + P.PUMA.astype(int).astype(str).str.zfill(5)
     tp.append(P.groupby(["puma_key", "band"]).PWGTP.sum().unstack(fill_value=0))
-    with zipfile.ZipFile(f"{ROOT}/inputs/pums_2018_5yr/csv_h{ab}.zip") as zf:
+    with zipfile.ZipFile(f"{ROOT}/scenarios/validation_2026/data/inputs/pums_2018_5yr/csv_h{ab}.zip") as zf:
         n = [x for x in zf.namelist() if x.endswith(".csv")][0]; H = pd.read_csv(zf.open(n), usecols=["PUMA", "WGTP", "NP", "TYPE"], low_memory=False)
     Hh = H[(H.TYPE == 1) & (H.NP > 0)].copy(); Hh["puma_key"] = fips + "_" + Hh.PUMA.astype(int).astype(str).str.zfill(5)
     th.append(Hh.groupby("puma_key").WGTP.sum()); ts.append(Hh.assign(s=Hh.NP.clip(upper=5)).groupby(["puma_key", "s"]).WGTP.sum().unstack(fill_value=0).reindex(columns=range(1, 6), fill_value=0))
@@ -66,7 +66,7 @@ hh2 = hh.loc[sel.old_hh_id].reset_index(drop=True); hh2["hh_id"] = sel.hh_id.val
 pp2 = pp.merge(sel[["old_hh_id", "hh_id"]].rename(columns={"hh_id": "new_hh_id"}), left_on="hh_id", right_on="old_hh_id", how="inner").drop(columns=["hh_id", "old_hh_id"]).rename(columns={"new_hh_id": "hh_id"})
 pp2 = pp2.sort_values(["hh_id", "sporder"]); pp2["pp_id"] = np.arange(1, len(pp2) + 1)
 # ---- placement in zones (Maryland): 2020 occupied units within the PUMA
-zw = pd.read_csv(f"{OUT}/zone_weights_2016.csv"); zs = pd.read_csv(f"{ROOT}/inputs/zoneSystem.csv")[["ZoneId", "PUMA_10"]].rename(columns={"ZoneId": "zone_id"})
+zw = pd.read_csv(f"{OUT}/zone_weights_2016.csv"); zs = pd.read_csv(f"{ROOT}/scenarios/validation_2026/data/inputs/zoneSystem.csv")[["ZoneId", "PUMA_10"]].rename(columns={"ZoneId": "zone_id"})
 zw = zw.merge(zs, on="zone_id"); zw["puma_key"] = zw.STFIPS.astype(int).astype(str).str.zfill(2) + "_" + (zw.PUMA_10 % 100000).astype(int).astype(str).str.zfill(5)
 md = hh2.st == "24"
 for pk, g in hh2[md].groupby("puma_key"):

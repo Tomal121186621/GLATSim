@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""LaTeX tables of the tour mode choice for the article (5_reports/article/sections/est/ and sections/) from results/.
+"""LaTeX tables of the tour mode choice for the article (scenarios/validation_2026/reports/article/sections/est/ and sections/) from results/.
 
     python3 activity/lib/mode_choice/report_tables.py
 Writes: est/est_mc_<segment>.tex (one estimation table per segment, the standard format of the other estimation tables),
 tab_mc_fit.tex (structures and tests), tab_mc_vot.tex (VOT rule by income and the sensitivity of the fit),
 tab_mc_elast.tex (aggregate elasticities against the literature), tab_mc_tasha.tex (TASHA mode-choice features followed),
 tab_mc_val.tex (tour mode shares, observed-tour validation and chain test)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{WORKSPACE}/3_abit/mode_choice"; RES = f"{HERE}/results"
-V = WORKSPACE; ART = f"{V}/5_reports/article/sections"
+V = WORKSPACE; ART = f"{V}/scenarios/validation_2026/reports/article/sections"
 CHOSEN = {"work": "nl_dest_gen", "school": "mnl", "shopping": "mnl_gen", "other": "nl_dest_gen"}
 SEGW = {"work": "work", "school": "school", "shopping": "shopping", "other": "other (incl. recreation and accompanying)"}
 MODEW = {"CD": "car driver", "WK": "walk", "BK": "bike", "CP": "car passenger", "BUS": "bus", "TRAIN": "train"}

@@ -5,9 +5,9 @@ adults and cars margins of the county, rank-preserving by the original car count
 income class); (2) driver's licences brought to the RTS 2017-18 estimation-half rates by age band x area (Baltimore City, other study
 counties, rest of Maryland), persons chosen by a licence logit fitted on the same survey half; car-owning households keep >= 1 licence.
 Output: new licence / cars vectors (parquet) for s06_write.py."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os  # PROJECT_ROOT
 from common import *
 import statsmodels.api as sm

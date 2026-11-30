@@ -7,18 +7,18 @@ yearly ACS rates), vacancy share of jobs (QCEW x JOLTS job input).  Everything e
 Reads data/silo_validation_oos_s<k>.parquet, run/logs/oos_s<k>.log and the seeds' microdata (dwelling vacancy).
 Writes data/silo_final_tables.csv and prints Markdown.   Usage: python3 landuse/validation/final_tables.py [n_seeds=5]
 Environment: SILO_SEEDS = seed-run prefix (default oos_s; e.g. oos_respec_s), SILO_OUT_SUFFIX = suffix of the output files (default none)."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, re, sys, numpy as np, pandas as pd
 PFX = os.environ.get("SILO_SEEDS", "oos_s"); SUF = os.environ.get("SILO_OUT_SUFFIX", "")
-V = f"{WORKSPACE}"; S = f"{V}/2_silo"; n = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+V = f"{WORKSPACE}"; S = f"{V}/SILO"; n = int(sys.argv[1]) if len(sys.argv) > 1 else 5
 Z = pd.read_csv(f"{S}/input/zoneSystem.csv").set_index("ZoneId")
 ACS_HOMECTY = {"with WFH": 0.659, "without WFH": 0.622}   # ACS 2016-20 county-to-county commuting flows, Maryland residents (in-state workplaces)
 rows = []
 def add(k, q, y, m, o=np.nan, kind="test"): rows.append(dict(seed=k, quantity=q, year=y, model=m, observed=o, kind=kind))
 for k in range(1, n + 1):
-    R = pd.read_parquet(f"{V}/data/silo_validation_{PFX}{k}.parquet"); R["geo"] = R.geo.astype(str); md = R.geo.str.match(r"^24\d{3}$")
+    R = pd.read_parquet(f"{V}/scenarios/validation_2026/data/silo_validation_{PFX}{k}.parquet"); R["geo"] = R.geo.astype(str); md = R.geo.str.match(r"^24\d{3}$")
     for y, a in R[(R.section == "A totals") & md].groupby("year"):
         add(k, "MD population / PEP", y, a.model.sum() / a.observed.sum(), 1.0, "imposed")
         add(k, "MD counties within +-2 % of PEP", y, (a.ratio.sub(1).abs() <= .02).sum(), 24, "imposed")
@@ -49,9 +49,9 @@ for k in range(1, n + 1):
     for y in range(2016, 2024):
         fdd = f"{O}/dd_{y}.csv" if os.path.exists(f"{O}/dd_{y}.csv") else f"{O}/futureYears/dd_{y}.csv"
         d = pd.read_csv(fdd, usecols=["zone", "hhID"]); d = d[d.zone.map(Z.STFIPS) == 24]; add(k, "MD dwelling vacancy (all dwellings)", y + 1, (d.hhID <= 0).mean())
-T = pd.DataFrame(rows); T.to_csv(f"{V}/data/silo_final_tables_seeds{SUF}.csv", index=False)
+T = pd.DataFrame(rows); T.to_csv(f"{V}/scenarios/validation_2026/data/silo_final_tables_seeds{SUF}.csv", index=False)
 G = T.groupby(["kind", "quantity", "year"]).agg(mean=("model", "mean"), sd=("model", "std"), observed=("observed", "first")).reset_index()
-G["lo"] = G["mean"] - 1.645 * G.sd.fillna(0); G["hi"] = G["mean"] + 1.645 * G.sd.fillna(0); G.to_csv(f"{V}/data/silo_final_tables{SUF}.csv", index=False)
+G["lo"] = G["mean"] - 1.645 * G.sd.fillna(0); G["hi"] = G["mean"] + 1.645 * G.sd.fillna(0); G.to_csv(f"{V}/scenarios/validation_2026/data/silo_final_tables{SUF}.csv", index=False)
 W = G[G.year.between(2017, 2024)].assign(window=lambda x: np.where(x.year <= 2020, "2017-20 calibration", "2021-24 out of sample"))
 S_ = W.groupby(["kind", "quantity", "window"]).agg(model=("mean", "mean"), observed=("observed", "mean")).unstack("window").round(4)
 print(S_.to_string())

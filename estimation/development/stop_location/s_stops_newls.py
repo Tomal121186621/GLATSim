@@ -2,7 +2,7 @@
 """Stop-location sequences of s_stops.py re-run with the mode-choice logsum of the RE-ESTIMATED mode models (2026-11-08).
 
 Where the old logsum came from: dc_model.features, variable "ls" (no cache: computed each time a chunk's utility variables are
-built), = dc_common.mode_logsum (DAYMAP MarylandFullModeChoice, coefficients 3_abit/coef_calibrated/modechoice_full_<purpose>.csv,
+built), = dc_common.mode_logsum (TOMO MarylandFullModeChoice, coefficients 3_abit/coef_calibrated/modechoice_full_<purpose>.csv,
 one-way leg, car / bus / rail skims) of the stop's purpose, detour form
     ls = LS(a -> j) + LS(j -> b) - LS(a -> b)        a = previous location (home_idx of the configuration), b = next anchor.
 Here only that variable changes: LS = ../accessibility_new/mode_logsum_new.mode_logsum_new of the stop's purpose (shopping ->
@@ -15,9 +15,9 @@ _coef.csv, _n.csv, .log; the previous outputs are kept as *_oldls.*).
     TAZ_THREADS=4 python3 estimation/development/stop_location/s_stops_newls.py s_shop [s_rec ...]
     TAZ_THREADS=6 python3 estimation/development/stop_location/s_stops_newls.py revise s_shop [s_rec ...]   # final stage of 2026-11-09 only (s_stops.Run.revise)
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 sys.dont_write_bytecode = True
 import numpy as np, pandas as pd

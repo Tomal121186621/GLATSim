@@ -10,14 +10,14 @@
   draw(rows, ...)  rows of three panels: observed % / model % (one sequential scale per row) / model minus observed pp (diverging,
                    symmetric, grey at 0); legend under every panel; statistics under (b) and (c); footnote; paperstyle check;
                    PDF + PNG 200 dpi."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 V = WORKSPACE
 CODE = os.path.dirname(os.path.abspath(__file__)); HERE = f"{ESTIMATION_RESULTS}/residential"   # HERE: results of this step (data); CODE: this folder
-sys.path.insert(0, f"{MILES_HOME}/reports")   # reports/paperstyle.py
+sys.path.insert(0, f"{GLATSIM_HOME}/reports")   # reports/paperstyle.py
 import paperstyle as PS   # noqa: E402
 BALT = [24510, 24005, 24003, 24027, 24025, 24013]
 BW = BALT + [11001, 24031, 24033, 24021, 24009, 24017, 51013, 51059, 51510, 51600, 51610, 51107, 51153]   # Baltimore-Washington
@@ -36,7 +36,7 @@ def zone_to_puma():
 
 
 def zone_county():
-    zs = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv"); return zs.set_index("ZoneId").COUNTYFIPS
+    zs = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv"); return zs.set_index("ZoneId").COUNTYFIPS
 
 
 def aggregate(obs, mod):
@@ -59,12 +59,12 @@ def geometry():
     if _G: return _G
     import geopandas as gpd
     from shapely.geometry import Polygon, MultiPolygon
-    zp = gpd.read_file(f"{V}/2_silo/input/zones.shp")[["id", "geometry"]]; zp["county"] = zp.id.map(zone_county())
+    zp = gpd.read_file(f"{V}/SILO/input/zones.shp")[["id", "geometry"]]; zp["county"] = zp.id.map(zone_county())
     area = zp.dissolve().geometry.iloc[0].buffer(0).buffer(300).buffer(-300)
     polys = area.geoms if area.geom_type == "MultiPolygon" else [area]
     area = MultiPolygon([Polygon(q.exterior, [r for r in q.interiors if Polygon(r).area > 5e6]) for q in polys]).buffer(0).simplify(150)
-    tr = pd.concat([gpd.read_file(f"{V}/data/raw/tiger_tracts_2010/tl_2010_{st:02d}_tract10.zip")[["GEOID10", "geometry"]] for st in (10, 11, 24, 42, 51, 54)]).to_crs(zp.crs)
-    tp = pd.read_csv(f"{V}/data/raw/resloc/2010_Census_Tract_to_2010_PUMA.txt", dtype=str); tp["geoid"] = tp.STATEFP + tp.COUNTYFP + tp.TRACTCE
+    tr = pd.concat([gpd.read_file(f"{V}/scenarios/validation_2026/data/raw/tiger_tracts_2010/tl_2010_{st:02d}_tract10.zip")[["GEOID10", "geometry"]] for st in (10, 11, 24, 42, 51, 54)]).to_crs(zp.crs)
+    tp = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/resloc/2010_Census_Tract_to_2010_PUMA.txt", dtype=str); tp["geoid"] = tp.STATEFP + tp.COUNTYFP + tp.TRACTCE
     t2p = (tp.STATEFP.astype(int) * 100000 + tp.PUMA5CE.astype(int)).values; tr["puma7"] = tr.GEOID10.map(pd.Series(t2p, index=tp.geoid.values))
     pumas = zone_to_puma().puma7.unique()
     pu = tr[tr.puma7.isin(pumas)].dissolve("puma7"); pu["geometry"] = pu.geometry.buffer(0).simplify(150).intersection(area)

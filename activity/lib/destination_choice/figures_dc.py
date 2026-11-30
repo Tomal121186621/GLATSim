@@ -10,19 +10,19 @@
   fig_dc_tld_primary  held-out half: observed and predicted trip-length distributions of primary destinations by purpose
                       (estimated MNL and the former gravity form; full-choice-set expectations)
   fig_dc_tld_stop     the same for stops (former rule: the corridor rule)
-  fig_dc_sim_tld      DAYMAP runs on the survey population of the validation half (10 seeds): discretionary trip lengths by
+  fig_dc_sim_tld      TOMO runs on the survey population of the validation half (10 seeds): discretionary trip lengths by
                       purpose, before (gravity) and after (estimated MNL), against the survey
 Output: 3_abit/figures/fig_dc_*.pdf/png.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, pickle
 import numpy as np
 import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dc_common as C
-sys.path.insert(0, f"{MILES_HOME}/reports"); import paperstyle as ps   # noqa: E402
+sys.path.insert(0, f"{GLATSIM_HOME}/reports"); import paperstyle as ps   # noqa: E402
 import matplotlib.pyplot as plt   # noqa: E402
 
 FIG = f"{C.A3}/figures"; RES = f"{C.DCD}/results"

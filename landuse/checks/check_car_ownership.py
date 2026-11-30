@@ -6,20 +6,20 @@ in, the engine builds the variables).  Also:
             data/accessibility_2016.csv, base-year stock = 2016 so the density ratio is 1) against hh.parquet, by PUMA
   age       2026-11-09: the model is re-estimated with the oldest member's age (s08_oldest_age.py), the engine's definition
     python3 landuse/checks/check_car_ownership.py <scratch dir>   ->  c02_car_check.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, zipfile, subprocess
 import numpy as np, pandas as pd
 V = f"{WORKSPACE}"; ROOT = PROJECT_ROOT
-HERE = f"{V}/side_experiments/respec_2026-11/engine_check"; SCR = sys.argv[1] if len(sys.argv) > 1 else HERE   # outputs (workspace)
-C = f"{ESTIMATION_RESULTS}/car_ownership"; INP = f"{V}/2_silo/input"   # estimation results (data)
-sys.path.insert(0, f"{MILES_HOME}/estimation/development/car_ownership")   # estimation code (mnl, s04_form, s06_age)
+HERE = f"{V}/scenarios/validation_2026/experiments/respec_2026-11/engine_check"; SCR = sys.argv[1] if len(sys.argv) > 1 else HERE   # outputs (workspace)
+C = f"{ESTIMATION_RESULTS}/car_ownership"; INP = f"{V}/SILO/input"   # estimation results (data)
+sys.path.insert(0, f"{GLATSIM_HOME}/estimation/development/car_ownership")   # estimation code (mnl, s04_form, s06_age)
 from mnl import probs, design   # noqa: E402
 from s06_age import head_age, oldest_age, prep   # noqa: E402
 from s04_form import pieces   # noqa: E402
 JAVA = subprocess.run(["/usr/libexec/java_home", "-v", "21"], capture_output=True, text=True).stdout.strip() + "/bin/java"
-CP = f"{V}/2_silo/engine/useCases/maryland/target/classes"
+CP = f"{V}/SILO/engine/useCases/maryland/target/classes"
 GROUPS = ["LOW", "MEDIUM", "HIGH", "VERY_HIGH"]
 
 
@@ -44,7 +44,7 @@ def main():
     res = [dict(part="utilities", n=len(j), max_abs_diff=float(diff.max()), note=f"{len(idx)} households x 3 alternatives")]
     print(res[-1], flush=True)
     # location variables by the engine rule
-    pf = pd.read_csv(f"{INP}/car_ownership_puma_attributes.csv"); acc = pd.read_csv(f"{V}/data/accessibility_2016.csv"); acc = acc[acc.purpose == "nonwork"]
+    pf = pd.read_csv(f"{INP}/car_ownership_puma_attributes.csv"); acc = pd.read_csv(f"{V}/scenarios/validation_2026/data/accessibility_2016.csv"); acc = acc[acc.purpose == "nonwork"]
     gmax = 0.0; dmax = 0.0
     for g in GROUPS:
         ac = pf.zone.map(acc[acc.segment == f"{g}_carge"].set_index("zone").A); an = pf.zone.map(acc[acc.segment == f"{g}_nocar"].set_index("zone").A)

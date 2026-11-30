@@ -11,9 +11,9 @@ estimator and robust s.e.; hold-out = validation half on the full choice set.
 Final = B if BIC(B) < BIC(C) and hold-out LL(B) > hold-out LL(C), else C.  Signs of every term of the final model are listed.
 The engine's uncentred time coefficient b_t - sum_x b_tx m_x (e03_workplace_files.py) is reported for the final model.
     WDC_LOGSUM=logsum_new.npy python3 w06_respec.py   ->  w06_fit.csv, w06_coef.csv, w06_signs.csv"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np, pandas as pd
 from scipy.stats import chi2, norm

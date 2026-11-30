@@ -11,9 +11,9 @@
 --base      base-year microdata that the land-use model starts from (jj_2016, pp_2016, hh_2016, dd_2016); jobs by county and the commute
             of the synthetic workers are computed from these files (default: the re-assigned base workplaces of the final land-use runs)
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, json, os, shutil, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +25,7 @@ ap.add_argument("--validation", default=f"{DATA}/stage1_validation.parquet")
 ap.add_argument("--shares", default=f"{REPORTS}/article/figures/val_data/stage1_md_shares.csv")
 ap.add_argument("--puma96", default=f"{DATA}/stage1_composition_puma96.csv")
 ap.add_argument("--pairs", default=f"{DATA}/pop_pairs_srmse.csv")
-ap.add_argument("--base", default=f"{V}/2_silo/run/base_v5_respec/microData")
+ap.add_argument("--base", default=f"{V}/SILO/run/base_v5_respec/microData")
 ap.add_argument("--out", default=f"{OUTDIR}/vae_validation.pdf")
 ap.add_argument("--work", default=f"{OUTDIR}/work/vae")
 a = ap.parse_args()
@@ -44,10 +44,10 @@ def base_checks(base, work):
     if all(os.path.exists(c) and os.path.getmtime(c) >= max(os.path.getmtime(f) for f in src) for c in (cj, cc)):
         return pd.read_csv(cj), pd.read_csv(cc, dtype={"bin": str})
     import h5py
-    z = pd.read_csv(f"{V}/2_silo/input/zoneSystem.csv").set_index("ZoneId")
+    z = pd.read_csv(f"{V}/SILO/input/zoneSystem.csv").set_index("ZoneId")
     jj = pd.read_csv(src[0], usecols=["id", "zone", "personId"]); jj = jj[jj.personId > 0]
-    xw = pd.read_csv(f"{V}/data/raw/lodes_wac/md_xwalk.csv.gz", usecols=["tabblk2020", "cty"], dtype=str)
-    w = pd.read_csv(f"{V}/data/raw/lodes_wac/md_wac_S000_JT00_2016.csv.gz", dtype={"w_geocode": str}, usecols=["w_geocode", "C000"]).merge(xw, left_on="w_geocode", right_on="tabblk2020")
+    xw = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/lodes_wac/md_xwalk.csv.gz", usecols=["tabblk2020", "cty"], dtype=str)
+    w = pd.read_csv(f"{V}/scenarios/validation_2026/data/raw/lodes_wac/md_wac_S000_JT00_2016.csv.gz", dtype={"w_geocode": str}, usecols=["w_geocode", "C000"]).merge(xw, left_on="w_geocode", right_on="tabblk2020")
     lod = w.groupby(w.cty.astype(int)).C000.sum(); jc = jj.zone.map(z.COUNTYFIPS); jm = jj[jc.between(24000, 24999)].groupby(jc).size()
     J = pd.DataFrame({"geo": jm.index.astype(int), "model": jm.values, "observed": lod.reindex(jm.index).values}); J["ratio"] = J.model / J.observed
     pp = pd.read_csv(src[1], usecols=["id", "hhID"]); hh = pd.read_csv(src[2], usecols=["id", "dwelling"]); dd = pd.read_csv(src[3], usecols=["id", "zone"])

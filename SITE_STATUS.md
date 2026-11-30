@@ -1,4 +1,4 @@
-# MILES site: status of every page (2026-11-28)
+# GLATSim site: status of every page (2026-11-28)
 
 Working copy only: nothing was deployed or pushed. The published site (branch `gh-pages`) is still the version of
 about 2026-11-21/23. This file is not part of the built site.
@@ -14,9 +14,9 @@ Status words: **current** = agrees with the model as it stands; **revised** = re
 | `index.md` + `overrides/home.html` | revised | 12.6 M persons (current 2016 base); links to the count map removed; validation button now leads to the test design. Background video is from an earlier run (see questions). |
 | `overrides/main.html` (announcement bar) | revised | No longer advertises the result tables of "28 models" and the count map. |
 | `get-started/index.md` | current | |
-| `get-started/installation.md` | revised | Folder `activity/engine/DAYMAP`; memory requirement. |
+| `get-started/installation.md` | revised | Folder `activity/engine/TOMO`; memory requirement. |
 | `get-started/repository.md` | revised | Renamed folders; `adopted_settings.sh`; `estimation/website`. |
-| `get-started/running.md` | revised | Final-run sequence: three chains, adopted land-use settings, DAYMAP with the work-at-home file and seed, converter options (`--pt-submodes --no-gateways --cut activity --through --edge-attach`), MATSim transit switches, link hours. School step removed (schools run inside SILO). `miles chain daymap`. |
+| `get-started/running.md` | revised | Final-run sequence: three chains, adopted land-use settings, TOMO with the work-at-home file and seed, converter options (`--pt-submodes --no-gateways --cut activity --through --edge-attach`), MATSim transit switches, link hours. School step removed (schools run inside SILO). `glatsim chain daymap`. |
 | `get-started/runtime.md` | revised | Run times of the current set-up; the table "scale of a 2024 run" (counts of an interim run) removed. |
 | `model-design/index.md` | revised | Imposed / calibrated lists (age structure, housing costs, death rates, work-at-home shares; car constants). |
 | `model-design/population.md` | revised | Counts of the current 2016 base read from the base files; car assignment of the base; a correlation of an earlier base removed. |
@@ -27,7 +27,7 @@ Status words: **current** = agrees with the model as it stands; **revised** = re
 | `model-design/transit.md` | revised | Same transit settings; two literature sources added (please verify the citations). |
 | `inputs-outputs/index.md`, `zones-networks.md`, `outputs.md` | current | |
 | `inputs-outputs/inputs.md` (data page) | revised | New inputs: survey for licence terms, ACS housing costs, life table 2017, age structure, permits outside Maryland, work-at-home shares 2024, ACS PUMS 2020-24 for cars of 3+. |
-| `inputs-outputs/configuration.md` | revised | Keys of the adopted settings; calibrated values removed (recalibration running); DAYMAP and transit switches. |
+| `inputs-outputs/configuration.md` | revised | Keys of the adopted settings; calibrated values removed (recalibration running); TOMO and transit switches. |
 | `inputs-outputs/data/*.md` (11 pages) | current | Descriptions of observed data; not touched. Several data dictionaries have 7-11 columns (as before). |
 | `applying/index.md`, `applying/scenarios.md` | current | Scenarios page still recommends "at least five seeds". |
 | `applying/i695.md` | current, flagged | Already marked as an earlier version of the chain; its qualitative findings are from that version (see questions). |
@@ -52,24 +52,24 @@ Status words: **current** = agrees with the model as it stands; **revised** = re
 | `developers/population.md` | revised | Folder and script names of the repository (`population/base_year`). |
 | `developers/silo.md` | revised | Classes of the current engine; coefficient sources. |
 | `developers/activity.md` | revised | Switches of the final runs; note that engine source and parameter set follow with the final runs. |
-| `developers/matsim.md`, `pipeline.md`, `estimation-package.md` | revised | Transit classes and properties; converter options; `DAYMAP/` folder; table generator. |
+| `developers/matsim.md`, `pipeline.md`, `estimation-package.md` | revised | Transit classes and properties; converter options; `TOMO/` folder; table generator. |
 | `about/*` (5 pages) | current | |
 
 ## Names
 
-- Repository folders renamed: `activity/engine/ABIT` -> `activity/engine/DAYMAP`, `estimation/package/ABIT` ->
-  `estimation/package/DAYMAP` (tools and `miles estimate` adjusted). Figure files `fig_mast_*` renamed `fig_daymap_*`
-  or removed. `miles chain daymap` (the old stage name still works).
+- Repository folders renamed: `activity/engine/ABIT` -> `activity/engine/TOMO`, `estimation/package/ABIT` ->
+  `estimation/package/TOMO` (tools and `glatsim estimate` adjusted). Figure files `fig_mast_*` renamed `fig_daymap_*`
+  or removed. `glatsim chain daymap` (the old stage name still works).
 - Still on the site, because they are identifiers of the code: class `abm.RunAbitMarylandLos`, `-Dabit.seed`,
   `ABIT_ATTENDANCE_FILE`, `paths.abit_home`, property `car.ownership.respec.location.file`. "ABIT" otherwise only as
   credit for the code base.
-- Not on the site: MAST, TERP, MILES-Day, run names, coefficient-set names, old workspace folder names.
+- Not on the site: MAST, TERP, TOMO, run names, coefficient-set names, old workspace folder names.
 
 ## Code copy in the repository
 
 Synced now (stable parts):
 
-- `estimation/package/{SILO,DAYMAP}/<model>/model/` of the land-use models and DAYMAP models 01-13 (scripts, published
+- `estimation/package/{SILO,TOMO}/<model>/model/` of the land-use models and TOMO models 01-13 (scripts, published
   estimates, READMEs); new folder `SILO/04_car_ownership_rts` (script and its four result tables).
 - `estimation/website/build_estimate_pages.py` (rewritten) and `estimation/website/estimation_fit.csv`.
 - `landuse/engine/src` (31 Java files) and `landuse/engine/silo_changes.patch` from the current engine checkout;
@@ -78,18 +78,18 @@ Synced now (stable parts):
   education transitions, zone attributes; `landuse/run/adopted_settings.sh`; `landuse/README.md`.
 - `assignment/engine/matsim-run` (runner with capacity routing, waiting and walking weights), `assignment/transit/vehicle_types.py`.
 - `pipeline/run_chain.py` (transit switches, `daymap` stage name), `pipeline/activities_to_matsim.py` and
-  `activity/lib/representative_day.py` (current converter), `miles_cli.py` (plans options, three seeds).
+  `activity/lib/representative_day.py` (current converter), `glatsim_cli.py` (plans options, three seeds).
 
 Out of date and left:
 
-- `activity/engine/DAYMAP` (Java) and `activity/parameters` (coefficient set, `run_params.csv`, `tasha_params.csv`,
+- `activity/engine/TOMO` (Java) and `activity/parameters` (coefficient set, `run_params.csv`, `tasha_params.csv`,
   `cars_3plus_by_persons16.csv`, `dest_choice_mnl.csv`): wait for the tour mode re-estimation, then sync together.
-- `estimation/package/DAYMAP/14-20` (mode models), every `input/code`, notebook, `RUN.json` and `INSTRUCTIONS.pdf` of the package.
+- `estimation/package/TOMO/14-20` (mode models), every `input/code`, notebook, `RUN.json` and `INSTRUCTIONS.pdf` of the package.
 - `landuse/calibration` (earlier procedure and values), `landuse/run/run_seeds.py` / `write_properties.py`,
   `landuse/inputs` builders (life table, price index, leave-home table, age control, permits outside Maryland, car constants),
   `landuse/coefficients/write_*.py`, `landuse/validation`.
 - `pipeline/run_chain.py` beyond the switches above (workspace layout `2_silo`, `3_abit`, `4_matsim`), `assignment/run_seeds.sh`,
-  `activity/run_*.py`, `reports/` validation scripts, `miles.example.toml` defaults.
+  `activity/run_*.py`, `reports/` validation scripts, `glatsim.example.toml` defaults.
 - The working tree holds about 270 files with uncommitted mechanical path rewrites from the folder renames of 11-23
   (not committed here), and two untracked backup files `docs/model-design/landuse.md_pre1122x`,
   `landuse/README.md_pre1122x` (excluded from the site build by `exclude_docs`).

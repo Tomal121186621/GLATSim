@@ -1,7 +1,7 @@
 """Shared readers for the network step: MATSim network (streaming parser), study-area polygon, MDOT layers, OSM way tags."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, re, gzip, json
 import numpy as np, pandas as pd, geopandas as gpd, shapely
 from shapely import linestrings, points
@@ -9,8 +9,8 @@ from shapely import linestrings, points
 HERE = f"{WORKSPACE}/4_matsim/network"   # network files and reports (workspace data); the code is in assignment/network
 ROOT = f"{PROJECT_ROOT}"
 V26 = f"{WORKSPACE}"
-RAW = f"{V26}/data/raw/mdot_sha"
-DATA = f"{V26}/data"
+RAW = f"{V26}/scenarios/validation_2026/data/raw/mdot_sha"
+DATA = f"{V26}/scenarios/validation_2026/data"
 CRS = 26985
 FREEWAY = {"motorway", "trunk"}; RAMP = {"motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link"}
 # OSM highway class -> MDOT functional-class group (1 interstate, 2 freeway/expressway, 3 principal arterial, 4 minor arterial, 5/6 collector, 7 local)

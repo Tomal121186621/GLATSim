@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 3: the survey metrics of rts_common / build_targets computed on one DAYMAP run, with the same definitions.
+"""Stage 3: the survey metrics of rts_common / build_targets computed on one TOMO run, with the same definitions.
 
     python3 activity/lib/activity_metrics.py <run name> [--targets targets_estimation.csv] [--out metrics.csv]
 
@@ -20,9 +20,9 @@ Model side of every definition:
                   zones (network km; intrazonal = 0.5 * sqrt(zone area)); mode = leg mode; departure = leg start.
   commute         HOME -> WORK legs (skim km); own-county work share = HOME -> WORK legs whose destination zone lies in the home county.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, os, sys
 import numpy as np
 import pandas as pd
@@ -32,7 +32,7 @@ from rts_common import (V, ROOT, PURPOSES, MODES, SEGMENTS, SEG_GROUPS, STOP_SPE
 A3 = f"{V}/3_abit"
 ZONE_ATTR = f"{ABIT_HOME}/input/maryland/zone_attributes.csv"
 SKIM_DIST = f"{A3}/skims/distance_auto.csv.gz"
-PP = f"{V}/2_silo/input/microData/pp_2016.csv"
+PP = f"{V}/SILO/input/microData/pp_2016.csv"
 OCC_SEG = {1: "worker", 3: "student", 4: "retiree", 2: "nonworker", 0: "toddler"}
 _cache = {}
 
@@ -64,7 +64,7 @@ def persons_2016():
 def survey_counties(tg):
     """Counties reported individually in the targets (county groups) and the set of all survey counties."""
     groups = sorted(c for c in tg.county.unique() if c not in ("all", "other"))
-    allc = pd.read_csv(f"{V}/data/rts_split.csv").household_id
+    allc = pd.read_csv(f"{V}/scenarios/validation_2026/data/rts_split.csv").household_id
     if "survey_counties" not in _cache:
         r = pd.read_csv(f"{ABIT_HOME}/input/rts/RTS_raw_flat_data.csv", usecols=["household_id", "home_state_county_fips"]).drop_duplicates("household_id")
         _cache["survey_counties"] = set(r.home_state_county_fips.astype(int))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 3: the calibrated DAYMAP coefficient set (3_abit/coef_calibrated) - how it is initialised from the pristine reference
+"""Stage 3: the calibrated TOMO coefficient set (3_abit/coef_calibrated) - how it is initialised from the pristine reference
 (ABIT/input/maryland/coef, never written) and the estimation-half targets, and the parameter update rules of calibrate_abit.py.
 
 Calibration parameters (file -> what it controls -> target of targets_estimation.csv):
@@ -31,9 +31,9 @@ Second pass (2026-10-22, upgrade_pass2; representative day = Monday, representat
                              disc.sameday.penalty (C: a person's second discretionary tour avoids a day that already has one)
                                                                                    -> traveller share of the non-worker, non-student members
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import json, os, shutil
 import numpy as np
 import pandas as pd

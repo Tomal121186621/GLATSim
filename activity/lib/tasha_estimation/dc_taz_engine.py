@@ -10,16 +10,16 @@ seed 2026, same D0 and correction c = ln(k / R q)), shared by all configurations
 With one configuration of weight 1 this is dc_model.ll_obs exactly.  The optimiser, the Hessian and the robust covariance are
 those of dc_model.estimate (the module-level ll_obs is wrapped, nothing else changes).
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 import numpy as np
 import pandas as pd
 import torch
 CODE = os.path.dirname(os.path.abspath(__file__))
 HERE = f"{WORKSPACE}/3_abit/tasha_estimation"; A3 = os.path.dirname(HERE)
-sys.path.insert(0, CODE); sys.path.insert(0, f"{MILES_HOME}/activity/lib"); sys.path.insert(0, f"{MILES_HOME}/activity/lib/destination_choice")
+sys.path.insert(0, CODE); sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib"); sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib/destination_choice")
 import dc_common as C     # noqa: E402
 import dc_model as M      # noqa: E402
 
@@ -152,7 +152,7 @@ def bio_export(path, spec, rec, cfg, alts, lnc, logb, pur, sk, start):
 
 
 # ------------------------------------------------------------------------------------------------ merged distance pieces (2026-10-28)
-# DAYMAP parses any d_<lo>_<hi> / dt_<lo>_<hi> as the piece clip(d - lo, 0, hi - lo) (MarylandDestinationChoice.loadMnl), so a merged
+# TOMO parses any d_<lo>_<hi> / dt_<lo>_<hi> as the piece clip(d - lo, 0, hi - lo) (MarylandDestinationChoice.loadMnl), so a merged
 # top piece (e.g. d_20_inf = d_20_50 + d_50_inf with one slope) needs no Java change; dc_model.features knows only the standard
 # knots, so the merged pieces are computed here and the rest is passed on unchanged.
 _feat_orig = M.features

@@ -6,7 +6,7 @@ comparison uses the same definitions (t24common).
                                                                           temporal_2024/data/measures/obs_<source>.pkl
 
 Persons and weights
-  model acs2024   persons of pop_acs2024 (every copy weight 1), age and occupation as given to DAYMAP
+  model acs2024   persons of pop_acs2024 (every copy weight 1), age and occupation as given to TOMO
   model silo2024  persons of the 5 % sample of the SILO 2024 microdata (weight 1), home county from the home zone
   model base      the RTS survey households of both halves (survey_population.py), person weight w (imputed members: the
                   household weight), the two half runs of one seed pooled
@@ -96,7 +96,7 @@ def persons(setting):
         P = pd.DataFrame({"pid": pm.id, "w": 1.0, "age": pm.AGEP, "occ": pm.occ, "county": pm.county.astype(int)})
     elif setting == "silo2024":
         r = pd.read_parquet(f"{RUN}/{C.PFX}silo2024_s01/output/persons.parquet")
-        sd = f"{C.V}/2_silo/run/base/scenOutput/{SCEN}/microData/futureYears"
+        sd = f"{C.V}/SILO/run/base/scenOutput/{SCEN}/microData/futureYears"
         pp = pd.read_csv(f"{sd}/pp_2024.csv", usecols=["id", "hhid", "age", "occupation"], engine="pyarrow"); pp = pp[pp.id.isin(r.person_id)]
         hz = r.dropna(subset=["home_zone"]).groupby("household_id").home_zone.first()
         P = pd.DataFrame({"pid": pp.id.values, "w": 1.0, "age": pp.age.values, "occ": pp.occupation.values})

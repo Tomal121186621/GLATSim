@@ -5,33 +5,33 @@
 | Software | Version | Used by |
 |---|---|---|
 | Python | 3.10 or later | every step |
-| Java (JDK) | 21 | SILO, DAYMAP (Daily Activity Model for Agent Plans), MATSim |
+| Java (JDK) | 21 | SILO, TOMO (Tour-based Mobility Orchestrator), MATSim |
 | Maven | 3.9 or later | building the Java engines |
-| Memory | 48 GB or more | SILO (24 GB heap), DAYMAP (32 GB), MATSim (32 GB) |
+| Memory | 48 GB or more | SILO (24 GB heap), TOMO (32 GB), MATSim (32 GB) |
 
-## 1. Get the code and the `miles` command
+## 1. Get the code and the `glatsim` command
 
 ```bash
-git clone https://github.com/Tomal121186621/MILES.git
-cd MILES
+git clone https://github.com/Tomal121186621/GLATSim.git
+cd GLATSim
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[population,docs]"
-miles --help
+glatsim --help
 ```
 
-`pip install -e .` installs the `miles` command from your clone, so it always runs the code you have checked out.
+`pip install -e .` installs the `glatsim` command from your clone, so it always runs the code you have checked out.
 
 ## 2. Configure
 
 ```bash
-cp miles.example.toml miles.toml
+cp glatsim.example.toml glatsim.toml
 ```
 
 Set `paths.workspace` to the folder that holds the data and receives the runs, and the locations of the external
 checkouts (the zone resources of the ABIT code base, MATSim inputs). Then check:
 
 ```bash
-miles config
+glatsim config
 ```
 
 ## 3. Estimation environment
@@ -42,7 +42,7 @@ python -m venv ~/.venvs/biogeme
 ~/.venvs/biogeme/bin/python -m ipykernel install --user --name biogeme --display-name "Python (biogeme)"
 ```
 
-Set `python.biogeme` in `miles.toml` to this interpreter.
+Set `python.biogeme` in `glatsim.toml` to this interpreter.
 
 ## 4. The Java engines
 
@@ -51,15 +51,15 @@ Set `python.biogeme` in `miles.toml` to this interpreter.
     ```bash
     git clone https://github.com/msmobility/silo.git && cd silo
     git checkout 3066ca9
-    git apply ../MILES/landuse/engine/silo_changes.patch
-    cp -R ../MILES/landuse/engine/src/* .
+    git apply ../GLATSim/landuse/engine/silo_changes.patch
+    cp -R ../GLATSim/landuse/engine/src/* .
     mvn compile -pl siloCore,extensions/schools,useCases/maryland
     ```
 
-=== "DAYMAP"
+=== "TOMO"
 
     ```bash
-    cd activity/engine/DAYMAP
+    cd activity/engine/TOMO
     mvn compile                     # main class abm.RunAbitMarylandLos
     ```
 
@@ -74,10 +74,10 @@ Set `python.biogeme` in `miles.toml` to this interpreter.
 
 ## 5. Data
 
-MILES ships no data. Download the public sources and request the restricted ones as listed in
+GLATSim ships no data. Download the public sources and request the restricted ones as listed in
 [Input data](../inputs-outputs/inputs.md), into the workspace. After the land-use coefficients are written, copy the
 engine input files into the workspace with:
 
 ```bash
-miles sync
+glatsim sync
 ```

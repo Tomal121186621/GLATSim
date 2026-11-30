@@ -16,7 +16,7 @@
 #                         and the regions outside it; structural vacancy 2016
 #   population control    end of year, until no vacancy; gross in-migration; age structure of the Maryland counties
 # Calibrated adjusters: landuse/calibration/calibrated_parameters.json (recalibrated before the final runs).
-# The files named below are the ones in landuse/engine_inputs; copy them to WORKSPACE/2_silo/input (`miles sync`). The population and
+# The files named below are the ones in landuse/engine_inputs; copy them to WORKSPACE/2_silo/input (`glatsim sync`). The population and
 # job control totals (input/assumptions/*_v8.csv) and the base-year microdata (SILO_MICRODATA=v8) are built by landuse/inputs/base_year.
 # The engine must be built with landuse/engine (patch and sources); SILO_CP_PREPEND is not needed then.
 export SILO_MICRODATA=v8

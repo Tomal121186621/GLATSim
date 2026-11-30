@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 2b: school inventory for SILO and the activity model (DAYMAP).
+"""Stage 2b: school inventory for SILO and the activity model (TOMO).
 
 Builds WORKSPACE/2_silo/input/schools.csv (one record per school and grade band) from the NCES Common Core of Data
 2024-25 (public K-12), the NCES Private School Survey 2023-24 (private K-12) and IPEDS 2024 (post-secondary), geocoded to the
@@ -13,20 +13,20 @@ Inputs (raw downloads, see data_sources.md):
   data/raw/nces/pss2324_pu_csv.zip                    PSS 2023-24 public-use file (private schools, enrollment by grade, lat/lon)
   data/raw/nces/EDGE_GEOCODE_PRIVATESCH_2324.zip      EDGE geocodes of private schools (fallback coordinates)
   data/raw/ipeds/HD2024.zip, EF2023A.zip, EFFY2024.zip IPEDS institutions, fall 2023 enrollment, 12-month 2023-24 enrollment
-  2_silo/input/zoneSystem.csv, ABIT/input/mito_los/Zonal/SMZ_RMZ_02152011inMSTM_EPSG26918.shp   MSTM zones
-  2_silo/input/microData/{pp,hh,dd}_2016.csv           synthetic population (children 5-17 by county)
+  SILO/input/zoneSystem.csv, ABIT/input/mito_los/Zonal/SMZ_RMZ_02152011inMSTM_EPSG26918.shp   MSTM zones
+  SILO/input/microData/{pp,hh,dd}_2016.csv           synthetic population (children 5-17 by county)
 
 Outputs:
-  2_silo/input/schools.csv                             SILO/ABIT school file (column contract in README.md)
+  SILO/input/schools.csv                             SILO/ABIT school file (column contract in README.md)
   data/schools_capacity_by_zone.csv                    enrollment capacity by zone and school type
   data/schools_validation_by_county.csv                inventory vs NCES state totals vs synthetic 5-17-year-olds
   data/schools_ccd_membership_2425_extract.csv         cached extract of the 2.3 GB membership file (MSTM states only)
 
 Run:  python3 -I build_inventory.py
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import io
 import os
 import subprocess
@@ -40,15 +40,15 @@ from shapely.validation import make_valid
 
 ROOT = f"{PROJECT_ROOT}"
 V = f"{WORKSPACE}"
-RAW = f"{V}/data/raw"
-DATA = f"{V}/data"
-SILO_INPUT = f"{V}/2_silo/input"
+RAW = f"{V}/scenarios/validation_2026/data/raw"
+DATA = f"{V}/scenarios/validation_2026/data"
+SILO_INPUT = f"{V}/SILO/input"
 ZONE_SHP = f"{ABIT_HOME}/input/mito_los/Zonal/SMZ_RMZ_02152011inMSTM_EPSG26918.shp"
-CRS_SILO = 26918                      # NAD83 / UTM 18N, the CRS of 2_silo/input/zones.prj and of the DAYMAP zone shapefile
+CRS_SILO = 26918                      # NAD83 / UTM 18N, the CRS of SILO/input/zones.prj and of the TOMO zone shapefile
 MSTM_STATES = {"24": "MD", "11": "DC", "10": "DE", "42": "PA", "51": "VA", "54": "WV"}   # states with MSTM zones
 HOME_STATE = "24"                     # schools of this state outside every zone polygon are snapped to the nearest zone
 
-# school day by grade band, seconds after midnight (SILO SchoolsWriter convention; DAYMAP divides by 60).  Typical Maryland
+# school day by grade band, seconds after midnight (SILO SchoolsWriter convention; TOMO divides by 60).  Typical Maryland
 # bell schedules: high schools start earliest, elementary schools latest; to be calibrated against the 2023 survey in stage 3.
 # school day (start, duration in s): medians of the 2017/18 Regional Travel Survey school-trip arrivals and school-activity durations
 # by band (activity/lib/education_targets.py): elementary 08:35 / 7.0 h, middle 08:00 / 7.1 h, high 07:45 / 7.2 h, post-secondary 09:15 / 4.5 h
@@ -325,7 +325,7 @@ def main():
             "pk_enrollment", "lat", "lon", "enrollment_year", "zone_method"]
     inv = inv[cols]
     for c in ["name", "district", "county_name"]:
-        assert not inv[c].str.contains(",").any()       # SILO and DAYMAP readers split lines on commas
+        assert not inv[c].str.contains(",").any()       # SILO and TOMO readers split lines on commas
     inv.to_csv(f"{SILO_INPUT}/schools.csv", index=False)
     print(f"wrote {SILO_INPUT}/schools.csv: {len(inv):,} records, capacity {inv.capacity.sum():,}")
     print(inv.groupby(["sector", "level"]).agg(records=("id", "size"), schools=("source_id", "nunique"),

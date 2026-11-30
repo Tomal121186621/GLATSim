@@ -4,9 +4,9 @@
   ss       sampled-alternatives check as r20_sample_size.py (J30 seed 20261117, J30 second draw 20261118, J60, J100; the seed also redraws
            the 200 IV dwellings; estimation half; reference = the J30 run of this script)   -> r22_ss_coef.csv, r22_ss_fit.csv
     python3 r22_robust.py norace|ss"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 ARGS = list(sys.argv)   # r14 replaces sys.argv on import
 import numpy as np, pandas as pd

@@ -8,9 +8,9 @@ validation half once; the validation half had been used before in model developm
      destination inside the previous migration area (PUMA group), destination bordering it, same state, commute sum ln(1 + t),
      crime x children, ln dwelling density, own-race share (dynamic in application).
 Writes r17_fit.csv, r17_coef.csv (with robust s.e.), r17_vif.csv, r17_est_corr_<level>.csv."""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys
 os.environ["RACE_TEST"] = "1"
 import numpy as np, pandas as pd

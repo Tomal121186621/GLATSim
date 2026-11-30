@@ -9,7 +9,7 @@ Base (identical in work, school, shopping, other; blocks of RESPEC_PROTOCOL.md):
   2 impedance        generalised cost GC = T + 60 C / VOT (VOT = 0.5 x household income / 2,080 h), one coefficient for car driver,
                      car passenger, bus and train; round-trip km on the five non-reference modes
   5 areas            home zone core city, rural; main-activity zone core city, rural (five modes)
-  7 person / hh      age, male, licence, household size, household cars, fewer cars than drivers (control, applied as 0 in DAYMAP);
+  7 person / hh      age, male, licence, household size, household cars, fewer cars than drivers (control, applied as 0 in TOMO);
                      joint household tour (control; shopping and other: the only segments with joint tours); accompanying and
                      recreation tour (other: the purposes inside the segment)
   8 nests            auto (CD, CP), transit (BUS, TRAIN), non-motorised (WK, BK), mu >= 1 (mu = 1: no nesting)
@@ -19,9 +19,9 @@ LOS2 (car time and transit in-vehicle time separately + out-of-vehicle time + co
 block 4 paid-parking share at the destination (CD); block 5 home in the Washington region (TRAIN); block 7 stops of the tour on the
 non-car modes, ln density of the main-activity zone on walk and bicycle, household income >= $100k on bus.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os, sys, pickle, time
 import numpy as np
 import pandas as pd

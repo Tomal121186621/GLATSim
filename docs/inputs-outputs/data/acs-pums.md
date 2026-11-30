@@ -1,6 +1,6 @@
 # American Community Survey microdata
 
-The American Community Survey Public Use Microdata Sample (PUMS) [[1]](../inputs.md#sources) is the main source of household and person attributes in MILES. The Census Bureau releases it as one household and one person file per state and vintage; the files are public and are read directly from the downloaded zip archives. MILES uses several vintages, each for a different purpose. All shares below are weighted with the PUMS household (`WGTP`) or person (`PWGTP`) weights unless stated otherwise; dollar values are in 2016 dollars. Variable names are those of the PUMS data dictionaries of the Census Bureau.
+The American Community Survey Public Use Microdata Sample (PUMS) [[1]](../inputs.md#sources) is the main source of household and person attributes in GLATSim. The Census Bureau releases it as one household and one person file per state and vintage; the files are public and are read directly from the downloaded zip archives. GLATSim uses several vintages, each for a different purpose. All shares below are weighted with the PUMS household (`WGTP`) or person (`PWGTP`) weights unless stated otherwise; dollar values are in 2016 dollars. Variable names are those of the PUMS data dictionaries of the Census Bureau.
 
 | File | Unit | Area | Used for | Role |
 |---|---|---|---|---|

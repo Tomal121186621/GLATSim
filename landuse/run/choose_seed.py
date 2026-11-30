@@ -8,25 +8,25 @@
     MD county populations, MD households, MD employed, MD students by school type, mean commute) -> tables/p01_seed_choice.csv
     (tables/ = WORKSPACE/side_experiments/respec_2026-11/engine_check/tables)
     python3 landuse/run/choose_seed.py"""
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import os
 import numpy as np, pandas as pd
-V = f"{WORKSPACE}"; S = f"{V}/2_silo"; T = f"{V}/side_experiments/respec_2026-11/engine_check/tables"   # outputs (workspace)
+V = f"{WORKSPACE}"; S = f"{V}/SILO"; T = f"{V}/scenarios/validation_2026/experiments/respec_2026-11/engine_check/tables"   # outputs (workspace)
 KEYS = ["section", "year", "geo", "table", "bin"]
 
 
 def mean_of(tag):
-    fs = [f"{V}/data/silo_validation_oos_respec_s{k}.parquet" for k in range(1, 6)]
+    fs = [f"{V}/scenarios/validation_2026/data/silo_validation_oos_respec_s{k}.parquet" for k in range(1, 6)]
     R = pd.concat([pd.read_parquet(f).assign(seed=i + 1) for i, f in enumerate(fs) if os.path.exists(f)]); g = R.groupby(KEYS, sort=False)
     M = g.agg(model=("model", "mean"), seed_sd=("model", "std"), observed=("observed", "first"), n_seeds=("model", "size")).reset_index()
     M["diff_pp"] = (M.model - M.observed) * 100; M["ratio"] = M.model / M.observed.replace(0, np.nan)
-    M.to_parquet(f"{V}/data/silo_validation_{tag}.parquet", index=False); return M
+    M.to_parquet(f"{V}/scenarios/validation_2026/data/silo_validation_{tag}.parquet", index=False); return M
 
 
 def main():
-    A = mean_of("oos_respec_mean"); B = pd.read_parquet(f"{V}/data/silo_validation_oos_mean.parquet")
+    A = mean_of("oos_respec_mean"); B = pd.read_parquet(f"{V}/scenarios/validation_2026/data/silo_validation_oos_mean.parquet")
     sc = {}
     for lab, X in (("respec", A), ("record", B)):
         x = X[X.year.between(2021, 2024) & X.section.isin(["B composition", "B2 statewide"]) & X.observed.notna() & X.model.notna()].copy()
@@ -52,7 +52,7 @@ def main():
         rr = {f"pop {c}": n for c, n in md.cty.value_counts().items()}
         rr["MD households"] = int((hh.cty // 1000 == 24).sum()); rr["MD employed"] = int((md.occupation == 1).sum())
         for t, n in md[md.occupation == 3].schoolId.map(sct).value_counts().items(): rr[f"MD students school type {int(t)}"] = n
-        P = pd.read_parquet(f"{V}/data/silo_validation_oos_respec_s{k}.parquet")
+        P = pd.read_parquet(f"{V}/scenarios/validation_2026/data/silo_validation_oos_respec_s{k}.parquet")
         rr["mean commute"] = float(P[(P.year == 2024) & (P.section == "E commute") & P.table.str.startswith("travel time to work, mean")].model.iloc[0])
         rr["seed"] = k; rows.append(rr)
     d = pd.DataFrame(rows).set_index("seed").sort_index(axis=1); rel = d / d.mean() - 1

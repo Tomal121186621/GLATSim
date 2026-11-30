@@ -1,6 +1,6 @@
 # Input data in detail
 
-These pages document the data that MILES reads: for each dataset a short description, the codebook of the variables
+These pages document the data that GLATSim reads: for each dataset a short description, the codebook of the variables
 the models use, descriptive statistics computed from the files, and the processing applied in the code. Bracketed
 numbers refer to the sources on the [Data](../inputs.md#sources) page.
 

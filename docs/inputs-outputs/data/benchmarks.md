@@ -1,6 +1,6 @@
 # Validation benchmarks
 
-The data on this page are used only to test MILES; no model is estimated on them. They describe travel and commuting in the
+The data on this page are used only to test GLATSim; no model is estimated on them. They describe travel and commuting in the
 forecast year 2024 (the time-use survey, the 2024 American Community Survey) or give an independent check of the base period
 (the National Household Travel Survey). The ACS microdata used for estimation and calibration are described on
 [ACS PUMS](acs-pums.md). Bracketed numbers refer to the [sources](../inputs.md#sources) of the data page.
@@ -12,7 +12,7 @@ Harford and Howard.
 ## American Time Use Survey
 
 The American Time Use Survey (ATUS) [17](../inputs.md#sources) records one diary day (4:00 to 4:00) of one person aged 15 or over per
-household, sampled from households leaving the Current Population Survey. MILES uses the multi-year files 2003–2024
+household, sampled from households leaving the Current Population Survey. GLATSim uses the multi-year files 2003–2024
 (respondent, activity, summary and CPS files), public, downloaded from the Bureau of Labor Statistics. The files hold
 252,808 diaries of 2003–2024. They test the number and type of
 activities per person and the commute in 2024 (`activity/lib/reporting_2024/bench_atus.py`).
@@ -180,7 +180,7 @@ their duration has a mean of 23.7 min (median 20 min). Work-related trips
 ## American Community Survey 2024, journey to work
 
 The journey-to-work questions of the ACS person file [1](../inputs.md#sources) describe commuting in the forecast year: whether a worker
-worked from home, the mode, the departure time and the travel time to work on the reference week. MILES uses the Maryland
+worked from home, the mode, the departure time and the travel time to work on the reference week. GLATSim uses the Maryland
 person files of the **2024 1-year** sample (62,777 records) and of the **2020–2024 5-year** sample
 (299,422 records), both public (`activity/lib/reporting_2024/bench_acs.py`). The same file series is described
 for estimation on [ACS PUMS](acs-pums.md).

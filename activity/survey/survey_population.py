@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 3, Roorda-style validation: the observed survey population as DAYMAP input, and the DAYMAP runs on it.
+"""Stage 3, Roorda-style validation: the observed survey population as TOMO input, and the TOMO runs on it.
 
     python3 activity/survey/survey_population.py build                 # both halves -> <workspace>/3_abit/survey_pop/<half>/
     python3 activity/survey/survey_population.py run --half estimation --seeds 1-10 [--xmx 8g]
@@ -19,7 +19,7 @@ Households (RTS_raw_flat_data.csv, one record per household)
   autos           numvehicle;  income: midpoint of hh_income_detailed (unknown: the weighted median class of the half).
 Persons
   travellers      every person of the file (the file holds the persons with at least one trip on the travel day): age, gender
-                  (RTS 1 female / 2 male written as the SILO codes 2 / 1; -9 -> drawn 50/50), licence (license 1; -9 -> licensed when 16+), occupation as the SILO codes DAYMAP reads:
+                  (RTS 1 female / 2 male written as the SILO codes 2 / 1; -9 -> drawn 50/50), licence (license 1; -9 -> licensed when 16+), occupation as the SILO codes TOMO reads:
                   age < 5 -> 0 toddler, employment_status 0 -> 1 employed, student_status 1 -> 3 student, employment_status 1 ->
                   4 retiree, else 2 unemployed (rts_common.person_type).
   non-travellers  hhsize minus the travellers of the household (the survey keeps their count, not their records).  Their role
@@ -29,33 +29,33 @@ Persons
   weight          wtperfin for travellers, the household weight wthhfin for the imputed members (used to weight model output).
   workplace       employed persons with a usual work location (j1_workplace_loc 1, 2 or 4) and a work tract inside the zone
                   system: the zone of the work tract (workplace.reassign.file); the rest (work at home, unknown tract, imputed
-                  workers): DAYMAP's own fallback, the RTS home-based work gravity (MarylandLosDataReader.sampleWorkZone).
+                  workers): TOMO's own fallback, the RTS home-based work gravity (MarylandLosDataReader.sampleWorkZone).
   school          students with a school tract inside the zone system: the school record of the person's band (elementary 5-10,
                   middle 11-13, high 14-17, postsec 18+, as SILO) nearest to the tract point (schoolId of schools_2016.csv);
                   others schoolId -2, i.e. the SILO rule: the nearest school of the band from home.
 Ids: households 10,000,001+, persons 20,000,001+ (outside the SILO id ranges, so the SILO job file read for the zone job counts
 never attaches a synthetic job to a survey person); the map to the survey ids is in persons_map.csv.
 
-Run (one DAYMAP at a time, <= 8 GB heap): the properties of the synthetic-population runs (write_properties.py, coefficient
+Run (one TOMO at a time, <= 8 GB heap): the properties of the synthetic-population runs (write_properties.py, coefficient
 set coef_calibrated copied into the run as in run_activity_model.py) with households / persons / dwellings replaced by the survey
 files, sample.fraction = 1, workplace.reassign.file, and zone.population.file = the 2016 base population per zone, read by the
 class overlay survey_overlay/ (MarylandLosDataReader with the one optional property; 3_abit/classes is unchanged): the residents
 attractor of the destination choice is then the full population, as in the synthetic runs, and not the survey sample.
 """
-import os as _os, sys as _sys  # MILES: configured locations (miles.toml)
+import os as _os, sys as _sys  # GLATSim: configured locations (glatsim.toml)
 _sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')))
-from miles_env import MILES_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
+from glatsim_env import GLATSIM_HOME, WORKSPACE, ESTIMATION_RESULTS, ABIT_HOME, MATSIM_HOME, VAE_HOME, PRICING_HOME, PROJECT_ROOT  # noqa: E402,F401
 import argparse, os, re, shutil, subprocess, sys, time
 import numpy as np
 import pandas as pd
-sys.path.insert(0, f"{MILES_HOME}/activity/lib")
+sys.path.insert(0, f"{GLATSIM_HOME}/activity/lib")
 from rts_common import ROOT, V, RTS, load_split, person_type, band_of
 
 A3 = f"{V}/3_abit"; OUTD = f"{A3}/survey_pop"; RUNROOT = f"{A3}/run_survey"
 ZONES_SHP = f"{ABIT_HOME}/input/mito_los/Zonal/SMZ_RMZ_02152011inMSTM_EPSG26918.shp"
 GAZ = f"{PRICING_HOME}/data/census/Gaz_tracts_national.txt"
-SCHOOLS = f"{V}/2_silo/input/schools_2016.csv"          # read only
-MICRO = f"{V}/2_silo/input/microData"                     # read only
+SCHOOLS = f"{V}/SILO/input/schools_2016.csv"          # read only
+MICRO = f"{V}/SILO/input/microData"                     # read only
 HH0, PP0 = 10_000_000, 20_000_000
 INC_MID = {1: 10000, 2: 20000, 3: 30000, 4: 42500, 5: 62500, 6: 87500, 7: 125000, 8: 200000}
 OVERLAY = f"{A3}/survey_overlay/classes"
@@ -178,7 +178,7 @@ def build(half, seed=2026):
         pa.loc[g.index, "schoolId"] = s.id.values[d2.argmin(axis=1)]
     log["students"] = int((pa.occ == 3).sum()); log["students_school_record"] = int((pa.schoolId > 0).sum())
     log["persons_total"] = len(pa); log["households_total"] = len(h)
-    # files in the SILO formats DAYMAP reads
+    # files in the SILO formats TOMO reads
     od = f"{OUTD}/{half}"; os.makedirs(od, exist_ok=True)
     hh = pd.DataFrame({"id": hid_new.values, "dwelling": hid_new.values, "hhSize": pa.groupby("hhID").size().reindex(hid_new.values).values,
                        "autos": h.numvehicle.clip(lower=0).astype(int).values, "income": h.income.values, "race": "other"})
@@ -198,7 +198,7 @@ def build(half, seed=2026):
     return log
 
 
-# ------------------------------------------------------------------------------------------------ DAYMAP run
+# ------------------------------------------------------------------------------------------------ TOMO run
 def run(half, seed, xmx="8g", threads=6, coef=f"{A3}/coef_calibrated", force=False, tag="", skims=f"{A3}/skims"):
     """tag: run-name infix (svy_<half>_<tag>_s<seed>), e.g. 'mnl' for the runs with the estimated destination MNL (2026-10-22);
     the coefficient set decides the model (dest.choice.model in <coef>/run_params.csv)."""
@@ -206,7 +206,7 @@ def run(half, seed, xmx="8g", threads=6, coef=f"{A3}/coef_calibrated", force=Fal
     if all(os.path.exists(o) for o in outs) and not force: print(f"{name}: output exists, skipped"); return d
     os.makedirs(d, exist_ok=True); rc = f"{d}/coef"; shutil.rmtree(rc, ignore_errors=True); shutil.copytree(coef, rc)
     env = dict(os.environ) | {"ABIT_RUN_ROOT": RUNROOT, "ABIT_COEF_DIR": rc}
-    r = subprocess.run([sys.executable, f"{MILES_HOME}/activity/write_properties.py", name, "base", "2016", "1.0", skims], capture_output=True, text=True, env=env)
+    r = subprocess.run([sys.executable, f"{GLATSIM_HOME}/activity/write_properties.py", name, "base", "2016", "1.0", skims], capture_output=True, text=True, env=env)
     if r.returncode != 0: raise SystemExit(f"write_properties failed: {r.stdout}{r.stderr}")
     props = f"{RUNROOT}/{name}.properties"; t = open(props).read(); od = f"{OUTD}/{half}"
     for k, v in [("households.file", f"{od}/hh.csv"), ("persons.file", f"{od}/pp.csv"), ("dwellings.file", f"{od}/dd.csv"), ("number.of.threads", str(threads))]:
@@ -214,7 +214,7 @@ def run(half, seed, xmx="8g", threads=6, coef=f"{A3}/coef_calibrated", force=Fal
     t += f"\n# survey population (survey_population.py)\nworkplace.reassign.file = {od}/workplace_reassign.csv\nzone.population.file = {zone_population()}\n"
     open(props, "w").write(t)
     java = subprocess.run(["/usr/libexec/java_home", "-v", "21"], capture_output=True, text=True).stdout.strip() + "/bin/java"
-    cp = f"{OVERLAY}:{A3}/classes:{os.path.expandvars(open(f'{MILES_HOME}/activity/abit_classpath.txt').read().strip())}"
+    cp = f"{OVERLAY}:{A3}/classes:{os.path.expandvars(open(f'{GLATSIM_HOME}/activity/abit_classpath.txt').read().strip())}"
     cmd = [java, f"-Xmx{xmx}", f"-Dabit.seed={seed}", f"-Djava.library.path={ABIT_HOME}/src/main/resources/lib/macosx64", "-cp", cp, "abm.RunAbitMarylandLos", props]
     t0 = time.time()
     with open(f"{d}/abit.log", "w") as log:
